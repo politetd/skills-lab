@@ -1,0 +1,1630 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>/* Hosted outside claude.ai: hide the features that need Claude */if(!(window.claude&&window.claude.use))document.documentElement.classList.add('no-claude');</script>
+<style>html.no-claude #goBuild,html.no-claude .appnav a[data-k="build"],html.no-claude #claudeSet,html.no-claude [data-screen="build"],html.no-claude [data-tab="chat"],html.no-claude [data-k="chat"]{display:none!important}</style>
+<title>Cheer Society Skills Lab</title>
+<meta name="cs:lab" content="cheer">
+<meta name="claude:search" content="A 3D cheer skills lab: orbit an animated athlete through tumbling, jumps, stunts, motions and step-by-step drill progressions. Build a custom tumbling pass, string motions, jumps and tumbling into a routine on the 8-count, and dress the athletes in team colours with a uniform, bow and emblem designer. Dark interface with neon green and blue accents.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Startup: the hub below is plain HTML and paints before any script arrives. The type loads without holding up that first paint,
+     and every module the page imports at startup is fetched in parallel instead of one import level at a time.
+     `npm test` fails when this list and the import graph of app.js drift apart (test/preloads.test.js). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="modulepreload" href="lib/vendor/three.module.min.js">
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="lib/stage.js">
+<link rel="modulepreload" href="lib/vendor/OrbitControls.js">
+<link rel="modulepreload" href="lib/timeline.js">
+<link rel="modulepreload" href="lib/playback.js">
+<link rel="modulepreload" href="lib/figure.js">
+<link rel="modulepreload" href="lib/specplayer.js">
+<link rel="modulepreload" href="lib/chat.js">
+<link rel="modulepreload" href="lib/panel.js">
+<link rel="modulepreload" href="lib/simio.js">
+<link rel="modulepreload" href="lib/claudeprefs.js">
+<link rel="modulepreload" href="sims/golf/data.js">
+<link rel="modulepreload" href="sims/golf/physics.js">
+<link rel="modulepreload" href="sims/golf/swing.js">
+<link rel="modulepreload" href="sims/golf/props.js">
+<link rel="modulepreload" href="sims/golf/scene.js">
+<link rel="modulepreload" href="sims/custom/examples.js">
+<link rel="modulepreload" href="sims/premier/index.js">
+<link rel="modulepreload" href="sims/premier/panels.js">
+<link rel="modulepreload" href="sims/cheer/kit.js">
+<link rel="modulepreload" href="sims/cheer/back-handspring.js">
+<link rel="modulepreload" href="sims/cheer/toe-touch.js">
+<link rel="modulepreload" href="sims/cheer/extension.js">
+<link rel="modulepreload" href="sims/cheer/motions.js">
+<link rel="modulepreload" href="sims/cheer/vertical-jump.js">
+<link rel="modulepreload" href="sims/cheer/sprint-start.js">
+<link rel="modulepreload" href="sims/cheer/landing.js">
+<link rel="modulepreload" href="sims/cheer/agility-cut.js">
+<link rel="modulepreload" href="sims/cheer/drills-bhs.js">
+<link rel="modulepreload" href="sims/cheer/drills-tuck.js">
+<link rel="modulepreload" href="sims/cheer/drills-jump-walkover.js">
+<link rel="modulepreload" href="sims/cheer/pass.js">
+<link rel="modulepreload" href="sims/cheer/routine.js">
+<link rel="modulepreload" href="lib/uniform.js">
+<script>
+// Until app.js takes over: the hub shows as it is, any other address shows a loading line.
+(function(){var d=document.documentElement;d.lang=d.lang||'en';var f=function(){if(window.__sfUp)return;var h=location.hash.slice(1);if(d.dataset.boot!=='fail')d.dataset.boot='deep'};f();addEventListener('hashchange',f);addEventListener('error',function(){if(!window.__sfUp)d.dataset.boot='fail'})})();
+</script>
+<style>
+/* Layout: a 3D stage is the hero on every immersive screen; the playback bar sits right under it; a side panel (stacked on phones) carries setup, positions and results. */
+:root{
+  --bg:#EEF1EC; --panel:#FFFFFF; --panel2:#F4F7F2; --ink:#15211A; --muted:#5B6A60; --line:#D2DBD3;
+  --click:#1F5FBF; --click-soft:#E5EDFA; --cta:#F2B517; --cta-ink:#1C1500;
+  --turf:#2F7D3B; --good:#1E8A4C; --good-soft:#E3F3EA; --bad:#C2372F; --bad-soft:#FBE7E5; --warn:#A86B12; --warn-soft:#FBF0DC;
+  --mark:#F2B517;
+  /* the green and amber as small text on their soft tints: dark enough to read (4.5:1) */
+  --good-ink:#17723E; --warn-ink:#8A560B; --turf-ink:#2A7335;
+  /* Type: a serif for headlines (the explainer voice), a plain sans for reading and controls, a condensed capital for labels and readouts. */
+  --f-display:"Newsreader",Georgia,"Times New Roman",serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1511; --panel:#16201A; --panel2:#1B2820; --ink:#E6EEE8; --muted:#97A89C; --line:#2A3A30;
+  --click:#82B2FF; --click-soft:#1B2B44; --cta:#FFC23A; --cta-ink:#1C1500;
+  --turf:#5FB86C; --good:#4CC67F; --good-soft:#163323; --bad:#FF7468; --bad-soft:#3A1C1A; --warn:#F2B95A; --warn-soft:#3A2E17; --mark:#FFC23A; --good-ink:#4CC67F; --warn-ink:#F2B95A; --turf-ink:#5FB86C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1511; --panel:#16201A; --panel2:#1B2820; --ink:#E6EEE8; --muted:#97A89C; --line:#2A3A30;
+  --click:#82B2FF; --click-soft:#1B2B44; --cta:#FFC23A; --cta-ink:#1C1500;
+  --turf:#5FB86C; --good:#4CC67F; --good-soft:#163323; --bad:#FF7468; --bad-soft:#3A1C1A; --warn:#F2B95A; --warn-soft:#3A2E17; --mark:#FFC23A; --good-ink:#4CC67F; --warn-ink:#F2B95A; --turf-ink:#5FB86C; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 32px}
+h1,h2,h3{text-wrap:balance;margin:0}
+/* Newsreader is loaded as two small static files (display cut, medium, roman + italic), so headlines stay at weight 500 */
+/* every heading is the serif; capitals in the condensed face are kept for small labels only (eyebrows, tags, table headers, readouts) */
+h1,h2,h3,.h3{font-family:var(--f-display);font-weight:500;letter-spacing:-.012em;line-height:1.08}
+h1{font-size:clamp(40px,4.9vw,68px);line-height:1}
+h1 em{font-style:italic}
+h2{font-size:clamp(26px,3.1vw,34px)}
+h3,.h3{font-size:20px;line-height:1.15;letter-spacing:-.006em}
+/* the paragraph that introduces a panel reads as a standfirst */
+.panel>div:first-child+p,.lede{font-family:var(--f-display);font-size:18px;line-height:1.4;color:var(--ink)}
+p{margin:0}
+button{font:inherit;color:inherit}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-label);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--muted)}
+svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;padding-block:6px 12px}
+/* an arrow only: the breadcrumb beside it already names every level */
+.back{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--line);background:var(--panel);border-radius:50%;padding:0;cursor:pointer}
+.back[hidden]{display:none}
+.crumbs{display:flex;align-items:baseline;gap:0 6px;flex-wrap:wrap;font-size:14px;min-width:0;flex:1}
+.crumbs a{color:var(--click);text-decoration:none;font-weight:600;padding-block:6px}
+.crumbs span.here{padding-block:6px}
+.crumbs a:hover{text-decoration:underline}
+.crumbs span.sep{color:var(--muted)}
+.crumbs span.here{font-weight:700}
+/* the first crumb is the product name: set like the headlines, and the way home from every screen */
+.crumbs a.home,.crumbs span.home{font-family:var(--f-display);font-weight:500;font-size:26px;line-height:1.1;letter-spacing:-.012em;color:var(--ink)}
+.crumbs a.home{font-size:21px}
+:focus-visible{outline:3px solid var(--click);outline-offset:2px}
+/* before app.js has loaded (data-boot is set by the inline script and removed by app.js) */
+.bootnote,.bootfail{display:none;padding:28px 0;color:var(--muted);font-size:17px}
+html[data-boot="deep"] [data-screen="hub"]{display:none}
+html[data-boot="deep"] .bootnote,html[data-boot="fail"] .bootfail{display:block}
+html[data-boot] .premarrow,html[data-boot] .premctl{visibility:hidden}
+/* hub */
+/* hero: the pitch on the left, a still of the real sim screen on the right. Its camera chips swap the still (no script, no 3D); everything else opens the lab. */
+.hub-hero{display:grid;gap:14px;padding-block:6px 30px;align-items:center}
+.hero-copy{display:contents}
+.hero-copy p{font-family:var(--f-display);font-size:clamp(19px,1.8vw,22px);line-height:1.35;max-width:28em}
+.hero-copy .btn{justify-self:start;text-decoration:none;color:var(--cta-ink)}
+.hero-ui{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hero-ui input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.hstage{position:relative;border-radius:14px;overflow:hidden;background:#9cc3e6;aspect-ratio:4/3;border:1px solid var(--line)}
+.hstage .hv{position:absolute;inset:0;background:center/cover no-repeat;display:none}
+.hstage .hv-auto{display:block;background-image:url(art/hub/hero-p9.jpg)}
+#hcam-face:checked~.hstage .hv-face{display:block;background-image:url(art/hub/hero-p9-face.jpg)}
+#hcam-dtl:checked~.hstage .hv-dtl{display:block;background-image:url(art/hub/hero-p9-dtl.jpg)}
+#hcam-target:checked~.hstage .hv-target{display:block;background-image:url(art/hub/hero-p9-target.jpg)}
+#hcam-overhead:checked~.hstage .hv-overhead{display:block;background-image:url(art/hub/hero-p9-overhead.jpg)}
+#hcam-impact:checked~.hstage .hv-impact{display:block;background-image:url(art/hub/hero-p9-impact.jpg)}
+.hstage .hopen{position:absolute;inset:0;z-index:1}
+#hcam-auto:checked~.hstage label[for="hcam-auto"],#hcam-face:checked~.hstage label[for="hcam-face"],#hcam-dtl:checked~.hstage label[for="hcam-dtl"],#hcam-target:checked~.hstage label[for="hcam-target"],#hcam-overhead:checked~.hstage label[for="hcam-overhead"],#hcam-impact:checked~.hstage label[for="hcam-impact"]{background:#15211A;color:#fff;border-color:#15211A}
+#hcam-auto:focus-visible~.hstage label[for="hcam-auto"],#hcam-face:focus-visible~.hstage label[for="hcam-face"],#hcam-dtl:focus-visible~.hstage label[for="hcam-dtl"],#hcam-target:focus-visible~.hstage label[for="hcam-target"],#hcam-overhead:focus-visible~.hstage label[for="hcam-overhead"],#hcam-impact:focus-visible~.hstage label[for="hcam-impact"]{outline:3px solid var(--click);outline-offset:2px}
+.hpb{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;flex-wrap:wrap;color:inherit;text-decoration:none}
+.hpb .pp{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.hpb .pp svg{width:18px;height:18px;fill:currentColor}
+.hpb .track{position:relative;flex:1 1 220px;min-width:0;height:56px}
+.hpb .rail{position:absolute;left:0;right:0;top:32px;height:6px;border-radius:3px;background:var(--line)}
+.hpb .rail i{display:block;position:relative;height:100%;border-radius:3px;background:var(--click)}
+.hpb .rail i::after{content:"";position:absolute;right:-8px;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--click)}
+.hpb .marks{position:absolute;inset:0}
+.hpb .marks i{position:absolute;top:16px;width:3px;height:9px;border-radius:2px;transform:translateX(-1px);background:var(--mark)}
+.hpb .marks i.minor{background:var(--muted);height:7px;top:18px}
+.hpb .marks b{position:absolute;bottom:0;transform:translateX(-50%);font:600 10px/1 var(--f-body);color:var(--muted);white-space:nowrap;padding:2px 3px;letter-spacing:.02em}
+.hpb .marks b.r1{bottom:auto;top:0}
+.hpb .tl{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--muted);flex:none;white-space:nowrap}
+.hpb .spd{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.hpb .spd span{font:600 13px/1 var(--f-body);padding:8px 10px;font-variant-numeric:tabular-nums}
+.hpb .spd .on{background:var(--ink);color:var(--bg)}
+@media (min-width:900px){
+  .hub-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);padding-block:10px 36px}
+  .hero-copy{display:grid;gap:16px;align-content:center}
+}
+@media (max-width:899px){.hero-ui{order:1;margin-block:4px}.hero-copy .btn{order:2}}
+@media (max-width:560px){.hpb .track{flex-basis:100%;order:2}.hpb .pp{order:1}.hpb .tl{order:3}.hpb .spd{order:4;margin-left:auto}.hpb .marks b.minor-label{display:none}.hero-ui .camrow label,.hero-ui .ovrow span{min-height:40px;flex:none;display:inline-flex;align-items:center}.hstage .hud{display:none}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card[hidden]{display:none}
+.card{display:flex;flex-direction:column;gap:10px;text-align:left;color:inherit;text-decoration:none;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--click);transform:translateY(-1px)}
+.card .tag{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:700;color:var(--turf-ink)}
+.card p{color:var(--muted)}
+.card .go{margin-top:auto;font-weight:700;color:var(--click);display:flex;gap:6px;align-items:center}
+/* card pictures are renders of the real sims (node dev/hub-art.mjs) */
+.card .art{aspect-ratio:2/1;border-radius:10px;background:var(--panel2);overflow:hidden}
+.card .art img{display:block;width:100%;height:100%;object-fit:cover}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+.foot a{color:var(--click);font-weight:600;text-decoration:none;padding-block:6px}
+.foot .credits{flex-basis:100%}
+.foot .credits summary{cursor:pointer;color:var(--click);font-weight:600;padding-block:6px}
+.foot .credits p{margin:6px 0 10px;max-width:60em}
+.foot .credits pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.4;max-height:60vh;overflow:auto;margin:10px 0 0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.foot a:hover{text-decoration:underline}
+.foot .setrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0}
+.foot .setlbl{min-width:4.5em;font-weight:600;color:var(--ink)}
+.foot .setrow .chips{display:flex;flex-wrap:wrap;gap:8px}
+.foot .setrow .chip:not([aria-pressed="true"]){color:var(--ink)}
+/* premier carousel: one slide in the centre, its neighbours peeking in from the sides */
+.prem{--w:min(84cqw,960px);display:grid;gap:14px;min-width:0;container-type:inline-size}
+.premhead{display:flex;align-items:end;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.prem .premhead{margin-bottom:0}
+.premctl{display:flex;align-items:center;gap:6px}
+.premdots{display:flex;gap:2px}
+.premdots button{width:24px;height:24px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.premdots button::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--line);transition:width .3s,background .3s}
+.premdots button[aria-current="true"]::before{width:20px;background:var(--ink)}
+.premplay{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.premplay svg{width:14px;height:14px;fill:currentColor}
+/* clip, not hidden: a hidden box can still be scrolled sideways (by focus, for one), which slides the whole row off centre */
+.premstage{position:relative;height:calc(var(--w)/2);overflow:hidden;overflow:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pcard{--s:.88;--o:0;position:absolute;top:0;left:50%;width:var(--w);height:100%;margin-left:calc(var(--w)/-2);padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--panel2);cursor:pointer;pointer-events:none;
+  transform:translateX(calc(var(--d,0)*(94% + 16px) + var(--drag,0px))) scale(var(--s));opacity:var(--o);transition:transform .55s cubic-bezier(.22,.8,.26,1),opacity .55s}
+.pcard.is-near{--o:.45;pointer-events:auto}
+.pcard.is-near:hover{--o:.7}
+.pcard.is-cur{--s:1;--o:1;pointer-events:auto}
+.pcard.snap,.premstage.drag .pcard{transition:none}
+.premstage.drag .pcard{cursor:grabbing}
+.part{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#0f2a1c,#1f5a34)}
+.pcard[data-art="tennis"] .part{background:linear-gradient(180deg,#0f2038,#27558a)}
+.pcard[data-art="baseball"] .part{background:linear-gradient(180deg,#12233d,#2f6a45)}
+.pcard[data-art="basketball"] .part{background:linear-gradient(180deg,#2a1c12,#7a4a22)}
+.part svg{width:100%;height:100%;display:block}
+.part img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;pointer-events:none}
+.premarrow{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.premarrow.prev{left:calc(50% - var(--w)/2 - 22px)}
+.premarrow.next{right:calc(50% - var(--w)/2 - 22px)}
+.premcap{display:grid;width:var(--w);max-width:100%;margin-inline:auto}
+.pcap{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:start;align-content:start;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
+.pcap.on{visibility:visible;opacity:1;transition:opacity .35s .15s,visibility 0s}
+.pctext{display:grid;gap:6px;min-width:0}
+.pctext p{color:var(--muted);max-width:34em}
+.ptitle{font-family:var(--f-display);font-weight:500;font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.012em;text-transform:none}
+.ptag{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:700;color:var(--turf-ink)}
+.pcside{display:grid;gap:12px;justify-items:end;max-width:22em}
+.pfacts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pfacts span{background:var(--panel2);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:760px){
+  .prem{--w:86cqw}
+  .pcard{border-radius:12px;transform:translateX(calc(var(--d,0)*(94% + 8px) + var(--drag,0px))) scale(var(--s))}
+  .premarrow{display:none}
+  .premcap{width:auto}
+  .pcap{grid-template-columns:minmax(0,1fr)}
+  .pcside{justify-items:start;max-width:none}
+  .pfacts{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.pcard,.pcap,.pcap.on,.premdots button::before{transition:none}.premplay{display:none}}
+/* immersive layout */
+.imm{display:grid;gap:12px}
+@media (min-width:1000px){.imm{grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);align-items:start}}
+.leftcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.stageslot{position:relative;border-radius:14px;overflow:hidden;background:#9cc3e6;aspect-ratio:4/3.3;max-width:100%;border:1px solid var(--line)}
+@media (min-width:1000px){.stageslot{aspect-ratio:auto;height:calc(100vh - 220px);min-height:440px}}
+#stageHost{position:absolute;inset:0}
+#stageHost canvas{display:block;touch-action:none;cursor:grab}
+.camrow{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;z-index:2}
+.camrow button,.ovrow button,.hero-ui .camrow label,.hero-ui .ovrow span{pointer-events:auto;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.88);color:#15211A;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px)}
+.camrow button[aria-pressed="true"],.ovrow button[aria-pressed="true"],.hero-ui .ovrow span{background:#15211A;color:#fff;border-color:#15211A}
+.hero-ui .ovrow span{pointer-events:none}
+.ovrow{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;pointer-events:none;right:8px}
+.hud{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(10,20,14,.72);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.3;max-width:60%}
+.hud b{font-family:var(--f-label);font-size:16px;letter-spacing:.03em;text-transform:uppercase}
+.drag-hint{position:absolute;left:50%;top:56px;transform:translateX(-50%);white-space:nowrap;background:rgba(10,20,14,.65);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;pointer-events:none;z-index:2;transition:opacity .4s}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:1000px){.panel{max-height:calc(100vh - 140px);overflow:auto}}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px -4px 0}
+.tabs button{border:0;background:none;padding:8px 10px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;font-family:var(--f-body);font-size:15px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--cta)}
+/* chooser */
+.group{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 11px;font-weight:600;font-size:14px;cursor:pointer;min-width:44px;text-align:center}
+.chip:hover:not(:disabled){border-color:var(--click)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+.chip small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.chip.ex{display:inline-flex;align-items:center;gap:8px;text-align:left}
+.chip.ex .ico{font-size:18px;line-height:1;flex:none}
+.note{font-size:14px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 18px;font-weight:700;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px}
+.btn.cta{background:var(--cta);color:var(--cta-ink);border-color:var(--cta)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:560px){
+  .camrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;right:8px}
+  .camrow::-webkit-scrollbar,.ovrow::-webkit-scrollbar{display:none}
+  .ovrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+  .camrow button,.ovrow button{min-height:40px;flex:none}
+  .stageslot .hud{display:none} /* the playback bar already names the moment */
+  /* golf swing: the overlay switches get their own strip under the picture, where they no longer hide the ball and the feet */
+  .stageslot[data-slot="swing"]{aspect-ratio:auto;padding:82.5% 0 56px;background:var(--panel)}
+  .stageslot[data-slot="swing"] #stageHost{bottom:56px}
+  .pb .spd button{min-height:40px}
+}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+/* setup: the two actions stay pinned at the bottom while the parameters scroll */
+.setup-actions{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:8px;margin:auto -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:0 -6px 14px -10px rgba(0,0,0,.35)}
+.setup-actions .btn{width:100%}
+@media (min-width:1000px){.setup-actions{padding-bottom:12px;bottom:-16px}} /* the panel scrolls itself here; cover its bottom padding */
+.setup-actions.row{flex-direction:row}
+.setup-actions.row .btn{width:auto;flex:1;min-width:0}
+.setup-actions.row .btn.cta{flex:2.2}
+details.io.pinned:not([open]),details.io.pinned>summary{display:none} /* opened by the pinned Export button */
+details.io.pinned .iobody{padding-top:0}
+/* checklist */
+.check{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.check li{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.check li:first-child{border-top:0}
+.check li b{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.05em;font-size:14px;color:var(--muted);padding-top:1px}
+.check li.adj{background:linear-gradient(90deg,var(--warn-soft),transparent 70%)}
+.check li .why{display:block;font-size:13px;color:var(--warn-ink);margin-top:2px}
+.pos{display:grid;gap:4px;list-style:none;margin:0;padding:0}
+.pos button{width:100%;display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;cursor:pointer}
+.pos button:hover{border-color:var(--click)}
+.pos button.on{border-color:var(--cta);box-shadow:inset 3px 0 0 var(--cta)}
+.pos .pid{font-family:var(--f-label);font-weight:700;font-size:17px}
+.pos .pn{font-weight:600;min-width:0}
+/* built sims: the sport name can be any length, so it sits above the title instead of in the fixed id column */
+#simList button{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sport src" "title src";gap:1px 12px;padding:9px 12px}
+#simList .pid{grid-area:sport;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--turf-ink)}
+#simList .pn{grid-area:title;overflow-wrap:anywhere}
+#simList .muted{grid-area:src;font-size:13px;text-align:right}
+@media (max-width:560px){#simList button{grid-template-columns:minmax(0,1fr);grid-template-areas:"sport" "title" "src"}#simList .muted{text-align:left}}
+/* result (Shot tab): sections stack on one rhythm; numbers and labels wear --f-label */
+.shot{display:flex;flex-direction:column;gap:18px}
+.sec{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lab{font-family:var(--f-label);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);line-height:1.2}
+.shot h3{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.shot h3 small{font-family:var(--f-body);font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:480px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big div{background:var(--panel2);border-radius:10px;padding:11px 12px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.big b{font-family:var(--f-display);font-size:32px;font-weight:500;line-height:1;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
+.pill.good{background:var(--good-soft);color:var(--good-ink)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.shot .pill{padding:6px 13px;font-size:14px}
+/* where on the face: drawing on the left, what it did to the ball on the right */
+.strike{display:grid;grid-template-columns:minmax(0,min(170px,42%)) minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 12px}
+@media (max-width:380px){.strike{grid-template-columns:minmax(0,1fr)}.strike svg{max-width:190px;margin:0 auto}}
+.strike svg{width:100%;height:auto;display:block}
+.strike .txt{display:flex;flex-direction:column;gap:5px;min-width:0}
+.strike .txt b{font-size:17px;line-height:1.2}
+.strike .txt p{font-size:14px;color:var(--muted)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.keys i{width:10px;height:10px;border-radius:50%;flex:none;box-sizing:border-box}
+.k-hit{background:var(--click)}.k-path{background:var(--click)}.k-face{background:var(--ink)}.k-flight{background:var(--cta)}.k-sweet{border:1.5px dashed var(--good)}.k-turf{background:var(--turf);opacity:.6}.k-sand{background:var(--warn);opacity:.55}
+.launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.launch div{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-top:1px solid var(--line);border-left:1px solid var(--line);margin:-1px 0 0 -1px;min-width:0}
+.launch b{font-size:16px;font-weight:600;line-height:1.2}
+.odds{display:grid;gap:12px}
+.oddrow{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:15px;align-items:baseline}
+.oddrow b{font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;grid-column:1/-1}
+.bar i{display:block;height:100%;background:var(--turf);border-radius:4px}
+.result{display:flex;flex-wrap:wrap;gap:10px 26px}
+.result div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cmp{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.cmp div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:8px 12px;border-top:1px solid var(--line);font-size:15px;align-items:baseline}
+.cmp div.head{border-top:0;background:var(--panel2)}
+.cmp.one div{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.cmp.one div:first-child{border-top:0}
+.cmp b{font-weight:600}
+.deliv{margin:0;display:flex;flex-direction:column;gap:2px}
+.deliv .note{font-size:12px;text-align:center}
+/* build */
+textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical}
+.status{font-size:14px;color:var(--muted);white-space:pre-wrap;max-height:140px;overflow:auto;font-variant-numeric:tabular-nums;flex-shrink:0}.status.err{color:var(--ink);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+details.io{border-top:1px solid var(--line);padding-top:12px}
+details.io>summary{cursor:pointer;font-weight:700;color:var(--click);width:fit-content;padding:4px 0}
+.iobody{display:flex;flex-direction:column;gap:10px;padding-top:8px}
+details.io textarea{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:0}
+details.io .btn{padding:9px 14px;font-size:15px}
+details.vers{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel2)}
+details.vers>summary{cursor:pointer;font-size:14px;padding:2px 0}
+details.vers[open]>summary{margin-bottom:8px}
+details.vers .vn{font-weight:700;color:var(--click)}
+details.vers .note{margin:0}
+.verlist{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.verlist button{width:100%;display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:baseline;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:15px;color:inherit}
+.verlist .pid{font-weight:700;grid-row:span 2}
+.verlist .pn{font-weight:600}
+.verlist .muted{grid-column:2;font-size:13px}
+.verlist button.on{border-color:var(--cta);box-shadow:inset 3px 0 0 var(--cta);cursor:default}
+.verlist button:not(.on):hover{border-color:var(--click)}
+.again{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.again.stale{border:1px solid var(--warn);background:var(--warn-soft);border-radius:12px;padding:12px}
+.again.stale .note{color:var(--ink)}
+.again .btn{padding:9px 14px;font-size:15px;width:fit-content}
+.again .status:empty{display:none}
+.carryrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.carryin{display:inline-flex;align-items:baseline;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:5px 12px;background:var(--panel);color:var(--muted);font-weight:600}
+.carryin:focus-within{border-color:var(--click)}
+.carryin input{width:4ch;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:18px;text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.carryin input::-webkit-outer-spin-button,.carryin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+details.srcs ol{margin:8px 0 0;padding-left:22px;display:grid;gap:10px;font-size:14px}
+details.srcs li span{display:block;color:var(--muted)}
+details.srcs a{color:var(--click);overflow-wrap:anywhere}
+.kbd{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+/* fix my swing */
+.drop{display:grid;gap:10px;border:2px dashed var(--line);border-radius:14px;padding:14px;background:var(--panel2);text-align:center}
+.drop.over{border-color:var(--click);background:var(--click-soft)}
+.drop video{width:100%;max-height:46vh;border-radius:10px;background:#000;object-fit:contain}
+.drop .hint{color:var(--muted);font-size:15px;padding:18px 8px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.filename{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.drop.ready{border-style:solid;border-color:var(--good)}.drop.ready .btnrow{order:1}.picked{display:grid;gap:4px;justify-items:center}.ready-head{display:flex;align-items:center;gap:8px;font-size:18px}.ready-head .tick{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--good);color:#fff;font-size:15px;font-weight:700}.ready-next{font-size:14px;color:var(--ink)}.status.ready{color:var(--ink);font-weight:600}
+.btnrow.sep{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+progress{width:100%;height:10px;accent-color:var(--click)}
+.tips{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+.pip{position:absolute;right:8px;top:48px;width:min(24%,190px);border-radius:10px;border:2px solid rgba(255,255,255,.85);background:#000;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.pip[hidden]{display:none}
+.pip{cursor:zoom-in;transition:width .2s}.pip.big{width:min(52%,440px);cursor:zoom-out}
+.termsdlg{border:1.5px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.3)}.termsdlg::backdrop{background:rgba(10,16,12,.55)}.termsdlg h2{margin:0 0 12px}.termsdlg .tips{font-size:15px;color:var(--ink);gap:10px;margin-bottom:18px}
+.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.linkbtn{border:0;background:none;padding:0;color:var(--click);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--muted);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.lead{font-size:17px;font-weight:600}
+.vbody{display:flex;flex-direction:column;gap:12px}
+.claude{display:grid;gap:6px}
+.faults{display:grid;gap:10px}
+.fault{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;background:var(--panel)}
+.fault.major{border-left:4px solid var(--bad)}
+.fault.minor{border-left:4px solid var(--warn)}
+.fhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fhead h3{flex:1 1 160px}
+.fnum{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.fnums{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fline{font-size:15px}
+.fline b{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:var(--muted)}
+.mbtn{justify-self:start;border:1.5px solid var(--click);color:var(--click);background:transparent;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.good{margin:0;padding-left:18px;font-size:15px}
+table.nums{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.nums th{text-align:left;font-family:var(--f-label);text-transform:uppercase;letter-spacing:.05em;font-size:12px;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+table.nums td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.nums td small{display:block;color:var(--muted);font-size:12px}
+table.nums tr.flag td{background:var(--bad-soft)}
+table.nums tr.rough td{color:var(--muted)}
+@media (max-width:560px){.pip{top:56px;width:30%}}
+</style>
+<style>
+/* Refresh layer: restyles the page without touching its structure, so every screen keeps working.
+   VOICE everyday, sporty but calm
+   IDEA a broadcast sports graphic: deep turf band, bold sans lettering, flag-yellow call to action
+   PICTURE the existing 3D swing still, framed on the turf band
+   COLOUR turf #0E3A24 band, white panels, ink #13201A, flag yellow #F5BE1B accent
+   TYPE Archivo 800 display + Barlow text
+   LAYOUT hub: full-bleed turf band with title left and still right; phone stacks title, still, button */
+:root{
+  --bg:#F4F6F2; --panel:#FFFFFF; --panel2:#EEF2EC; --ink:#13201A; --muted:#56655B; --line:#DDE4DC;
+  --click:#1D63C9; --turf-deep:#0E3A24; --turf-band:#0E3A24; --cta:#F5BE1B; --cta-ink:#1A1400; --mark:#F5BE1B;
+  --f-display:"Archivo","Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C120F; --panel:#141C17; --panel2:#1A241E; --ink:#E8EFEA; --muted:#9AAA9F; --line:#26332B;
+  --click:#86B6FF; --turf-deep:#2E8B57; --turf-band:#0A2618; --cta:#FFC93A; --mark:#FFC93A}}
+:root[data-theme="dark"]{
+  --bg:#0C120F; --panel:#141C17; --panel2:#1A241E; --ink:#E8EFEA; --muted:#9AAA9F; --line:#26332B;
+  --click:#86B6FF; --turf-deep:#2E8B57; --turf-band:#0A2618; --cta:#FFC93A; --mark:#FFC93A}
+body{overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-block:10px 40px}
+@media (min-width:1400px){.wrap{padding-left:16px;padding-right:16px}}
+
+/* headings: one bold sans voice, sentence case */
+h1,h2,h3,.h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.025em;line-height:1.05}
+h1{font-size:clamp(40px,4.6vw,60px)}
+h1 em{font-style:normal}
+h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
+h3,.h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.panel>div:first-child+p,.lede{font-family:var(--f-body);font-size:17px;line-height:1.5;color:var(--muted)}
+.eyebrow,.card .tag,.ptag,.lab,.check li b,.fline b,table.nums th,#simList .pid{text-transform:none;letter-spacing:0;font-family:var(--f-body);font-weight:600}
+.eyebrow,.lab{font-size:13px}
+.card .tag,.ptag{font-size:14px;color:var(--turf-deep)}
+
+/* top bar */
+.top{padding-block:14px 16px}
+.crumbs a.home,.crumbs span.home{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:-.02em}
+.back{width:40px;height:40px}
+
+/* hub: the hero sits on a full-bleed turf band that also runs behind the top bar */
+body:has(section[data-screen="hub"]:not([hidden])) .top{position:relative;z-index:1}
+body:has(section[data-screen="hub"]:not([hidden])) .crumbs .home{color:#fff}
+.hub-hero{position:relative;isolation:isolate;color:#fff;padding-block:18px 48px;margin-bottom:40px}
+.hub-hero::before{content:"";position:absolute;z-index:-1;top:-90px;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--turf-band);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 64px,transparent 64px 128px)}
+.hero-copy h1{color:#fff}
+.hero-copy p{font-family:var(--f-body);font-size:clamp(18px,1.6vw,20px);line-height:1.5;color:rgba(255,255,255,.82);max-width:30em}
+.hero-copy .btn{margin-top:6px}
+.hstage{border:0;border-radius:var(--r);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.hpb{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:14px}
+.hpb .pp{background:var(--cta);color:var(--cta-ink)}
+.hpb .rail{background:rgba(255,255,255,.2)}
+.hpb .rail i,.hpb .rail i::after{background:#fff}
+.hpb .marks i.minor{background:rgba(255,255,255,.45)}
+.hpb .marks b,.hpb .tl{color:rgba(255,255,255,.7)}
+.hpb .spd{border-color:rgba(255,255,255,.2)}
+.hpb .spd .on{background:#fff;color:var(--turf-band)}
+.hero-ui .kbd{color:rgba(255,255,255,.6)}
+.hud{background:rgba(8,22,14,.78);border-radius:10px}
+.hud b{font-family:var(--f-display);font-weight:700;text-transform:none;letter-spacing:-.01em;font-size:15px}
+.camrow button,.ovrow button,.hero-ui .camrow label,.hero-ui .ovrow span{border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+/* carousel */
+.prem{gap:16px}
+.premhead{margin-bottom:14px}
+.pcard{border-radius:var(--r)}
+.premarrow{box-shadow:0 2px 8px rgba(0,0,0,.14);border:0}
+.ptitle{font-family:var(--f-display);font-weight:800;letter-spacing:-.025em}
+.pfacts span{background:var(--panel);border:1px solid var(--line)}
+
+/* cards: picture runs edge to edge, no inner frame */
+.premhead[style]{margin-top:56px!important}
+.cards{gap:20px}
+.card{padding:0;gap:8px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.card .art{border-radius:0;margin-bottom:10px}
+.card>*:not(.art){margin-inline:22px}
+.card .go{margin-bottom:22px;padding-top:6px}
+.card:hover{border-color:var(--turf-deep);transform:translateY(-2px)}
+.card h2{font-size:clamp(22px,2.2vw,26px)}
+
+/* footer */
+.foot{margin-top:56px;padding-top:18px;font-size:14px}
+
+/* panels and controls */
+.panel{border-radius:var(--r);padding:20px;gap:18px;border-color:var(--line)}
+.panel h2{font-size:26px}
+.group{gap:10px}
+.group>h3{font-family:var(--f-body);font-size:14px;font-weight:600;letter-spacing:0;color:var(--muted)}
+.chip{border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.chip:hover:not(:disabled){border-color:var(--turf-deep)}
+.chip[aria-pressed="true"]{background:var(--turf-deep);border-color:var(--turf-deep);color:#fff}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--turf-deep)}
+.btn{border-radius:12px;border-width:1px}
+.btn.cta{box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.btn.cta:hover{filter:brightness(1.04)}
+.stageslot{border:0;border-radius:var(--r)}
+.setup-actions{border-radius:0 0 var(--r) var(--r);box-shadow:0 -8px 16px -12px rgba(0,0,0,.3)}
+.big b{font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:-.02em}
+.pos button.on,.verlist button.on{border-color:var(--turf-deep);box-shadow:inset 3px 0 0 var(--turf-deep)}
+.premdots button[aria-current="true"]::before{background:var(--turf-deep)}
+@media (max-width:899px){.hub-hero{padding-block:8px 36px}}
+@media (max-width:560px){.card>*:not(.art){margin-inline:18px}.panel{padding:16px}}
+.setup-actions{margin:auto -20px -20px;padding-left:20px;padding-right:20px}
+@media (min-width:1000px){.setup-actions{bottom:-20px}}
+@media (max-width:560px){.setup-actions{margin:auto -16px -16px;padding-left:16px;padding-right:16px}}
+.hero-ui .ovrow span{background:rgba(8,22,14,.82);color:#fff;box-shadow:none}
+.hero-ui .camrow label{color:#13201A}
+@media (max-width:1320px){.hpb .marks b.minor-label{display:none}}
+
+/* app bar: replaces the landing page as the way between sims */
+.appbar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;padding-block:12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.appnav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.appnav::-webkit-scrollbar{display:none}
+.appnav a{flex:none;padding:8px 13px;border-radius:999px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.appnav a:hover{color:var(--ink);background:var(--panel2)}
+.appnav a[aria-current="page"]{background:var(--turf-deep);color:#fff}
+.navsep{flex:none;width:1px;height:20px;background:var(--line);margin-inline:8px}
+.top{padding-block:12px}
+.crumbs a.home,.crumbs span.home{font-size:24px}
+@media (max-width:700px){.appbar{gap:8px}.appnav{flex-basis:100%;margin-inline:-4px;flex-wrap:wrap;overflow:visible;row-gap:2px}.appnav a{padding:7px 11px;font-size:14px}.navsep{display:none}}
+</style>
+<style>
+/* Heritage layer: forest-green paper, cream card stock, brass rules, an old-style serif with spaced capitals.
+   One visual world, so one palette in every theme. */
+:root:not(._a):not(._b){
+  color-scheme:light;
+  --green:#1F4630; --green-deep:#163524; --cream:#F1EADA; --cream-2:#E8DFCB; --brass:#B48C45;
+  --bg:#1F4630; --panel:#F3ECDC; --panel2:#E9E0CC; --ink:#18301F; --muted:#5E6A58; --line:#D3C8AF;
+  --click:#2C5E3E; --click-soft:#E2E6D3; --cta:#1F4630; --cta-ink:#F3ECDC; --mark:#B48C45;
+  --turf:#2F6B44; --turf-deep:#1F4630; --good:#2F6B44; --good-soft:#E1E7D2; --good-ink:#285C3A;
+  --bad:#9E3A2C; --bad-soft:#F1DED6; --warn:#9A6B1F; --warn-soft:#F1E5CB; --warn-ink:#7D5615; --turf-ink:#285C3A;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-label:"Josefin Sans","Barlow",system-ui,sans-serif;
+  --r:3px;
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.22'/%3E%3C/svg%3E");
+}
+body{background-color:var(--green);background-image:var(--grain),var(--fibre),radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.07),transparent 60%),radial-gradient(90% 70% at 50% 110%,rgba(0,0,0,.22),transparent 70%);background-size:200px,240px,100% 100%,100% 100%;color:var(--cream);font-family:var(--f-body)}
+
+/* type */
+h1,h2,h3,.h3,.ptitle{font-family:var(--f-display);font-weight:600;letter-spacing:-.01em;font-variation-settings:"opsz" 96}
+.panel h2{font-size:28px;color:var(--ink)}
+.group>h3,.lab,.eyebrow,.card .tag,.ptag,.check li b,.fline b,table.nums th,#simList .pid{font-family:var(--f-label);font-weight:600;text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:#7E5F22}
+.big b{font-family:var(--f-display);font-weight:600}
+
+/* app bar on the green ground: a centred wordmark between fine rules */
+.appbar{flex-direction:column;gap:12px;padding-block:22px 0;border:0;margin-bottom:0}
+.brand{font-family:var(--f-display);font-weight:700;font-size:30px;letter-spacing:.06em;text-transform:uppercase;color:var(--cream);font-variation-settings:"opsz" 144;display:flex;align-items:center;gap:16px}
+.brand::before,.brand::after{content:"";width:34px;height:1px;background:var(--brass)}
+.appnav{flex:none;width:100%;justify-content:center;gap:2px 6px;padding-block:9px;border-top:1px solid rgba(241,234,218,.22);border-bottom:1px solid rgba(241,234,218,.22)}
+.appnav a{font-family:var(--f-label);font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:rgba(241,234,218,.72);border-radius:0;padding:9px 12px 7px;background:none!important;border-bottom:1px solid transparent}
+.appnav a:hover{color:var(--cream)}
+.appnav a[aria-current="page"]{color:var(--cream);border-bottom-color:var(--brass);background:none}
+.navsep{background:var(--brass);opacity:.6;transform:rotate(45deg);width:5px;height:5px;margin-inline:10px}
+.top{padding-block:22px 14px}
+.crumbs,.crumbs .here{color:var(--cream)}
+.crumbs a{color:rgba(241,234,218,.75)}
+.crumbs span.sep{color:var(--brass)}
+.crumbs a.home,.crumbs span.home{font-family:var(--f-display);font-weight:600;font-size:30px;color:var(--cream);letter-spacing:-.005em}
+.back{background:transparent;border:1px solid rgba(241,234,218,.35);color:var(--cream)}
+
+/* the 3D stage is mounted like a print: a brass hairline, a band of green, a cream hairline */
+.stageslot,.hstage{border:0;border-radius:2px;box-shadow:0 0 0 1px var(--brass),0 0 0 7px var(--green-deep),0 0 0 8px rgba(241,234,218,.35),0 18px 40px -18px rgba(0,0,0,.55)}
+.leftcol{gap:18px}
+.leftcol>.kbd,.leftcol .kbd,.legend{color:rgba(241,234,218,.68)}
+.legend a{color:var(--cream)}
+.camrow button,.ovrow button,.hero-ui .camrow label{border-radius:2px;background:rgba(243,236,220,.94);color:var(--ink);font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:7px 10px 5px;box-shadow:none}
+.camrow button[aria-pressed="true"],.ovrow button[aria-pressed="true"]{background:var(--green-deep);color:var(--cream);border-color:var(--green-deep)}
+.hud{background:rgba(22,53,36,.88);border:1px solid rgba(180,140,69,.6);border-radius:2px}
+.hud b{font-family:var(--f-display);font-weight:600;font-size:16px;letter-spacing:0}
+
+/* panels are card stock: textured cream with an inner rule */
+.panel{background-color:var(--panel);background-image:var(--paper);background-size:200px;background-blend-mode:multiply;border:0;border-radius:var(--r);color:var(--ink);outline:1px solid rgba(31,70,48,.22);outline-offset:-7px;padding:24px;box-shadow:0 18px 40px -20px rgba(0,0,0,.55)}
+.panel .muted,.panel .note,.note{color:var(--muted)}
+.setup-actions{background:var(--panel);border-radius:0 0 var(--r) var(--r);margin:auto -24px -24px;padding-left:24px;padding-right:24px}
+@media (min-width:1000px){.setup-actions{bottom:-24px}}
+.tabs{border-bottom-color:var(--line)}
+.tabs button{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;padding:10px 10px 8px}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--brass);border-bottom-width:2px}
+
+/* controls */
+.chip{border-radius:2px;border:1px solid rgba(31,70,48,.3);background:rgba(255,255,255,.35);color:var(--ink)}
+.chip:hover:not(:disabled){border-color:var(--green)}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--cream)}
+.btn{border-radius:2px;border:1px solid rgba(31,70,48,.4);background:transparent;color:var(--ink);font-weight:600;letter-spacing:.01em}
+.btn.cta{background:var(--green);color:var(--cream);border-color:var(--green);box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4px rgba(180,140,69,.75)}
+.btn.cta:hover{background:var(--green-deep);filter:none}
+textarea,.carryin{border-radius:2px;border:1px solid rgba(31,70,48,.3);background:rgba(255,255,255,.45)}
+.pos button,.verlist button,.fault,.cmp,.launch,.strike,.big div{border-radius:2px}
+.pos button,.verlist button{background:rgba(255,255,255,.35)}
+.pos button.on,.verlist button.on{border-color:var(--brass);box-shadow:inset 3px 0 0 var(--brass)}
+.pill{border-radius:2px}
+.drop{border-radius:var(--r);background:rgba(243,236,220,.08);border-color:rgba(241,234,218,.35);color:var(--cream)}
+.drop .hint,.filename{color:rgba(241,234,218,.75)}
+details.io>summary,details.vers .vn,.linkbtn,.mbtn{color:var(--click)}
+.termsdlg{background:var(--panel);color:var(--ink);border-radius:var(--r)}
+
+/* footer on the green ground */
+.foot{border-top:1px solid rgba(241,234,218,.22);color:rgba(241,234,218,.7)}
+.foot a,.foot .credits summary{color:var(--cream)}
+.foot .setlbl{color:var(--cream)}
+.foot .chip{background:transparent;color:var(--cream)!important;border-color:rgba(241,234,218,.35)}
+.foot .chip[aria-pressed="true"]{background:var(--cream);color:var(--green)!important;border-color:var(--cream)}
+.foot .credits pre{background:var(--panel);color:var(--ink);border-radius:var(--r)}
+.foot .btn{color:var(--cream);border-color:rgba(241,234,218,.4)}
+:focus-visible{outline-color:var(--brass)}
+
+@media (max-width:700px){
+  .brand{font-size:24px;gap:12px}.brand::before,.brand::after{width:20px}
+  .appnav{justify-content:center}.appnav a{font-size:12px;padding:8px 8px 6px;letter-spacing:.12em}
+  .crumbs a.home,.crumbs span.home{font-size:26px}
+}
+@media (max-width:560px){.panel{padding:18px;outline-offset:-6px}.setup-actions{margin:auto -18px -18px;padding-left:18px;padding-right:18px}}
+/* the shared playback bar and chat send button (their own styles load later, so these carry an extra selector) */
+.wrap .pb{background-color:var(--panel);background-image:var(--paper);background-size:200px;background-blend-mode:multiply;border:0;border-radius:var(--r);outline:1px solid rgba(31,70,48,.22);outline-offset:-5px;color:var(--ink)}
+.wrap .pb .pp,.wrap .pb .spd button[aria-pressed="true"],.wrap .chat .send,.wrap .fnum{background:var(--green);color:var(--cream)}
+.wrap .pb .spd{border-radius:2px;border-color:rgba(31,70,48,.3)}
+.wrap .pb .marks b{font-family:var(--f-label);letter-spacing:.08em;text-transform:uppercase;font-size:9.5px}
+.wrap .pb .track input{accent-color:var(--green)}
+</style>
+<style>
+/* Immersive layer: on every screen with a 3D view, the scene fills the window and the interface floats on it as paper cards.
+   Laptop and up: green ribbon across the top, title plaque top left, setup card down the right, playback card along the bottom.
+   The 3D canvas reaches past the left edge by the card's width, so the athlete stays centred in the open part of the scene. */
+:root{--pw:420px;--gap:20px;--top:84px}
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot){overflow:hidden}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .wrap{pointer-events:none}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .foot{display:none}
+  section[data-screen]:not([hidden]) .stageslot{position:fixed;inset:0;z-index:0;border-radius:0;box-shadow:none;height:auto;min-height:0;aspect-ratio:auto;max-width:none;pointer-events:auto}
+  section[data-screen]:not([hidden]) .stageslot #stageHost{left:calc(-1*var(--pw))}
+  section[data-screen]:not([hidden]) .leftcol>.kbd,section[data-screen]:not([hidden]) .leftcol>.legend{display:none}
+
+  /* ribbon */
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{position:fixed;z-index:3;top:0;left:0;right:0;flex-direction:row;justify-content:space-between;gap:24px;padding:12px max(24px,env(safe-area-inset-right,0px)) 12px max(24px,env(safe-area-inset-left,0px));background-color:var(--green);background-image:var(--grain),var(--fibre);background-size:200px,240px;border-bottom:1px solid var(--brass);box-shadow:0 8px 24px -12px rgba(0,0,0,.5);pointer-events:auto}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand{font-size:21px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand::before{display:none}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{width:auto;flex:0 1 auto;border:0;padding:0;justify-content:flex-end}
+
+  /* title plaque */
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top{position:fixed;z-index:3;top:var(--top);left:24px;max-width:calc(100vw - var(--pw) - 72px);padding:10px 18px 10px 12px;background-color:var(--green);background-image:var(--grain);background-size:200px;border-radius:2px;outline:1px solid rgba(180,140,69,.7);outline-offset:-5px;box-shadow:0 12px 30px -14px rgba(0,0,0,.55);pointer-events:auto}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs a.home,body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs span.home{font-size:24px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .back{width:34px;height:34px}
+
+  /* camera and overlay switches sit under the plaque; the readout sits top right of the open scene */
+  section[data-screen]:not([hidden]) .stageslot .camrow{top:calc(var(--top) + 70px);left:24px;right:auto;max-width:calc(100vw - var(--pw) - 72px)}
+  section[data-screen]:not([hidden]) .stageslot .ovrow{top:calc(var(--top) + 112px);bottom:auto;left:24px;right:auto;max-width:calc(100vw - var(--pw) - 72px)}
+  section[data-screen]:not([hidden]) .stageslot .hud{top:var(--top);bottom:auto;right:calc(var(--pw) + 44px);max-width:280px;padding:10px 14px}
+  section[data-screen]:not([hidden]) .stageslot .drag-hint{top:auto;bottom:150px;left:calc(50% - var(--pw)/2)}
+  section[data-screen]:not([hidden]) .stageslot .pip{top:auto;bottom:150px;right:calc(var(--pw) + 44px)}
+
+  /* the setup card */
+  section[data-screen]:not([hidden]) .imm:has(.stageslot)>.panel{position:fixed;z-index:3;top:var(--top);right:24px;bottom:24px;width:calc(var(--pw) - 24px);max-height:none;overflow:auto;pointer-events:auto;background-color:rgba(243,236,220,.97);box-shadow:0 24px 60px -24px rgba(0,0,0,.6)}
+
+  /* the playback card */
+  section[data-screen]:not([hidden]) .leftcol>[id^="barSlot"]{position:fixed;z-index:3;left:24px;right:calc(var(--pw) + 20px);bottom:24px;pointer-events:auto}
+  section[data-screen]:not([hidden]) .leftcol>[id^="barSlot"] .pb{box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+}
+@media (min-width:1000px) and (max-width:1180px){:root{--pw:380px}.appnav a{padding-inline:8px;letter-spacing:.1em}}
+.panel .tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap;flex:none}.panel .tabs::-webkit-scrollbar{display:none}.panel .tabs button{flex:none}
+@media (max-width:1180px){.panel .tabs button{letter-spacing:.06em;padding-inline:7px}}
+body{background-repeat:repeat,repeat,no-repeat,no-repeat}
+
+/* tablets and phones: the scene runs edge to edge and the setup card rises over its lower edge */
+@media (max-width:999px){
+  section[data-screen]:not([hidden]) .stageslot{margin-inline:calc(-1*max(5vw,16px));border-radius:0;box-shadow:none;max-width:none}
+  section[data-screen]:not([hidden]) .leftcol:not(:has([id^="barSlot"]:not(:empty)))>.kbd{display:none}
+  section[data-screen]:not([hidden]) .leftcol:not(:has([id^="barSlot"]:not(:empty)))+.panel{margin-top:-40px;position:relative;z-index:2;box-shadow:0 -12px 30px -16px rgba(0,0,0,.55)}
+}
+</style>
+<style>
+/* Cleanup: one card style, two aligned columns, nothing floating loose in the sky. */
+:root{--card-r:4px;--card-shadow:0 14px 34px -18px rgba(0,0,0,.55);--card-line:rgba(31,70,48,.2);--title-h:58px}
+
+/* camera and overlay switches: one joined control each, on card stock */
+.stageslot .camrow,.stageslot .ovrow{display:flex;flex-wrap:nowrap;gap:2px;width:max-content;max-width:calc(100% - 16px);right:auto;padding:4px;background-color:var(--panel);background-image:var(--paper);background-size:200px;background-blend-mode:multiply;border-radius:var(--card-r);box-shadow:var(--card-shadow),0 0 0 1px var(--card-line);pointer-events:auto;overflow-x:auto;scrollbar-width:none}
+.stageslot .camrow::-webkit-scrollbar,.stageslot .ovrow::-webkit-scrollbar{display:none}
+.stageslot .camrow:empty,.stageslot .ovrow:empty{display:none}
+.stageslot .camrow button,.stageslot .ovrow button{flex:none;background:transparent;border:0;border-radius:2px;box-shadow:none;color:var(--ink);font-family:var(--f-label);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:8px 11px 6px;min-height:0}
+.stageslot .camrow button:hover,.stageslot .ovrow button:hover{background:rgba(31,70,48,.08)}
+.stageslot .camrow button[aria-pressed="true"],.stageslot .ovrow button[aria-pressed="true"]{background:var(--green);color:var(--cream)}
+.hud{border-radius:var(--card-r)}
+
+@media (min-width:1000px){
+  /* ribbon: wordmark and nav only */
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand::after{display:none}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{padding-block:14px;border-bottom:1px solid rgba(180,140,69,.7)}
+
+  /* left column: title card, then the camera control, then overlays, all on one left edge */
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top{height:var(--title-h);display:flex;align-items:center;padding:0 20px 0 14px;background-color:var(--panel);background-image:var(--paper);background-size:200px;background-blend-mode:multiply;border-radius:var(--card-r);outline:0;box-shadow:var(--card-shadow),0 0 0 1px var(--card-line)}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;align-items:baseline}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs>*{overflow:hidden;text-overflow:ellipsis}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs,body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs .here,body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs a.home,body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs span.home{color:var(--ink)}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs a{color:var(--muted)}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs a.home,body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs span.home{font-size:22px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs .here:not(.home){font-family:var(--f-body);font-size:15px;font-weight:600}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .back{width:32px;height:32px;border-color:var(--card-line);color:var(--ink);background:transparent;margin-right:2px}
+  section[data-screen]:not([hidden]) .stageslot .camrow{top:calc(var(--top) + var(--title-h) + 12px);left:24px}
+  section[data-screen]:not([hidden]) .stageslot .ovrow{top:calc(var(--top) + var(--title-h) + 62px);left:24px}
+  /* the readout repeats what the setup card and playback bar already say */
+  section[data-screen]:not([hidden]) .stageslot .hud{display:none}
+
+  /* right column and bottom bar share the same card treatment and the same 24px margins */
+  section[data-screen]:not([hidden]) .imm:has(.stageslot)>.panel{border-radius:var(--card-r);outline:0;box-shadow:var(--card-shadow),0 0 0 1px var(--card-line);background-color:var(--panel)}
+  section[data-screen]:not([hidden]) .leftcol>[id^="barSlot"] .pb{border-radius:var(--card-r);outline:0;box-shadow:var(--card-shadow),0 0 0 1px var(--card-line)}
+  section[data-screen]:not([hidden]) .imm:has(.stageslot)>.panel .setup-actions{border-radius:0 0 var(--card-r) var(--card-r)}
+}
+</style>
+<style>
+/* sport picker: the title card opens a menu of every sim */
+.simpick{position:relative;min-width:0}
+.simpick>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0;border-radius:3px;padding:2px 4px;margin:-2px -4px}
+.simpick>summary::-webkit-details-marker{display:none}
+.simpick>summary .home{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:4px}
+.simpick .chev{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--brass);transition:transform .2s}
+.simpick[open] .chev{transform:rotate(180deg)}
+.simpick>summary:hover .chev{color:currentColor}
+.simmenu{position:absolute;z-index:20;top:calc(100% + 14px);left:-14px;min-width:300px;padding:6px;display:grid;gap:2px;background-color:var(--panel);background-image:var(--paper);background-size:200px;background-blend-mode:multiply;border-radius:4px;box-shadow:0 22px 50px -18px rgba(0,0,0,.6),0 0 0 1px rgba(31,70,48,.2)}
+.crumbs .simmenu a,.simmenu a{display:grid;gap:3px;padding:10px 14px 10px 16px;border-radius:2px;text-decoration:none!important;color:var(--ink)!important;font-weight:400;position:relative;white-space:normal}
+.simmenu a:hover,.simmenu a:focus-visible{background:rgba(31,70,48,.07)}
+.simmenu a[aria-current]{background:rgba(31,70,48,.07)}
+.simmenu a[aria-current]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--brass)}
+.simmenu .sp{font-family:var(--f-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7E5F22}
+.simmenu .tt{font-family:var(--f-display);font-size:18px;font-weight:600;letter-spacing:-.005em;line-height:1.2}
+.crumbs:has(.simpick),.crumbs>.simpick{overflow:visible!important}
+@media (prefers-reduced-motion:reduce){.simpick .chev{transition:none}}
+@media (max-width:560px){.simmenu{left:-8px;min-width:min(300px,calc(100vw - 32px))}}
+</style>
+<style>
+/* Studio layer: a dark 3D-tool shell. Viewport card on the left, properties card on the right, one green accent. */
+:root:not(._a):not(._b):not(._c){
+  color-scheme:dark;
+  --shell:#0D0E0D; --card:#161816; --card-2:#1D201D; --field:#0F110F; --hair:rgba(255,255,255,.07); --hair-2:rgba(255,255,255,.12);
+  --acc:#4FD534; --acc-ink:#071803; --acc-soft:rgba(79,213,52,.14);
+  --bg:#0D0E0D; --panel:#161816; --panel2:#1D201D; --ink:#ECEFEA; --muted:#8E968C; --line:rgba(255,255,255,.08);
+  --click:#7BE35F; --click-soft:rgba(79,213,52,.12); --cta:#4FD534; --cta-ink:#071803; --mark:#4FD534;
+  --turf:#4FD534; --turf-deep:#4FD534; --turf-ink:#7BE35F; --good:#4FD534; --good-soft:rgba(79,213,52,.14); --good-ink:#7BE35F;
+  --bad:#FF6B5E; --bad-soft:rgba(255,107,94,.14); --warn:#F2B44C; --warn-soft:rgba(242,180,76,.13); --warn-ink:#F2B44C;
+  --green:#4FD534; --green-deep:#4FD534; --cream:#ECEFEA; --brass:#4FD534;
+  --f-display:"Inter","Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter","Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-label:"Inter","Barlow",system-ui,sans-serif;
+  --paper:none; --grain:none; --fibre:none;
+  --r-card:22px; --r-ctl:12px; --tb:72px; --pw:400px; --gap:14px;
+}
+html{background:var(--shell)}
+body{background:var(--shell)!important;background-image:none!important;color:var(--ink);font-family:var(--f-body);font-size:15px;-webkit-font-smoothing:antialiased}
+
+/* one plain sans voice, sentence case everywhere */
+h1,h2,h3,.h3,.ptitle,.big b,.crumbs a.home,.crumbs span.home,.simmenu .tt,.brand{font-family:var(--f-display);font-variation-settings:normal;letter-spacing:-.015em}
+h2{font-weight:600}h3,.h3{font-weight:600}
+.group>h3,.lab,.eyebrow,.card .tag,.ptag,.check li b,.fline b,table.nums th,#simList .pid,.simmenu .sp,.tabs button,.appnav a,.stageslot .camrow button,.stageslot .ovrow button,.wrap .pb .marks b{text-transform:none!important;letter-spacing:0!important;font-family:var(--f-body)!important}
+.group>h3,.lab{font-size:13px;font-weight:500;color:var(--muted)}
+.ptag,.card .tag,#simList .pid,.simmenu .sp,.check li b,.fline b,table.nums th{font-size:12px;font-weight:500;color:var(--muted)}
+.panel h2{font-size:20px;font-weight:600;color:var(--ink)}
+.ptitle{font-size:20px}
+
+/* top bar: logo left, nav pill right */
+.appbar{flex-direction:row!important;justify-content:space-between;align-items:center;gap:16px;padding-block:14px!important;border:0!important;margin:0}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px!important;font-weight:700;letter-spacing:-.02em!important;text-transform:none!important;color:var(--ink)!important}
+.brand::before{content:"";display:block!important;width:30px;height:30px;border-radius:10px;background:radial-gradient(circle at 50% 42%,var(--acc-ink) 0 4px,transparent 4.5px),radial-gradient(circle at 50% 50%,transparent 0 8px,var(--acc-ink) 8.5px 10px,transparent 10.5px),linear-gradient(160deg,#7BEA5C,#3DB824);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 18px -4px rgba(79,213,52,.6);transform:none!important;opacity:1!important;margin:0!important}
+.brand::after{display:none!important}
+.appnav{flex:0 0 auto!important;width:auto!important;border:1px solid var(--hair)!important;background:var(--card)!important;border-radius:999px;padding:4px!important;gap:2px!important;justify-content:flex-end}
+.appnav a{font-size:14px!important;font-weight:500;color:var(--muted)!important;padding:8px 14px!important;border-radius:999px!important;border:0!important}
+.appnav a:hover{color:var(--ink)!important;background:var(--card-2)!important}
+.appnav a[aria-current="page"]{color:var(--acc-ink)!important;background:var(--acc)!important}
+.navsep{display:none}
+
+/* title / sport picker as a pill */
+.top{padding-block:8px 14px}
+.crumbs,.crumbs .here{color:var(--ink)!important}
+.crumbs a{color:var(--muted)!important;font-weight:500}
+.crumbs span.sep{color:var(--muted)!important}
+.crumbs a.home,.crumbs span.home{font-size:22px!important;font-weight:600;color:var(--ink)!important}
+.back{background:var(--card-2)!important;border:1px solid var(--hair)!important;color:var(--ink)!important}
+.simpick .chev{color:var(--muted)}
+.simmenu{background:var(--card-2)!important;background-image:none!important;border-radius:16px;padding:6px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8),0 0 0 1px var(--hair-2)!important}
+.crumbs .simmenu a,.simmenu a{color:var(--ink)!important;border-radius:10px!important;padding:10px 12px!important}
+.simmenu a:hover,.simmenu a[aria-current]{background:rgba(255,255,255,.05)!important}
+.simmenu a[aria-current]::before{background:var(--acc)!important;left:2px!important;border-radius:2px}
+.simmenu .tt{font-size:15px!important;font-weight:600}
+
+/* cards */
+.panel{background:var(--card)!important;background-image:none!important;color:var(--ink);border:1px solid var(--hair)!important;outline:0!important;border-radius:var(--r-card)!important;box-shadow:none!important;padding:20px}
+.panel .muted,.panel .note,.note,.kbd{color:var(--muted)}
+.lede,.panel>div:first-child+p{color:var(--muted)}
+.setup-actions{background:var(--card)!important;border-top:1px solid var(--hair)!important;box-shadow:0 -14px 24px -16px rgba(0,0,0,.7)!important;border-radius:0 0 var(--r-card) var(--r-card)!important;margin:auto -20px -20px!important;padding:14px 20px!important}
+.tabs{border-bottom:0!important;background:var(--field);border-radius:999px;padding:4px;margin:0!important;gap:2px;width:max-content;max-width:100%}
+.tabs button{font-size:13px!important;font-weight:500;color:var(--muted);border:0!important;border-radius:999px;padding:7px 14px!important}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--shell)}
+
+/* controls */
+.chip{background:var(--field)!important;border:1px solid var(--hair)!important;border-radius:var(--r-ctl)!important;color:var(--ink)!important;font-weight:500}
+.chip small{color:var(--muted);opacity:1}
+.chip:hover:not(:disabled){border-color:var(--hair-2)!important;background:var(--card-2)!important}
+.chip[aria-pressed="true"]{background:var(--acc-soft)!important;border-color:var(--acc)!important;color:var(--ink)!important}
+.chip[aria-pressed="true"] small{color:var(--click)}
+.btn{border-radius:999px!important;border:1px solid var(--hair-2)!important;background:var(--card-2)!important;color:var(--ink)!important;box-shadow:none!important;font-weight:600}
+.btn:hover{background:#262A26!important}
+.btn.cta{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:var(--acc)!important;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 24px -10px rgba(79,213,52,.7)!important}
+.btn.cta:hover{background:#62E048!important}
+.btn.ghost{background:transparent!important}
+textarea,.carryin,details.io textarea{background:var(--field)!important;border:1px solid var(--hair)!important;border-radius:14px!important;color:var(--ink)}
+.carryin input{color:var(--ink)}
+.pos button,.verlist button{background:var(--field)!important;border:1px solid var(--hair)!important;border-radius:14px!important;color:var(--ink)}
+.pos button.on,.verlist button.on{border-color:var(--acc)!important;box-shadow:inset 3px 0 0 var(--acc)!important}
+.check li{border-top-color:var(--line)}
+.big div,.launch,.cmp,.strike,.fault{background:var(--field);border-color:var(--hair)!important;border-radius:14px!important}
+.cmp div.head{background:var(--card-2)}
+.pill{border-radius:999px!important}
+.drop{background:var(--card)!important;border:1.5px dashed var(--hair-2)!important;border-radius:var(--r-card)!important;color:var(--ink)}
+.drop .hint,.filename{color:var(--muted)!important}
+details.io>summary,details.vers .vn,.linkbtn,.mbtn,details.srcs a{color:var(--click)!important}
+.termsdlg{background:var(--card-2)!important;border-color:var(--hair-2)!important;border-radius:var(--r-card)!important;color:var(--ink)}
+.leftcol>.kbd,.leftcol .kbd,.legend{color:var(--muted)!important}
+.legend a{color:var(--ink)!important}
+:focus-visible{outline-color:var(--acc)!important}
+
+/* the 3D view: a rounded viewport card */
+.stageslot,.hstage{border:1px solid var(--hair)!important;border-radius:var(--r-card)!important;box-shadow:none!important}
+.stageslot .camrow,.stageslot .ovrow{background:rgba(16,18,16,.82)!important;background-image:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px!important;box-shadow:0 0 0 1px var(--hair-2)!important;padding:4px!important}
+.stageslot .camrow button,.stageslot .ovrow button{color:#C9D0C6!important;font-size:13px!important;font-weight:500;padding:7px 13px!important;border-radius:999px!important}
+.stageslot .camrow button:hover,.stageslot .ovrow button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+.stageslot .camrow button[aria-pressed="true"]{background:#F2F4F0!important;color:#0D0E0D!important}
+.stageslot .ovrow button[aria-pressed="true"]{background:var(--acc-soft)!important;color:var(--click)!important;box-shadow:inset 0 0 0 1px rgba(79,213,52,.45)}
+.hud{background:rgba(16,18,16,.82)!important;border:1px solid var(--hair-2)!important;border-radius:14px!important}
+.hud b{font-family:var(--f-body)!important;font-weight:600!important;font-size:14px!important}
+
+/* playback bar */
+.wrap .pb{background:rgba(16,18,16,.88)!important;background-image:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--hair-2)!important;outline:0!important;border-radius:18px!important;color:var(--ink);box-shadow:none!important}
+.wrap .pb .pp{background:var(--acc)!important;color:var(--acc-ink)!important}
+.wrap .pb .spd{border-color:var(--hair-2)!important;border-radius:999px!important}
+.wrap .pb .spd button[aria-pressed="true"]{background:#F2F4F0!important;color:#0D0E0D!important}
+.wrap .pb .marks b{font-size:10.5px!important;font-weight:500}
+.wrap .pb .track input{accent-color:var(--acc)}
+.wrap .chat .send,.wrap .fnum{background:var(--acc)!important;color:var(--acc-ink)!important}
+
+/* footer */
+.foot{border-top:1px solid var(--hair)!important;color:var(--muted)!important}
+.foot a,.foot .credits summary,.foot .setlbl{color:var(--ink)!important}
+.foot .chip{background:var(--field)!important;color:var(--ink)!important;border-color:var(--hair)!important}
+.foot .chip[aria-pressed="true"]{background:var(--acc-soft)!important;border-color:var(--acc)!important}
+.foot .credits pre{background:var(--card)!important;color:var(--ink)!important;border-color:var(--hair)!important}
+.foot .btn{color:var(--ink)!important}
+
+/* laptop and up: a fixed studio shell */
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{position:fixed;top:0;left:0;right:0;height:var(--tb);padding:0 24px!important;background:var(--shell)!important;background-image:none!important;box-shadow:none!important;border:0!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand{font-size:19px!important}
+
+  /* viewport card fills the space left of the properties card */
+  section[data-screen]:not([hidden]) .stageslot{position:fixed!important;top:var(--tb)!important;left:24px!important;bottom:24px!important;right:calc(var(--pw) + 24px + var(--gap))!important;inset:auto;border-radius:var(--r-card)!important;overflow:hidden}
+  section[data-screen]:not([hidden]) .stageslot #stageHost{left:0!important}
+
+  /* sport picker: top left inside the viewport */
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top{top:calc(var(--tb) + 14px)!important;left:38px!important;height:44px!important;padding:0 16px 0 6px!important;max-width:calc(100vw - var(--pw) - 360px)!important;background:rgba(16,18,16,.82)!important;background-image:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px!important;box-shadow:0 0 0 1px var(--hair-2)!important;outline:0!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top:not(:has(.back:not([hidden]))){padding-left:16px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs a.home,body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs span.home{font-size:15px!important;font-weight:600}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .crumbs .here:not(.home){font-size:14px!important;font-weight:500;color:var(--muted)!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .back{width:32px!important;height:32px!important;border-radius:50%!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .simpick .chev{width:16px;height:16px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .simmenu{top:calc(100% + 16px);left:-16px}
+
+  /* camera control top right; overlays as a column down the left edge */
+  section[data-screen]:not([hidden]) .stageslot .camrow{top:14px!important;right:14px!important;left:auto!important;max-width:calc(100% - 320px)!important}
+  section[data-screen]:not([hidden]) .stageslot .ovrow{top:72px!important;left:14px!important;right:auto!important;flex-direction:column!important;align-items:stretch;border-radius:18px!important;max-width:none!important}
+  section[data-screen]:not([hidden]) .stageslot .ovrow button{text-align:left;border-radius:12px!important}
+
+  /* playback bar along the bottom of the viewport */
+  section[data-screen]:not([hidden]) .leftcol>[id^="barSlot"]{left:38px!important;right:calc(var(--pw) + 24px + var(--gap) + 14px)!important;bottom:38px!important}
+
+  /* properties card */
+  section[data-screen]:not([hidden]) .imm:has(.stageslot)>.panel{top:var(--tb)!important;right:24px!important;bottom:24px!important;width:var(--pw)!important;background:var(--card)!important;box-shadow:none!important;border:1px solid var(--hair)!important;border-radius:var(--r-card)!important}
+  section[data-screen]:not([hidden]) .stageslot .drag-hint{bottom:auto!important;top:72px!important;left:50%!important}
+  section[data-screen]:not([hidden]) .stageslot .pip{top:72px!important;bottom:auto!important;right:14px!important}
+}
+@media (min-width:1000px) and (max-width:1180px){:root:not(._a):not(._b):not(._c){--pw:350px}}
+.stageslot .camrow button,.stageslot .ovrow button{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.eyebrow,.ptag,.card .tag,#simList .pid,.simmenu .sp,.check li b,.fline b,.group>h3,table.nums th{color:var(--muted)!important}
+
+/* below laptop: same cards, stacked */
+@media (max-width:999px){
+  section[data-screen]:not([hidden]) .stageslot{margin-inline:0!important}
+  section[data-screen]:not([hidden]) .leftcol:not(:has([id^="barSlot"]:not(:empty)))+.panel{margin-top:0!important;box-shadow:none!important}
+  .appbar{flex-wrap:wrap}
+}
+@media (max-width:560px){
+  .appnav a{padding:7px 11px!important;font-size:13px!important}
+  .brand{font-size:17px!important}
+  .setup-actions{margin:auto -16px -16px!important;padding:12px 16px!important}
+  .stageslot[data-slot="swing"]{background:var(--card)!important}
+}
+</style>
+<style>
+/* playback bar as its own card under the viewport: the left column is a flex stack (viewport grows, bar keeps its height) */
+@media (min-width:1000px){
+  section[data-screen]:not([hidden]) .leftcol:has(.stageslot){position:fixed;z-index:1;top:var(--tb);left:24px;bottom:24px;right:calc(var(--pw) + 24px + var(--gap));display:flex;flex-direction:column;gap:var(--gap);pointer-events:auto}
+  section[data-screen]:not([hidden]) .leftcol .stageslot{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;flex:1 1 auto;min-height:0;height:auto!important}
+  section[data-screen]:not([hidden]) .leftcol>[id^="barSlot"]{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;flex:none}
+  section[data-screen]:not([hidden]) .leftcol>[id^="barSlot"]:empty{display:none}
+  .wrap .leftcol .pb{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--hair)!important;border-radius:var(--r-card)!important;padding:12px 18px 12px 14px}
+}
+</style>
+<style>
+.clubsel{appearance:none;-webkit-appearance:none;width:100%;font:500 16px/1.2 var(--f-body);color:var(--ink);background-color:var(--field);border:1px solid var(--hair-2);border-radius:var(--r-ctl);padding:13px 44px 13px 14px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238E968C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.clubsel:hover{border-color:rgba(255,255,255,.2)}
+.clubsel:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.clubsel option{background:#1D201D;color:#ECEFEA}
+#clubChips{display:block}
+.chips.as-select{display:block}
+.chips.as-select>.chip{display:none}
+#sevChips.as-select:not(:empty){margin-top:8px}
+
+/* (i) tooltips beside the setup labels */
+[data-screen="golf"] .group>h3{display:flex;align-items:center;gap:6px;position:relative}
+.tipsrc{display:none!important}
+.info{position:static;display:inline-grid;place-items:center;width:22px;height:22px;margin:-4px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:help}
+.info svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.info:hover,.info:focus-visible{color:var(--ink);background:rgba(255,255,255,.06)}
+.info .tip{position:absolute;z-index:6;left:0;top:calc(100% + 8px);width:min(300px,100%);padding:10px 12px;border-radius:12px;background:#262A26;color:var(--ink);font:400 13.5px/1.45 var(--f-body);text-align:left;box-shadow:0 14px 34px -12px rgba(0,0,0,.8),0 0 0 1px var(--hair-2);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s,transform .15s,visibility 0s .15s;pointer-events:none}
+.info:hover .tip,.info:focus-visible .tip,.info:focus .tip{opacity:1;visibility:visible;transform:none;transition:opacity .15s,transform .15s}
+.notice{margin:2px 0 0;padding:9px 12px;border-radius:12px;background:var(--acc-soft);color:var(--ink);font-size:13.5px;line-height:1.45;box-shadow:inset 0 0 0 1px rgba(79,213,52,.3)}
+@media (prefers-reduced-motion:reduce){.info .tip{transition:none}}
+
+/* camera angles: bottom centre of the viewport, where the full width is free */
+@media (min-width:1000px){
+  section[data-screen]:not([hidden]) .stageslot .camrow{top:auto!important;bottom:14px!important;right:auto!important;left:50%!important;transform:translateX(-50%);max-width:calc(100% - 28px)!important}
+}
+
+/* setup rows: label on the left, control on the right */
+[data-screen="golf"] .panel .group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,60%);column-gap:14px;row-gap:8px;align-items:center}
+[data-screen="golf"] .panel .group>*{grid-column:2;min-width:0}
+[data-screen="golf"] .panel .group>h3{grid-column:1;grid-row:1;margin:0;font-size:14px!important;color:var(--ink)!important;font-weight:500!important}
+[data-screen="golf"] .panel .group>.notice{grid-column:1/-1}
+[data-screen="golf"] .panel .group .clubsel{padding:10px 38px 10px 12px;font-size:15px;background-position:right 12px center}
+[data-screen="golf"] .panel .carryrow{justify-content:flex-end;flex-wrap:nowrap;gap:6px}
+[data-screen="golf"] .panel .carryrow .chip{min-width:40px;padding:8px 9px}
+[data-screen="golf"] .panel .carryin{padding:6px 10px}
+[data-screen="golf"] .panel .carryrow #carryReset{display:none}
+.info .tip{width:280px}
+.chips.as-select:empty,#sevChips:not(:has(select)){display:none!important}
+[data-screen="golf"] .panel .group>h3{white-space:nowrap}
+
+/* playback bar: one row (play, timeline, readout, speed); moments sit on the track as dots */
+.wrap .pb{flex-wrap:nowrap!important;gap:16px!important;align-items:center}
+.wrap .pb .pp{width:42px!important;height:42px!important;order:0!important}
+.wrap .pb .track{flex:1 1 0!important;min-width:160px;order:0!important;height:58px}
+.wrap .pb .marks{z-index:2;pointer-events:none}
+.wrap .pb .marks b{pointer-events:auto;font-size:11px!important;color:var(--muted)!important;transition:color .15s}
+.wrap .pb .marks b:hover{color:var(--ink)!important}
+.wrap .pb .marks b,.wrap .pb .marks b.on{font-weight:500!important}
+.wrap .pb .marks b.on{color:var(--click)!important}
+.wrap .pb .marks i,.wrap .pb .marks i.minor{top:32px!important;width:6px!important;height:6px!important;border-radius:50%!important;transform:translateX(-3px)!important;background:#0D0E0D!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.wrap .pb .marks i.minor{width:4px!important;height:4px!important;top:33px!important;transform:translateX(-2px)!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.3)}
+.wrap .pb .tl{order:0!important;flex:none!important;width:128px!important;min-width:128px;display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left!important;gap:2px;padding-left:16px;border-left:1px solid var(--hair)}
+.wrap .pb .tl .nm{font-size:12px;line-height:16px;min-height:16px;font-weight:500;color:var(--muted);display:block!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap .pb .tl .sep{display:none!important}
+.wrap .pb .tl .tm{font-size:16px;line-height:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.wrap .pb .spd{order:0!important;margin-left:0!important;flex:none}
+.wrap .pb .spd{height:42px;padding:3px;gap:2px;align-items:stretch}
+.wrap .pb .spd button{padding:0 14px!important;font-size:15px!important;font-weight:600!important;border-radius:999px!important;min-width:48px}
+@media (max-width:640px){
+  .wrap .pb{flex-wrap:wrap!important;row-gap:8px!important}
+  .wrap .pb .track{flex:1 1 calc(100% - 60px)!important}
+  .wrap .pb .tl{border-left:0;padding-left:0;flex:1 1 auto!important;flex-direction:row;align-items:baseline!important;gap:8px}
+  .wrap .pb .spd{margin-left:auto!important}
+}
+
+/* setup checklists as accordions: label and chevron; the detail opens below */
+ul.check.acc li{display:block;padding:0;border-top:1px solid var(--line)}
+ul.check.acc li:first-child{border-top:0}
+ul.check.acc li>b{display:flex;align-items:center;justify-content:flex-start;gap:0;width:100%;padding:13px 2px;cursor:pointer;color:var(--ink)!important;font-size:14.5px!important;font-weight:500!important;user-select:none}
+ul.check.acc li>b::after{content:"";flex:none;margin-left:auto;margin-right:4px;width:9px;height:9px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:translateX(-2px) rotate(-45deg);transition:transform .2s}
+ul.check.acc li.open>b::after{transform:translateY(-2px) rotate(45deg)}
+ul.check.acc li>b:hover{color:#fff!important}
+ul.check.acc li>b:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:8px}
+ul.check.acc li>div{display:none;padding:0 2px 14px;color:var(--muted);font-size:14.5px;line-height:1.5}
+ul.check.acc li.open>div{display:block}
+ul.check.acc li.adj{background:none}
+ul.check.acc li.adj>b span.dot{width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:8px;flex:none}
+@media (prefers-reduced-motion:reduce){ul.check.acc li>b::after{transition:none}}
+
+/* wordmark: a heavy condensed face; logo: a green ball with one orbit ring */
+.brand{font-family:"Anton",Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif!important;font-weight:400!important;font-size:24px!important;letter-spacing:.02em!important;text-transform:uppercase!important;line-height:1!important;gap:10px!important}
+.brand::before{width:32px!important;height:32px!important;border-radius:0!important;box-shadow:none!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%234FD534'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='5.2' fill='none' stroke='%23ECEFEA' stroke-width='2' transform='rotate(-28 16 16)'/%3E%3Cpath d='M6.5 11.2a10 10 0 0 1 19 0' fill='none' stroke='%234FD534' stroke-width='3.2' transform='rotate(-28 16 16)'/%3E%3C/svg%3E") center/contain no-repeat!important}
+@media (max-width:560px){.brand{font-size:21px!important}.brand::before{width:28px!important;height:28px!important}}
+
+/* "Fix my … with a video": a pill in the top right of the 3D view */
+.stagevid{position:absolute;z-index:3;top:14px;right:14px;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 12px;border-radius:999px;background:rgba(16,18,16,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 1px var(--hair-2);color:var(--ink);font:500 14px/1 var(--f-body);text-decoration:none;white-space:nowrap}
+.stagevid svg{width:17px;height:17px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.stagevid:hover{background:rgba(30,34,30,.92);color:#fff}
+.stagevid:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:999px){.stagevid{top:auto;bottom:10px;right:10px;padding:8px 12px 8px 10px;font-size:13px}}
+
+/* sticky panel header: title and tabs stay at the top while the panel scrolls */
+.phead{position:sticky;top:-20px;z-index:4;display:flex;flex-direction:column;gap:14px;margin:-20px -20px 0;padding:20px 20px 14px;background:var(--card);border-bottom:1px solid var(--hair)}
+@media (max-width:999px){.phead{top:0;border-radius:var(--r-card) var(--r-card) 0 0}}
+@media (max-width:560px){.phead{margin:-16px -16px 0;padding:16px 16px 12px}}
+
+/* headline numbers: two to a row, number over a short label */
+.panel .big{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.panel .big div{padding:14px 14px 12px!important;gap:4px!important;border:1px solid var(--hair);background:var(--field)!important;border-radius:14px!important}
+.panel .big b{font-family:var(--f-body)!important;font-size:26px!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.05!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .big span{font-size:13px;line-height:1.35;color:var(--muted)}
+/* smaller figures: a plain list, name left, value right */
+.panel .launch{display:block!important;border:1px solid var(--hair)!important;border-radius:14px!important;background:var(--field)!important;overflow:hidden}
+.panel .launch div{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 14px!important;margin:0!important;border:0!important;border-top:1px solid var(--hair)!important;font-size:14.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.panel .launch div:first-child{border-top:0!important}
+.panel .launch div>span{font-weight:400;color:var(--muted)}
+.panel .launch b{font-weight:600}
+
+/* 3D screens on laptops: no top bar; the wordmark and Build with Claude sit inside the viewport's top edge */
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot){--tb:24px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{top:calc(var(--tb) + 14px)!important;left:38px!important;right:calc(var(--pw) + 24px + var(--gap) + 14px)!important;height:auto!important;padding:0!important;background:none!important;z-index:5!important;pointer-events:none}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand,body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{pointer-events:auto;height:44px;background:rgba(16,18,16,.82)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 1px var(--hair-2)!important;border:0!important;border-radius:999px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand{padding:0 16px 0 8px;font-size:19px!important;gap:8px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand::before{width:28px!important;height:28px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{padding:4px!important;display:flex;align-items:center}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appnav a{color:var(--ink)!important;padding:9px 14px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top{top:calc(var(--tb) + 68px)!important}
+  section[data-screen]:not([hidden]) .stageslot .stagevid{top:68px}
+  section[data-screen]:not([hidden]) .stageslot .ovrow{top:124px!important}
+  section[data-screen]:not([hidden]) .stageslot .drag-hint{top:124px!important}
+  section[data-screen]:not([hidden]) .stageslot .pip{top:124px!important}
+}
+
+/* one pill on the top row: logo | sport dropdown */
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot){--brandw:206px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand{width:var(--brandw);border-radius:999px 0 0 999px!important;box-shadow:inset 0 1px 0 var(--hair-2),inset 0 -1px 0 var(--hair-2),inset 1px 0 0 var(--hair-2)!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top{top:calc(var(--tb) + 14px)!important;left:calc(38px + var(--brandw))!important;max-width:calc(100vw - var(--pw) - var(--gap) - 76px - var(--brandw) - 70px)!important;border-radius:0 999px 999px 0!important;box-shadow:inset 1px 0 0 var(--hair-2),inset 0 1px 0 var(--hair-2),inset 0 -1px 0 var(--hair-2),inset -1px 0 0 var(--hair-2)!important;padding-left:14px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top:has(.back:not([hidden])){padding-left:8px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .simmenu{left:-14px}
+  section[data-screen]:not([hidden]) .stageslot .ovrow{top:72px!important}
+  section[data-screen]:not([hidden]) .stageslot .drag-hint,section[data-screen]:not([hidden]) .stageslot .pip{top:72px!important}
+}
+
+/* Build with Claude: a round icon button; the video link sits beside it on the top row */
+.appnav a[data-k="build"]{font-size:0!important;width:36px;height:36px;padding:0!important;display:grid!important;place-items:center}
+.appnav a[data-k="build"]::before{content:"";width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5c.5 4.8 1.9 7.4 9.5 9.5-7.6 2.1-9 4.7-9.5 9.5-.5-4.8-1.9-7.4-9.5-9.5 7.6-2.1 9-4.7 9.5-9.5z' fill='%234FD534'/%3E%3C/svg%3E") center/contain no-repeat}
+.appnav a[data-k="build"][aria-current="page"]::before{filter:brightness(.25)}
+.stagevid,.stagevid:hover,.stagevid:focus{text-decoration:none!important}
+@media (min-width:1000px){
+  section[data-screen]:not([hidden]) .stageslot .stagevid{top:14px!important;right:66px!important;height:44px;padding-block:0}
+  body:has(section[data-screen]:not([hidden]) .stagevid) .top{max-width:calc(100vw - var(--pw) - var(--gap) - 76px - var(--brandw) - 340px)!important}
+}
+
+/* panel titles fill the line instead of balancing into two short ones */
+.panel h2,.phead h2{text-wrap:pretty!important}
+/* timeline: a flat custom track with no browser outline */
+.wrap .pb .track input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;accent-color:auto}
+.wrap .pb .track input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;border:0;background:linear-gradient(90deg,var(--acc) var(--p,0%),rgba(255,255,255,.14) var(--p,0%))}
+.wrap .pb .track input[type=range]::-moz-range-track{height:6px;border-radius:3px;border:0;background:rgba(255,255,255,.14)}
+.wrap .pb .track input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
+.wrap .pb .track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;border:0;background:var(--acc);box-shadow:0 0 0 3px rgba(79,213,52,.25)}
+.wrap .pb .track input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:0;background:var(--acc)}
+.wrap .pb .track input[type=range]:focus{outline:none}
+.wrap .pb .track input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(79,213,52,.45)}
+.wrap .pb .marks i,.wrap .pb .marks i.minor{box-shadow:none!important;background:#0D0E0D!important;opacity:.75}
+
+/* no summary pills at the top of a sim's detail tab */
+.blocks>.btnrow:has(>.pill),.blocks>h3:has(+.btnrow>.pill){display:none!important}
+
+ul.check.acc li.seek,ul.check.acc li.seek:hover{background:none}
+ul.check.acc .seekbtn{pointer-events:none}
+
+/* camera dropdown inside the top-left pill; the old row of camera buttons stays hidden as its engine */
+section[data-screen]:not([hidden]) .stageslot .camrow{display:none!important}
+.top{overflow:visible!important}
+.campick{position:relative;flex:none;margin-left:10px;padding-left:12px;border-left:1px solid var(--hair-2)}
+.campick>summary{list-style:none;display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--ink);font:500 14px/1 var(--f-body);white-space:nowrap;padding:6px 2px;border-radius:8px}
+.campick>summary::-webkit-details-marker{display:none}
+.campick>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.campick .camico{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linejoin:round}
+.campick .chev{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.campick[open] .chev{transform:rotate(180deg)}
+.campick .cammenu{position:absolute;z-index:20;top:calc(100% + 16px);left:-4px;min-width:190px;display:grid;gap:2px}
+.campick .cammenu button{all:unset;cursor:pointer;padding:10px 12px;border-radius:10px;color:var(--ink);font:500 14px/1.2 var(--f-body);position:relative}
+.campick .cammenu button:hover,.campick .cammenu button:focus-visible,.campick .cammenu button[aria-current]{background:rgba(255,255,255,.06)}
+.campick .cammenu button[aria-current]::before{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--acc)}
+@media (min-width:1000px){
+  body:has(#camPick) .top{max-width:calc(100vw - var(--pw) - var(--gap) - 76px - var(--brandw) - 70px)!important}
+  body:has(#camPick):has(section[data-screen]:not([hidden]) .stagevid) .top{max-width:calc(100vw - var(--pw) - var(--gap) - 76px - var(--brandw) - 340px)!important}
+  body:has(#camPick) .crumbs{flex:1 1 auto;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.campick .chev{transition:none}}
+
+/* camera dropdown: the sport name keeps room; on tighter widths the camera shows its icon only; on phones the menu opens leftward */
+body:has(#camPick) .crumbs{min-width:120px}
+
+@media (max-width:999px){.campick .cammenu{left:auto;right:-4px}}
+
+/* logo: one shape, one colour */
+.brand::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%234FD534'/%3E%3C/svg%3E") center/contain no-repeat!important}
+/* the wordmark section hugs its text (its measured width sets --brandw) */
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand{width:auto!important;padding:0 14px 0 10px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top{padding-left:12px!important}
+}
+/* tighter widths: the video link shows its icon only, so the pill on the left keeps its room */
+@media (min-width:1000px) and (max-width:1360px){
+  section[data-screen]:not([hidden]) .stageslot .stagevid{font-size:0!important;width:44px;padding:0!important;justify-content:center;gap:0}
+  section[data-screen]:not([hidden]) .stageslot .stagevid svg{width:19px;height:19px}
+  body:has(#camPick):has(section[data-screen]:not([hidden]) .stagevid) .top{max-width:calc(100vw - var(--pw) - var(--gap) - 76px - var(--brandw) - 124px)!important}
+}
+
+/* the pill names the sport only; the shot and moment are already the side panel's heading */
+.crumbs .simpick~*{display:none!important}
+
+/* heading with an edit button on its right */
+.headedit{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.headedit>div{min-width:0}
+.editbtn{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--card-2);box-shadow:0 0 0 1px var(--hair-2);color:var(--ink)}
+.editbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.editbtn:hover{background:#262A26;color:#fff}
+.editbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* Claude features removed: no nav, no Claude settings, no video entry points */
+.appnav:not(:has(a)),.appnav:empty{display:none!important}
+#claudeSet{display:none!important}
+.stagevid,#setupVideo,#goVideo,#goBuild{display:none!important}
+
+.simmenu .tt{font-size:15px!important;font-weight:500!important}
+.crumbs .simmenu a,.simmenu a{padding:11px 14px!important}
+
+/* top bar is back on every screen: logo left, sports right; the 3D view keeps only the camera (and back) control */
+.appbar,body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center}
+.appnav{display:flex!important}
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot){--tb:72px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{position:fixed!important;top:0!important;left:0!important;right:0!important;height:var(--tb)!important;padding:0 24px!important;background:var(--shell)!important;pointer-events:auto;z-index:5!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand{width:auto!important;height:auto;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:22px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .brand::before{width:24px!important;height:24px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{height:auto;padding:4px!important;background:var(--card)!important;box-shadow:0 0 0 1px var(--hair)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top{top:calc(var(--tb) + 14px)!important;left:38px!important;max-width:none!important;border-radius:999px!important;box-shadow:0 0 0 1px var(--hair-2)!important;padding:0 14px 0 6px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top:not(:has(.back:not([hidden]))){padding-left:14px!important}
+}
+.appnav a{color:var(--muted)!important}
+.appnav a[aria-current="page"]{background:var(--acc)!important;color:var(--acc-ink)!important}
+.top .crumbs{display:none!important}
+.campick{margin-left:0!important;padding-left:0!important;border-left:0!important}
+.top .back:not([hidden])+.crumbs+.campick,.top .back:not([hidden])~.campick{margin-left:8px!important;padding-left:10px!important;border-left:1px solid var(--hair-2)!important}
+/* phones: sports wrap under the logo */
+@media (max-width:999px){.appbar{flex-wrap:wrap;gap:10px}.top{padding-block:6px 12px}}
+/* playback bar at tighter widths: speed buttons stay inside the card */
+@media (max-width:1320px){.wrap .pb .spd button{padding:0 9px!important;min-width:0!important;font-size:14px!important}.wrap .pb{gap:12px!important}.wrap .pb .tl{width:100px!important;min-width:100px!important;padding-left:12px}}
+
+/* top bar as a card, like the playback bar */
+.appbar,body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{background:var(--card)!important;border:1px solid var(--hair)!important;border-radius:var(--r-card)!important;padding:10px 12px 10px 20px!important;margin-bottom:14px}
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot){--tb:94px}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{top:24px!important;left:24px!important;right:24px!important;height:58px!important;padding:0 8px 0 20px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{background:none!important;box-shadow:none!important}
+}
+/* logo: a green hexagon, the outline of a cube */
+.brand::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3.5l10.8 6.25v12.5L16 28.5 5.2 22.25V9.75z' fill='%234FD534' stroke='%234FD534' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat!important}
+/* sports: grey for the current one */
+.appnav{background:none!important;box-shadow:none!important;border:0!important}
+.appnav a[aria-current="page"]{background:rgba(255,255,255,.1)!important;color:var(--ink)!important}
+.appnav a:hover{background:rgba(255,255,255,.06)!important}
+@media (max-width:999px){.appbar{padding:10px 12px!important}.appnav{padding:0!important;margin-inline:-4px}}
+
+
+/* back arrow and camera as two separate floating controls */
+@media (min-width:1000px){
+  body:has(section[data-screen]:not([hidden]) .stageslot) .top,body:has(section[data-screen]:not([hidden]) .stageslot) .top:not(:has(.back:not([hidden]))){background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:8px;height:44px!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .back{width:44px!important;height:44px!important;margin:0!important;background:rgba(16,18,16,.82)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0!important;box-shadow:0 0 0 1px var(--hair-2)!important}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .campick,body:has(section[data-screen]:not([hidden]) .stageslot) .top .back:not([hidden])~.campick{height:44px;display:flex;align-items:center;margin:0!important;padding:0 14px!important;border:0!important;border-radius:999px;background:rgba(16,18,16,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 0 1px var(--hair-2)}
+  body:has(section[data-screen]:not([hidden]) .stageslot) .campick .cammenu{left:0}
+}
+/* panel tabs stretch across the panel */
+.tabs{width:100%!important;display:flex!important}
+.tabs button,.panel .tabs button{flex:1 1 0!important;text-align:center}
+
+/* the 3D view's edge is dark, like the cards around it */
+.stageslot,section[data-screen]:not([hidden]) .stageslot{border:1px solid #232723!important;box-shadow:inset 0 0 0 1px #232723!important}
+
+/* timeline track centred on the play button: no top margin; dots sit on its centre line */
+.wrap .pb .track input[type=range]{margin:0!important}
+.wrap .pb .marks i{top:26px!important}
+.wrap .pb .marks i.minor{top:27px!important}
+
+/* segmented timeline: the native track is hidden; segments drawn behind the handle, on the track's centre line */
+.wrap .pb .track input[type=range]::-webkit-slider-runnable-track{background:transparent!important}
+.wrap .pb .track input[type=range]::-moz-range-track{background:transparent!important}
+.wrap .pb .track input[type=range]::-moz-range-progress{background:transparent!important}
+.wrap .pb .marks i{display:none!important}
+.wrap .pb .segs{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;pointer-events:none}
+.wrap .pb .segs i{position:absolute;top:0;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.wrap .pb .segs i b{display:block;height:100%;width:0;background:var(--acc);border-radius:3px}
+
+/* bigger play button, with the time readout to its left */
+.wrap .pb .pp{width:54px!important;height:54px!important}
+.wrap .pb .pp svg{width:24px!important;height:24px!important}
+.wrap .pb .tl{order:-1!important;padding-left:4px!important;padding-right:16px!important;border-left:0!important;border-right:1px solid var(--hair)!important;width:112px!important;min-width:112px!important}
+@media (max-width:640px){.wrap .pb .tl{order:0!important;border-right:0!important;padding-right:0!important;width:auto!important;min-width:0!important}.wrap .pb .pp{width:48px!important;height:48px!important}}
+
+/* order: play, time, timeline, speed */
+.wrap .pb .pp{order:0!important}
+.wrap .pb .tl{order:1!important;padding-left:2px!important}
+.wrap .pb .track{order:2!important}
+.wrap .pb .spd{order:3!important}
+@media (max-width:640px){.wrap .pb .tl{order:3!important}.wrap .pb .spd{order:4!important}}
+
+/* tick marks above the segmented line: bright for the main moments, dim for the smaller ones */
+.wrap .pb .marks i,.wrap .pb .marks i.minor{display:block!important;top:17px!important;width:2px!important;height:7px!important;border-radius:1px!important;transform:translateX(-1px)!important;background:var(--acc)!important;box-shadow:none!important;opacity:.9}
+.wrap .pb .marks i.minor{background:rgba(255,255,255,.38)!important;height:5px!important;top:19px!important}
+.wrap .pb .track{height:64px!important}
+</style>
+<script>
+/* Timeline as segments: a short gap at each key moment; each segment fills as playback passes it. */
+(function(){
+  var bars=new Map();
+  function build(pb){
+    var tr=pb.querySelector('.track'),inp=tr&&tr.querySelector('input'),mk=tr&&tr.querySelector('.marks');if(!inp||!mk)return;
+    var st=bars.get(pb);if(!st){st={segs:document.createElement('div')};st.segs.className='segs';tr.insertBefore(st.segs,tr.firstChild);bars.set(pb,st);
+      new MutationObserver(function(){build(pb);}).observe(mk,{childList:true});}
+    var cuts=[].slice.call(mk.querySelectorAll('i:not(.minor)')).map(function(i){return parseFloat(i.style.left);}).filter(function(v){return v>1&&v<99;}).sort(function(a,b){return a-b;});
+    var pts=[0];cuts.forEach(function(v){if(v-pts[pts.length-1]>=1.5)pts.push(v);});if(100-pts[pts.length-1]<1.5)pts.pop();pts.push(100);
+    st.pts=pts;st.inp=inp;st.segs.innerHTML='';
+    for(var k=0;k<pts.length-1;k++){var s=document.createElement('i'),a=pts[k],b=pts[k+1];
+      s.style.left='calc('+a+'% + '+(k?2:0)+'px)';s.style.width='calc('+(b-a)+'% - '+((k?2:0)+(k<pts.length-2?2:0))+'px)';
+      s.appendChild(document.createElement('b'));st.segs.appendChild(s);}
+    st.last=-1;
+  }
+  function tick(){
+    bars.forEach(function(st,pb){if(!pb.isConnected){bars.delete(pb);return;}
+      var p=+st.inp.value*100;if(p===st.last)return;st.last=p;
+      var segs=st.segs.children;for(var k=0;k<segs.length;k++){var a=st.pts[k],b=st.pts[k+1];segs[k].firstChild.style.width=Math.max(0,Math.min(100,(p-a)/(b-a)*100))+'%';}});
+    requestAnimationFrame(tick);
+  }
+  function scan(){document.querySelectorAll('.pb').forEach(function(pb){if(!bars.has(pb))build(pb);});}
+  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+  scan();requestAnimationFrame(tick);
+})();
+</script>
+<script>
+/* keep --brandw equal to the wordmark pill's real width, so the sport dropdown starts right after it */
+(function(){function m(){var b=document.querySelector('.brand');if(b&&b.offsetWidth)document.body.style.setProperty('--brandw',b.offsetWidth+'px');}
+function go(){var b=document.querySelector('.brand');if(!b)return;if(window.ResizeObserver)new ResizeObserver(m).observe(b);addEventListener('hashchange',function(){setTimeout(m,50)});if(document.fonts)document.fonts.ready.then(m);m();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+</script>
+<script>
+/* Camera angles as a dropdown in the top-left pill: it mirrors the visible screen's camera buttons and presses them. */
+(function(){
+  var ICON='<svg class="camico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.5-2h7.6l1.5 2h2.2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>';
+  var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var busy=false;
+  function row(){var s=document.querySelector('section[data-screen]:not([hidden]) .stageslot .camrow');return s&&s.querySelector('button')?s:null;}
+  function build(){
+    if(busy)return;busy=true;
+    var top=document.querySelector('.top'),r=row(),d=document.getElementById('camPick');
+    if(!r){if(d)d.remove();busy=false;return;}
+    if(!d){d=document.createElement('details');d.id='camPick';d.className='campick';
+      d.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus();e.stopPropagation();}});}
+    if(d.parentElement!==top)top.append(d);
+    var btns=[].slice.call(r.querySelectorAll('button')),cur=btns.find(function(b){return b.getAttribute('aria-pressed')==='true';});
+    var label=cur?cur.textContent:'Camera',open=d.open;
+    d.innerHTML='<summary aria-label="Camera angle: '+label.replace(/[<>&"]/g,'')+'">'+ICON+'<span class="camlbl"></span>'+CHEV+'</summary><div class="simmenu cammenu" role="menu"></div>';
+    d.querySelector('.camlbl').textContent=label;
+    var m=d.querySelector('.cammenu');
+    btns.forEach(function(b){var a=document.createElement('button');a.type='button';a.setAttribute('role','menuitem');a.textContent=b.textContent;
+      if(b===cur)a.setAttribute('aria-current','true');
+      a.onclick=function(){d.open=false;b.click();};m.append(a);});
+    d.open=open;busy=false;
+  }
+  var t=0;function soon(){clearTimeout(t);t=setTimeout(build,30);}
+  new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var n=ms[i].target;if(n.closest&&n.closest('#camPick'))continue;if(n.closest&&(n.closest('.camrow')||n.matches('section[data-screen]')||n.closest('.top')||n.classList&&n.classList.contains('camrow'))){soon();return;}}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','hidden']});
+  document.addEventListener('click',function(e){var d=document.getElementById('camPick');if(d&&d.open&&!d.contains(e.target))d.open=false;});
+  addEventListener('hashchange',soon);soon();
+})();
+</script>
+<script>
+/* Setup checklists become accordions wherever the app draws them (every sim, every rebuild). */
+(function(){
+  function toggle(li){var o=!li.classList.contains('open');li.classList.toggle('open',o);var b=li.querySelector(':scope>b');if(b)b.setAttribute('aria-expanded',String(o));}
+  function enhance(ul){
+    if(ul.dataset.acc)return;ul.dataset.acc='1';ul.classList.add('acc');
+    ul.querySelectorAll(':scope>li').forEach(function(li,i){
+      var b=li.querySelector(':scope>b'),d=li.querySelector(':scope>div');if(!b||!d)return;
+      b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-expanded','false');
+      if(li.classList.contains('adj')){var dot=document.createElement('span');dot.className='dot';dot.title='Changed for this setup';b.append(dot);}
+      b.addEventListener('click',function(){toggle(li);});
+      if(i===0)toggle(li);
+      /* rows that freeze a moment: the inner button leaves the tab order, and the row's own Enter both opens it and jumps there */
+      var sb=b.querySelector('.seekbtn');if(sb)sb.tabIndex=-1;
+      b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(li);if(li.onclick)li.onclick();}});
+    });
+  }
+  /* a panel's title and its tabs become one header that stays put while the panel scrolls */
+  function pinHead(panel){var t=panel.querySelector(':scope>.tabs');if(!t)return;var hd=t.previousElementSibling;if(!hd||hd.classList.contains('phead')||!hd.querySelector('h2'))return;var w=document.createElement('div');w.className='phead';panel.insertBefore(w,hd);w.append(hd,t);}
+  function scan(root){(root.querySelectorAll?root:document).querySelectorAll('ul.check').forEach(enhance);if(root.matches&&root.matches('ul.check'))enhance(root);document.querySelectorAll('.panel').forEach(pinHead);}
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});});}).observe(document.documentElement,{childList:true,subtree:true});
+  scan(document);
+})();
+</script>
+
+<style>
+/* Cheer Society layer: logo blue as the second colour beside the neon green, a star mark, and group labels in the top bar */
+:root{--cs-blue:#2f6bff;--cs-green:#39ff6a}
+.brand::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.5l3.9 8.3 9.1 1.1-6.7 6.2 1.8 9-8.1-4.5-8.1 4.5 1.8-9-6.7-6.2 9.1-1.1z' fill='%232f6bff'/%3E%3Cpath d='M16 9.2l2.1 4.5 4.9.6-3.6 3.3 1 4.9-4.4-2.4-4.4 2.4 1-4.9-3.6-3.3 4.9-.6z' fill='%2339ff6a'/%3E%3C/svg%3E") center/contain no-repeat!important}
+.appnav .navgrp{flex:none;font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 4px 0 10px;opacity:.8}
+.appnav .navgrp:first-child{padding-left:6px}
+@media (max-width:1439px){.appnav .navgrp{display:none}}
+@media (min-width:700px) and (max-width:1279px){.appnav a{padding-left:9px;padding-right:9px}}
+@media (max-width:999px){.appbar .unibtn{order:1;margin-left:auto}.appbar .appnav{order:2}}
+@media (min-width:1000px){.appbar .unibtn{flex:none}.appbar,body:has(section[data-screen]:not([hidden]) .stageslot) .appbar{flex-wrap:nowrap!important;gap:16px}.appbar .brand{flex:none}.appnav{flex:1 1 auto!important;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}.appnav::-webkit-scrollbar{display:none}.appnav>:first-child{margin-left:auto}}
+.foot a{display:inline}
+.stagevid{display:inline-flex!important}
+#claudeSet{display:block!important}
+.drillintro{display:grid;gap:8px;max-width:46em;margin:8px 0 20px}
+.drillintro h1{font-family:Anton,var(--f-display),sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(34px,4vw,48px)}
+.drillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.drillcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.drillcard h2{font-family:Anton,var(--f-display),sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;font-size:26px;line-height:1.05}
+.drillcard .btn{margin-top:auto;align-self:flex-start;text-decoration:none}
+.drillsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.drillsteps a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.drillsteps a:hover{border-color:var(--cs-green)}
+.drillsteps a.on{border-color:var(--cs-green);background:rgba(57,255,106,.08)}
+.drillsteps b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cs-blue);color:#fff;font-size:13px;flex:none}
+.drillsteps a.on b{background:var(--cs-green);color:#08120b}
+.drillcap{position:absolute;left:0;right:0;top:64px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;text-align:center;padding:0 12px}
+.dctext{display:flex;flex-direction:column;align-items:center;gap:2px;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.dcstep{font:700 12px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#08120b;background:var(--cs-green);border-radius:999px;padding:5px 10px;margin-bottom:6px;text-shadow:none}
+.dctitle{font-family:Anton,var(--f-display),sans-serif;font-size:clamp(24px,3.4vw,40px);line-height:1.05;text-transform:uppercase;color:#fff;max-width:16em}
+.dcnav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+.dcbtn{border:0;border-radius:999px;padding:7px 13px;font:600 13px/1 var(--f-body);background:rgba(16,18,16,.78);color:#fff;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dcbtn[aria-disabled="true"]{opacity:.35;pointer-events:none}
+.dcbtn.dcauto.on{background:var(--cs-green);color:#08120b}
+@media (max-width:560px){.drillcap{top:56px}.dctitle{font-size:22px}}
+.passb{display:grid;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+.passb h3{font-family:Anton,var(--f-display),sans-serif;font-weight:400;text-transform:uppercase;font-size:20px;letter-spacing:.01em}
+.passrow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.passchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 6px 5px 6px;font:600 14px/1 var(--f-body)}
+.passchip b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cs-blue);color:#fff;font-size:12px}
+.passx{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;width:24px;height:24px;border-radius:50%;cursor:pointer}
+.passx:hover{background:var(--panel2);color:var(--ink)}
+.passadd{display:grid;gap:6px}
+.passname{border:0;background:none;color:var(--ink);font:600 14px/1 var(--f-body);padding:0;cursor:pointer}
+.passname:hover{color:var(--cs-green)}
+.passct{font:600 12px/1 var(--f-body);color:var(--muted)}
+.passx:disabled{opacity:.3;cursor:default}
+.countcap{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.countcap b{font-family:Anton,var(--f-display),sans-serif;font-weight:400;font-size:clamp(40px,6vw,64px);line-height:1;color:#fff}
+.countcap span{font:700 12px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:#08120b;background:var(--cs-green);border-radius:999px;padding:5px 10px;text-shadow:none}
+
+
+
+/* skills by level */
+.lvlhost{display:flex;flex-direction:column;gap:16px}
+.lvltabs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.lvltabs button{display:flex;flex-direction:column;align-items:center;gap:0;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+.lvltabs small{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.lvltabs b{font-family:Anton,var(--f-display),sans-serif;font-weight:400;font-size:30px;line-height:1.05}
+.lvltabs button[aria-selected="true"]{border-color:var(--cs-green);background:rgba(57,255,106,.1)}
+.lvltabs button[aria-selected="true"] b{color:var(--cs-green)}
+.lvlbody{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.lvlbody{grid-template-columns:1fr}}
+.lvlcol.wide{grid-column:1/-1}
+.lvlcol h2{font-family:Anton,var(--f-display),sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;margin:0 0 10px}
+.lvlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.lvlcard{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;min-height:74px;justify-content:space-between}
+.lvlcard:hover{border-color:var(--cs-green)}
+.lvlcard b{font-size:16px;line-height:1.25}
+.lvlcard span{font-size:13px;color:var(--cs-green);font-weight:700}
+.lvlgrid.small .lvlcard{min-height:0;padding:10px 12px}
+.lvlgrid.small .lvlcard span{color:var(--muted);font-weight:600}
+.lvllower summary{cursor:pointer;font-weight:700;margin-bottom:10px}
+.lvlpass{align-self:flex-start;text-decoration:none}
+.lvlnote{font-size:13px;max-width:60em}
+</style>
+<div class="wrap">
+  <div class="appbar">
+    <a class="brand" href="#tumbling">Cheer Society</a>
+    <nav class="appnav" id="appNav" aria-label="Skills and tools">
+      <a href="#tumbling" data-k="tumbling">Tumbling</a><a href="#stunts" data-k="stunts">Stunts</a><a href="#premier-pass" data-k="pass">Passes</a><a href="#drills" data-k="drills">Drills</a><a href="#premier-motions" data-k="motions">Motions</a><a href="#premier-toe-touch" data-k="toe-touch">Jumps</a><a href="#build" data-k="build" title="Build a sim with Claude" aria-label="Build a sim with Claude">Build</a>
+    </nav>
+  </div>
+  <header class="top">
+    <button class="back" id="backBtn" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"><span class="here home">Cheer Society</span></nav>
+  </header>
+  <main>
+  <p class="bootnote" role="status">Loading the Cheer Society skills lab…</p>
+  <p class="bootfail" role="alert">The skills lab did not load. Check your connection, then reload the page.</p>
+
+  <!-- HUB -->
+  <section data-screen="hub">
+    <div class="hub-hero">
+      <div class="hero-copy">
+        <h1>See the motion from every angle</h1>
+        <p>Orbit the ideal motion in 3D, slow any moment to a tenth of real speed, and see exactly what to copy the next time you practice.</p>
+        <a class="btn cta" href="#golf">Open the Golf Swing Lab <svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+      </div>
+      <!-- A still of the Golf Swing Lab at P9. Pictures and the numbers below come from the sim: node dev/hub-art.mjs -->
+      <div class="hero-ui">
+        <input type="radio" name="hcam" id="hcam-auto" checked><input type="radio" name="hcam" id="hcam-face"><input type="radio" name="hcam" id="hcam-dtl"><input type="radio" name="hcam" id="hcam-target"><input type="radio" name="hcam" id="hcam-overhead"><input type="radio" name="hcam" id="hcam-impact">
+        <div class="hstage">
+          <i class="hv hv-auto"></i><i class="hv hv-face"></i><i class="hv hv-dtl"></i><i class="hv hv-target"></i><i class="hv hv-overhead"></i><i class="hv hv-impact"></i>
+          <a class="hopen" href="#golf-pos-P9" aria-label="Open this moment of the 7-iron swing in the Golf Swing Lab"></a>
+          <div class="camrow"><label for="hcam-auto">Auto</label><label for="hcam-face">Face-on</label><label for="hcam-dtl">Down the line</label><label for="hcam-target">From target</label><label for="hcam-overhead">Overhead</label><label for="hcam-impact">Impact cam</label></div>
+          <div class="ovrow" aria-hidden="true"><span>Swing plane</span><span>Club path</span><span>Ball tracer</span><span>Alignment</span></div>
+          <div class="hud" aria-hidden="true"><b>Trail arm parallel</b><div>⅒× speed · ball 104 mph</div></div>
+        </div>
+        <a class="hpb" href="#golf-swing" aria-label="Play this swing in the Golf Swing Lab">
+          <span class="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          <span class="track" aria-hidden="true"><span class="rail"><i style="width:51.8%"></i></span><span class="marks"><i style="left:6%"></i><b style="left:6%">Address</b><i class="minor" style="left:16.56%"></i><b class="minor-label" style="left:16.56%">P2</b><i class="minor" style="left:25.8%"></i><b class="minor-label" style="left:25.8%">P3</b><i style="left:39%"></i><b style="left:39%">Top</b><i class="minor" style="left:43.95%"></i><b class="r1 minor-label" style="left:43.95%">P5</b><i class="minor" style="left:47.8%"></i><b class="minor-label" style="left:47.8%">P6</b><i style="left:50%"></i><i class="minor" style="left:50.71%"></i><b class="r1 minor-label" style="left:50.71%">P8</b><i class="minor" style="left:51.79%"></i><i style="left:68%"></i><b style="left:68%">Finish</b><i style="left:84%"></i><b style="left:84%">Lands</b><i style="left:93.51%"></i><b style="left:93.51%">Stops</b></span></span>
+          <span class="tl" aria-hidden="true">P9 · 2.17s</span>
+          <span class="spd" aria-hidden="true"><span>Real</span><span>½×</span><span>¼×</span><span class="on">⅒×</span></span>
+        </a>
+        <p class="kbd">A still from the Golf Swing Lab. Pick a camera to change the view, or press play to open it in 3D.</p>
+      </div>
+    </div>
+    <div class="prem" role="group" aria-roledescription="carousel" aria-label="Ideal motions">
+      <div class="premhead"><h2>Explore ideal motions</h2>
+        <div class="premctl"><div class="premdots" id="premDots"></div><button type="button" class="premplay" id="premPlay" aria-label="Pause the carousel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div></div>
+      <div class="premstage" id="premTrack">
+        <button type="button" class="premarrow prev" id="premPrev" aria-label="Previous sim"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button type="button" class="premarrow next" id="premNext" aria-label="Next sim"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="premcap" id="premCap"></div>
+    </div>
+    <div class="premhead" style="margin-top:26px"><h2>Personalize your lab</h2></div>
+    <div class="cards">
+      <button class="card" id="goGolf" hidden type="button">
+        <div class="art"><img src="sims/premier/art/golf.jpg" alt="" width="1200" height="600" loading="lazy"></div>
+        <span class="tag">Fully researched</span>
+        <h2>Golf Swing Lab</h2>
+        <p>Choose any club, lie and terrain and watch the ideal swing for it, with the hands, the clubface and the numbers a shot tracker would show.</p>
+        <span class="go">Open the lab <svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </button>
+      <a class="card" id="goVideo" href="#golf-video">
+        <div class="art"><img src="art/hub/fix-my-swing.jpg" alt="" width="1200" height="600" loading="lazy"></div>
+        <span class="tag">Your video · Claude explains</span>
+        <h2>Fix my swing</h2>
+        <p>Upload a phone video of your swing. It is rebuilt in 3D beside the ideal swing, the faults are measured, and Claude explains why they cost you.</p>
+        <span class="go">Upload a swing <svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" id="goBuild" href="#build">
+        <div class="art"><img src="art/hub/build-with-claude.jpg" alt="" width="1200" height="600" loading="lazy"></div>
+        <span class="tag">Ask Claude</span>
+        <h2>Build a sim with Claude</h2>
+        <p>Describe any motion (a penalty kick, a freestyle stroke, shoveling snow) and Claude builds it on the same 3D athlete and playback bar.</p>
+        <span class="go">Describe a motion <svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+
+  </section>
+
+  <!-- GOLF SETUP -->
+  <section data-screen="golf" hidden>
+    <div class="imm">
+      <div class="leftcol">
+        <div class="stageslot" data-slot="golf"><div class="camrow" id="setupCams"></div><div class="hud" id="setupHud"></div></div>
+        <p class="kbd">Drag to orbit, scroll or pinch to zoom. The golfer updates as you change the setup.</p>
+      </div>
+      <div class="panel">
+        <div><h2>Set up the shot</h2></div>
+        <div class="group"><h3>Club</h3><div class="chips" id="clubChips" role="group" aria-label="Club"></div></div>
+        <div class="group" id="carryGroup"><h3 id="carryTitle">Your carry</h3><div class="carryrow"><button class="chip" id="carryDown" type="button" aria-label="5 yards shorter">&minus;5</button><label class="carryin"><input id="carryIn" type="number" inputmode="numeric" step="1" aria-labelledby="carryTitle"><span>yd</span></label><button class="chip" id="carryUp" type="button" aria-label="5 yards longer">+5</button><button class="chip" id="carryReset" type="button" hidden>Reset all clubs</button></div><p class="note" id="carryNote"></p></div>
+        <div class="group"><h3>Terrain</h3><div class="chips" id="terChips" role="group" aria-label="Terrain"></div><p class="note" id="terNote"></p></div>
+        <div class="group" id="slopeGroup"><h3>Lie</h3><div class="chips" id="slopeChips" role="group" aria-label="Lie"></div><div class="chips" id="sevChips" role="group" aria-label="Slope"></div></div>
+        <div class="group" id="swingGroup"><h3>Swing</h3><div class="chips" id="swingChips" role="group" aria-label="Swing"></div><p class="note" id="swingNote"></p></div>
+        <div class="group" id="shapeGroup"><h3>Shot shape</h3><div class="chips" id="shapeChips" role="group" aria-label="Shot shape"></div><p class="note" id="shapeNote"></p></div>
+        <div class="group" id="trajGroup"><h3 id="trajTitle">Trajectory</h3><div class="chips" id="trajChips" role="group" aria-label="Trajectory"></div><p class="note" id="trajNote"></p></div>
+        <details class="io srcs" id="golfSources"><summary>Sources</summary><p class="note">Where the lab's numbers and setup guidance come from. Anything not listed here is our own estimate.</p><ol id="golfSourceList"></ol></details>
+        <div class="setup-actions"><button class="btn cta" id="watchBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>Watch the ideal swing</button><button class="btn" id="setupVideo" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Fix my swing from a video</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GOLF SWING (and position detail, same layout) -->
+  <section data-screen="swing" hidden>
+    <div class="imm">
+      <div class="leftcol">
+        <div class="stageslot" data-slot="swing"><div class="camrow" id="swingCams"></div><div class="ovrow" id="ovRow"></div><div class="hud" id="swingHud"></div><div class="drag-hint" id="dragHint">Drag to look from any angle</div></div>
+        <div id="barSlot"></div>
+      </div>
+      <div class="panel" id="swingPanel"></div>
+    </div>
+  </section>
+
+  <!-- FIX MY SWING: its code is fetched the first time one of its screens is opened -->
+  <section data-screen="vidwait" hidden>
+    <div class="panel" style="max-height:none">
+      <div><h2 id="vidWaitTitle">Fix my swing</h2></div>
+      <div class="status" id="vidWaitStatus" role="status">Loading Fix my swing…</div>
+      <div class="btnrow"><button class="btn" id="vidWaitRetry" type="button" hidden>Try again</button></div>
+    </div>
+  </section>
+
+  <!-- FIX MY SWING: UPLOAD -->
+  <section data-screen="vidup" hidden>
+    <div class="imm">
+      <div class="leftcol">
+        <div class="drop" id="vidDrop">
+          <video id="vidPreview" controls muted playsinline hidden></video>
+          <div class="hint" id="vidDropHint">Drop a swing video here, or choose one below. It stays on your device: the pose model runs in this page, and the clip is kept only in this browser so you can watch it beside the 3D swing later.</div>
+          <div class="btnrow" style="justify-content:center">
+            <label class="btn cta filebtn" id="vidChoose"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 20h14"/></svg><span class="lbl">Choose a video</span><input type="file" id="vidFile" accept="video/*"></label>
+          </div>
+          <div class="picked" id="vidFileName" aria-live="polite"></div>
+        </div>
+        <div class="panel">
+          <h3>Filming tips</h3>
+          <ul class="tips">
+            <li>Whole body and club in frame, phone held still (lean it on something), about 3 m away at hip height.</li>
+            <li>One swing per clip is best. Trim long clips to the swing if you can.</li>
+            <li>Face-on: the camera faces your chest. Down the line: behind your hands, pointing at the target.</li>
+            <li>Film at normal speed. A slow-motion clip throws the timing off.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel">
+        <div><h2>Rebuild your swing in 3D</h2></div>
+        <div class="group"><h3>Camera angle</h3><div class="chips" id="vidViewChips" role="group" aria-label="Camera angle"></div><p class="note" id="vidViewNote"></p></div>
+        <div class="group"><h3>Golfer</h3><div class="chips" id="vidHandChips" role="group" aria-label="Golfer"></div></div>
+        <div class="group"><h3>Compare with the ideal</h3><div class="chips" id="vidClubChips" role="group" aria-label="Club"></div></div>
+        <div class="btnrow sep"><button class="btn cta" id="vidGo" type="button" aria-disabled="true" title="Choose a video first">Rebuild in 3D</button><button class="btn ghost" id="vidStop" type="button" hidden>Stop</button><button class="btn" id="vidLast" type="button" hidden>Open my last swing</button></div>
+        <progress id="vidProg" max="1" value="0" hidden></progress>
+        <div class="status" id="vidStatus" aria-live="polite"></div>
+        <p class="note">Tracking takes about 10 to 60 seconds depending on your device. <button class="linkbtn" id="vidTerms" type="button">Video terms</button></p>
+        <p class="kbd">Pose tracking by <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe Pose Landmarker</a> © Google LLC, used under the <a href="lib/vendor/MEDIAPIPE-LICENSE.txt" target="_blank" rel="noopener">Apache License 2.0</a> (<a href="lib/vendor/MEDIAPIPE-NOTICE.txt" target="_blank" rel="noopener">notice</a>).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIX MY SWING: 3D COMPARISON (and key positions) -->
+  <section data-screen="vidplay" hidden>
+    <div class="imm">
+      <div class="leftcol">
+        <div class="stageslot" data-slot="vidplay"><div class="camrow" id="vidCams"></div><video class="pip" id="vidPip" muted playsinline hidden></video><div class="ovrow" id="vidOv"></div><div class="hud" id="vidHud"></div></div>
+        <div id="barSlot3"></div>
+        <div class="legend"><span><i style="background:#d8692e"></i>You (orange) and your hand path</span><span><i style="background:#5aa9ff"></i>Ideal swing and its hand path</span><span>Pose: <a href="lib/vendor/MEDIAPIPE-NOTICE.txt" target="_blank" rel="noopener">MediaPipe</a>, Apache 2.0</span></div>
+      </div>
+      <div class="panel" id="vidPanel"></div>
+    </div>
+  </section>
+
+  <!-- BUILD WITH CLAUDE -->
+  <section data-screen="levels" hidden>
+    <div id="lvlHost" class="lvlhost"></div>
+  </section>
+  <section data-screen="drills" hidden>
+    <div class="drillintro"><h1>Skill drills</h1><p class="muted">Step-by-step progressions in 3D. Work through each drill in order; move on only when the step before is clean and safe. Learn new skills with a coach and a spot.</p></div>
+    <div class="drillgrid" id="drillList"></div>
+  </section>
+  <section data-screen="build" hidden>
+    <div class="imm">
+      <div class="panel" style="max-height:none">
+        <div><h2>What motion should we build?</h2></div>
+        <p class="muted">Claude researches the motion from what it knows about coaching and biomechanics and writes it as keyframes for the 3D athlete. It takes about a minute.</p>
+        <label for="ask" class="h3">Describe the motion</label>
+        <textarea id="ask" placeholder="e.g. A standing back tuck on a spring floor"></textarea>
+        <div class="chips" id="askEx"></div>
+        <div class="btnrow"><button class="btn cta" id="askBtn" type="button">Build it</button><button class="btn ghost" id="stopBtn" type="button" hidden>Stop</button></div>
+        <div class="status" id="askStatus" aria-live="polite"></div>
+        <div class="btnrow" id="askDebug" hidden><button class="btn ghost" id="askRawBtn" type="button">Copy what Claude wrote</button></div>
+        <div class="group"><h3>Ready to play</h3><ul class="pos" id="simList"></ul></div>
+        <details class="io">
+          <summary>Import a sim</summary>
+          <div class="iobody">
+          <p class="note">Load a sim that was exported from a sim's page (or any sim JSON) to play it here and see exactly what someone else saw. It is kept with your other sims on this device.</p>
+          <textarea id="impText" rows="4" spellcheck="false" aria-label="Sim JSON to import" placeholder="Paste the exported JSON here"></textarea>
+          <div class="btnrow"><button class="btn" id="impBtn" type="button">Load it</button><label class="btn ghost filebtn">Choose a .json file<input type="file" id="impFile" accept=".json,application/json,text/plain"></label></div>
+          <div class="status" id="impStatus" aria-live="polite"></div>
+          </div>
+        </details>
+      </div>
+      <div class="panel" style="max-height:none">
+        <h3>How it works</h3>
+        <p class="muted">Every sim uses the same parts as the Cheer Society skills: a posable athlete, an orbit camera and the shared playback bar. Claude only writes data (joint angles over time and coaching moments), so a new skill needs no new code. Claude-built sims are a well-informed sketch, not a coached progression: check them with a coach before anyone tries a new skill.</p>
+        <p class="muted" id="askAvail"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY A SPEC -->
+  <section data-screen="sim" hidden>
+    <div class="imm">
+      <div class="leftcol">
+        <div class="stageslot" data-slot="sim"><div class="camrow" id="simCams"></div><div class="hud" id="simHud"></div></div>
+        <div id="barSlot2"></div>
+      </div>
+      <div class="panel" id="simPanel"></div>
+    </div>
+  </section>
+  </main>
+    <footer class="foot"><span>Cheer Society skills lab, Pensacola. Built on <a href="https://github.com/dicksontsai/sportifacts-3d" target="_blank" rel="noopener">Sportifacts 3D</a> by Dickson Tsai.</span><span>Practice new skills only with a coach and proper spotting.</span>
+      <details class="credits" id="claudeSet"><summary>Claude settings: <span id="claudeSetNow"></span></summary>
+        <p>One setting for everything Claude does on this page: building a sim, answering in Ask Claude and reviewing a video. More effort means Claude thinks longer before it answers, so the wait is longer. In-depth research always uses Opus 5.5 at high effort. Claude runs on your own usage, and if your plan does not include a model, the nearest one answers instead.</p>
+        <div class="setrow"><span class="setlbl" id="claudeModelLbl">Model</span><div class="chips" id="claudeModels" role="group" aria-labelledby="claudeModelLbl"></div></div>
+        <div class="setrow"><span class="setlbl" id="claudeEffortLbl">Effort</span><div class="chips" id="claudeEfforts" role="group" aria-labelledby="claudeEffortLbl"></div></div>
+        <p id="claudeSetNote">Why this one is recommended: in test builds of eleven different motions, Opus 5.5 at low effort took about 45 seconds a sim and its sims moved as well as those from the slower settings. Opus took 1.5 to 4 minutes at medium effort and 3.5 to 7.5 at high. Sonnet 5.5 took 1 to 5 minutes at low or medium effort and up to 8 at high. Haiku 5.5 took about 2 minutes and made more mistakes in the motion. Times on your plan may differ.</p>
+      </details>
+      <details class="credits"><summary>Credits and licenses</summary>
+        <p>The 3D view is drawn with <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">three.js</a> (MIT License, © three.js authors). Check my skill tracks the body with <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe Tasks Vision</a> and its Pose Landmarker model (Apache License 2.0, © Google LLC). The typefaces are Anton, Inter, Barlow and Barlow Condensed (SIL Open Font License 1.1).</p>
+        <button class="btn" id="creditsMore" type="button">Show the full notices and license texts</button>
+        <pre id="creditsText" tabindex="0" aria-label="Third-party notices and license texts" hidden></pre>
+      </details></footer>
+</div>
+
+<script type="module" src="app.js" onerror="document.documentElement.dataset.boot='fail'"></script>
+
+</body></html>
