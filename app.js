@@ -30,7 +30,7 @@ const icon = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const stageHost = el('div'); stageHost.id = 'stageHost';
 // The scene is drawn only when something changes (see lib/stage.js). Under browser automation it is drawn
 // every frame, so the dev screenshot scripts can change the scene directly and capture it.
-const stage = new Stage(stageHost, { label: '3D view of the athlete. Drag to orbit, scroll or pinch to zoom.', onDemand: !navigator.webdriver });
+const stage = new Stage(stageHost, { label: '3D view of the athlete. Drag to turn it around.', onDemand: !navigator.webdriver });
 const golf = new GolfScene(stage);
 const spec = new SpecScene(stage);
 const clock = new Clock();
