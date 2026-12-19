@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheer Society app</title>
+<meta name="claude:search" content="A redesigned Cheer Society social app for the all-star cheer community, shown as a working phone app. Athletes, coaches and teams browse stories with polls, a photo feed, a vertical clips player with slow motion, frame stepping, timestamped coach notes and side-by-side comparison, skill challenges with leaderboards, a team announcement channel, highlights and team-only posts. Dark black-wall look with the green-to-blue Cheer Society gradient, like Instagram and TikTok built for cheerleading.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d10;--panel:#14171c;--card:#1a1e24;--line:#262b33;--ink:#f3f5f7;--mute:#9aa3ad;--g1:#45e06b;--g2:#2fb7a3;--g3:#3b7fe0;--grad:linear-gradient(120deg,var(--g1),var(--g2) 50%,var(--g3));--hot:#ff5a7a;--note:#ffd166}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--g1);outline-offset:2px}
+img,video{max-width:100%;display:block}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stage{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);background:radial-gradient(120% 80% at 80% 0%,#12301f 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#0f2340 0%,transparent 60%),var(--bg)}
+.side{display:none}
+.app{position:relative;display:flex;flex-direction:column;height:100dvh;max-width:480px;width:100%;margin:0 auto;background:var(--bg);overflow:hidden}
+@media(min-width:900px){
+ .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4vw;padding:32px 5vw}
+ .app{height:min(860px,calc(100dvh - 64px));width:400px;border-radius:44px;border:10px solid #050607;box-shadow:0 0 0 1px #2a2f36,0 40px 90px -20px #000,0 0 120px -40px var(--g2);justify-self:end}
+ .side{display:block;max-width:540px}
+}
+.wordmark{display:flex;flex-direction:column;align-items:center;line-height:1}
+.wordmark .c{font:700 30px/0.9 "Dancing Script",cursive;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 4px}
+.wordmark .s{font:600 10px/1 Poppins,sans-serif;letter-spacing:.32em;margin-top:2px;padding-left:.32em}
+.side .wordmark{align-items:flex-start}
+.side .wordmark .c{font-size:clamp(56px,7vw,92px)}
+.side .wordmark .s{font-size:clamp(16px,1.8vw,24px);margin-top:6px}
+.side h1{font:600 clamp(30px,3vw,42px)/1.08 Poppins,sans-serif;margin:24px 0 12px}
+.side p{color:var(--mute);margin:0 0 20px;max-width:48ch}
+.who3{display:grid;gap:0}
+.who3 div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.who3 span{color:var(--mute);font-size:15px}
+.who3 .yr{font-weight:600;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;flex:none}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative;flex:none}
+.ib:hover{background:#ffffff10}
+.dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;position:relative}
+main::-webkit-scrollbar{display:none}
+main.full{overflow:hidden}
+.view{display:none;padding-bottom:24px}.view.on{display:block}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0b0d10;padding:6px 6px max(8px,env(safe-area-inset-bottom))}
+nav.tabs button{height:48px;display:grid;place-items:center;color:var(--mute);border-radius:14px}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on svg{stroke:url(#gr)}
+nav.tabs .plus{width:52px;height:38px;margin:auto;border-radius:14px;background:var(--grad);display:grid;place-items:center}
+nav.tabs .plus svg{stroke:#05130a;stroke-width:2.4}
+.stories,.hls{display:flex;gap:14px;overflow-x:auto;padding:6px 16px 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar,.hls::-webkit-scrollbar{display:none}
+.st{flex:none;width:68px;text-align:center;font-size:13px;color:var(--mute)}
+.ring{width:68px;height:68px;border-radius:50%;padding:3px;background:var(--grad);margin-bottom:6px;position:relative}
+.ring.team{background:var(--g1)}
+.ring.seen{background:var(--line)}
+.ring img,.ring .me{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg);background:var(--card)}
+.ring .me{display:grid;place-items:center;font-size:28px;color:var(--g1)}
+.ring .lk{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--g1);color:#05130a;display:grid;place-items:center;border:2px solid var(--bg)}
+.ring .lk svg{width:12px;height:12px;stroke-width:2.6}
+.seg{display:flex;gap:6px;padding:0 16px 12px;position:sticky;top:0;background:var(--bg);z-index:2;overflow-x:auto;scrollbar-width:none}
+.seg button{height:38px;padding:0 16px;border-radius:19px;background:var(--card);color:var(--mute);font-size:14px;font-weight:500;flex:none}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.post{margin:0 0 22px}
+.ph{display:flex;align-items:center;gap:10px;padding:0 16px 10px}
+.av{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:var(--grad);display:grid;place-items:center;font-weight:600;color:#05130a;font-size:15px}
+.ph .nm{font-weight:600;font-size:15px;line-height:1.2}.ph .sub{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:4px}
+.ph .sub svg{width:13px;height:13px}
+.ph .more{margin-left:auto}
+.media{position:relative;margin:0 12px;border-radius:22px;overflow:hidden;background:var(--card)}
+.media img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.media.vid{background:#000}
+.media.vid video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000 center/cover no-repeat}
+.media .vb{position:absolute;right:10px;bottom:14px;display:flex;gap:6px;z-index:2}
+.media .vb button{height:36px;min-width:36px;padding:0 10px;border-radius:18px;background:#000b;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px}
+.media .vb svg{width:16px;height:16px}
+.media .vpp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.media .vpp svg{width:60px;height:60px;fill:#fffd;stroke:none;opacity:0;filter:drop-shadow(0 4px 14px #0009)}
+.media.paused .vpp svg{opacity:1}
+.media .vprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff30}
+.media .vprog b{display:block;height:100%;width:0;background:var(--grad)}
+.badge{position:absolute;top:12px;left:12px;font-size:13px;font-weight:600;background:#000b;padding:4px 10px;border-radius:12px;display:flex;gap:6px;align-items:center}
+.badge svg{width:14px;height:14px}
+.heart{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.heart svg{width:96px;height:96px;fill:#fff;stroke:none;filter:drop-shadow(0 6px 20px #0008)}
+.heart.pop{animation:pop .7s ease}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.acts{display:flex;align-items:center;gap:2px;padding:6px 8px 0}
+.liked svg{fill:var(--hot);stroke:var(--hot)}
+.saved svg{fill:currentColor}
+.acts .n{font-size:14px;font-weight:600;margin-right:8px}
+.acts .sv{margin-left:auto}
+.cap{padding:2px 16px;font-size:15px}
+.cap b{font-weight:600}
+.tag{color:#7fd3ff;font-weight:500}
+.cmlink{padding:2px 16px;color:var(--mute);font-size:14px}
+h2.hd{font:600 20px/1.2 Poppins,sans-serif;margin:18px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2.hd small{font-size:13px;color:var(--mute);font-weight:400}
+.search{margin:4px 16px 8px;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:0 14px;height:48px}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:16px Poppins,sans-serif;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.chip{height:38px;padding:0 14px;border-radius:19px;background:var(--card);font-size:14px;display:flex;align-items:center;gap:6px}
+.chip span{color:var(--mute);font-size:13px}
+.chip.on{background:var(--grad);color:#05130a}.chip.on span{color:#05130a}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.ev{flex:none;width:220px;scroll-snap-align:start;border-radius:20px;padding:16px;background:linear-gradient(160deg,#1c2b22,#13202f);border:1px solid var(--line)}
+.ev .d{font-size:40px;font-weight:700;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ev .dl{font-size:13px;color:var(--mute)}
+.ev .t{font-weight:600;margin-top:12px;line-height:1.25}
+.ev .w{font-size:13px;color:var(--mute)}
+.ch{flex:none;width:270px;scroll-snap-align:start;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.ch .top{position:relative;height:120px}
+.ch .top img{width:100%;height:100%;object-fit:cover}
+.ch .top b{position:absolute;left:12px;bottom:10px;font-size:18px;text-shadow:0 2px 10px #000}
+.ch .bd{padding:12px 14px 14px}
+.ch .meta{font-size:13px;color:var(--mute);margin-bottom:8px}
+.lb{display:grid;gap:6px;margin-bottom:12px}
+.lb div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.lb i{font-style:normal;color:var(--mute)}
+.lb div:first-child i{color:var(--g1);font-weight:700}
+.lb span:last-child{color:var(--mute);font-size:13px}
+.ch .btn{width:100%}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0 3px}
+.grid button{position:relative}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover}
+.grid .big{grid-column:span 2;grid-row:span 2}
+.grid .big img{aspect-ratio:auto;height:100%}
+.grid .pin{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:#000a;display:grid;place-items:center}
+.grid .pin svg{width:14px;height:14px}
+.gyms{padding:0 16px;display:grid;gap:10px}
+.gym{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:18px}
+.gym img{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none}
+.gym .nm{font-weight:600;line-height:1.25}.gym .sub{font-size:13px;color:var(--mute)}
+.btn{height:44px;padding:0 18px;border-radius:22px;background:var(--grad);color:#05130a;font-weight:600;font-size:14px;flex:none}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.gym .btn{margin-left:auto}
+.list{padding:0 16px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left}
+.row .tx{flex:1;font-size:15px;line-height:1.35}.row .tx small{display:block;color:var(--mute);font-size:13px}
+.row img.th{width:48px;height:48px;border-radius:10px;object-fit:cover}
+.chan{margin:0 16px 8px;padding:14px;border-radius:20px;background:linear-gradient(150deg,#163222,#122238);border:1px solid #2f4a3a}
+.chan .h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.chan .h b{display:block;line-height:1.2}.chan .h small{color:var(--mute);font-size:13px}
+.msg{background:#0b0d10cc;border-radius:16px;padding:10px 12px;margin-top:8px;font-size:15px}
+.msg small{display:block;color:var(--mute);font-size:13px;margin-bottom:2px}
+.rx{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rx button{height:32px;padding:0 10px;border-radius:16px;background:var(--card);font-size:13px;display:flex;align-items:center;gap:4px}
+.rx button.on{background:var(--g1);color:#05130a}
+.prof{padding:6px 16px 8px;text-align:center}
+.prof .big{width:104px;height:104px;margin:0 auto 10px;border-radius:50%;padding:4px;background:var(--grad)}
+.prof .big img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--bg)}
+.prof h3{margin:0;font-size:22px;font-weight:600}
+.prof p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0}
+.stats b{display:block;font-size:20px;font-weight:600}.stats span{font-size:13px;color:var(--mute)}
+.prof .btns{display:flex;gap:8px;justify-content:center}
+.prof .btns .btn{flex:1;max-width:180px}
+.hls .st .ring{background:var(--line)}
+.note{font-size:13px;color:var(--mute);padding:4px 16px 0}
+/* clips */
+#v-clips.on{height:100%;padding:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative}
+#v-clips::-webkit-scrollbar{display:none}
+.ctabs{position:sticky;top:0;height:0;z-index:4;display:flex;justify-content:center}
+.ctabs div{display:flex;gap:4px;margin-top:10px;background:#000a;border-radius:20px;padding:3px}
+.ctabs button{height:34px;padding:0 14px;border-radius:17px;font-size:14px;font-weight:500;color:#ffffffb0}
+.ctabs button.on{background:#fff;color:#000}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:#000}
+.slide .bgp{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.45)}
+.slide video{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);width:100%;aspect-ratio:16/9;object-fit:cover}
+.slide .pp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.slide .pp svg{width:72px;height:72px;fill:#fffc;stroke:none;opacity:0}
+.slide.paused .pp svg{opacity:1}
+.rail{position:absolute;right:8px;bottom:118px;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:2}
+.rail .ib{background:#0006}
+.rail .n{font-size:13px;font-weight:600;margin-top:-4px;margin-bottom:4px;text-shadow:0 1px 4px #000}
+.rail .avw{position:relative;margin-bottom:10px}
+.rail .avw .av{width:46px;height:46px;border:2px solid #fff}
+.rail .fol{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-weight:700;font-size:15px;line-height:1}
+.rail .fol.on{background:var(--g1);color:#05130a}
+.ccap{position:absolute;left:14px;right:70px;bottom:66px;z-index:2;font-size:15px;text-shadow:0 1px 6px #000}
+.ccap b{display:flex;align-items:center;gap:6px}
+.ccap .tm{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:var(--g1);color:#05130a;border-radius:10px;padding:1px 8px;font-weight:600;text-shadow:none}
+.coach{position:absolute;left:10px;right:10px;bottom:12px;z-index:3;display:flex;gap:6px;align-items:center}
+.coach button{height:40px;min-width:44px;padding:0 10px;border-radius:12px;background:#000a;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px}
+.coach button svg{width:18px;height:18px}
+.coach .nt{margin-left:auto;background:var(--note);color:#1a1300}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff30;z-index:3}
+.prog b{display:block;height:100%;width:0;background:#fff}
+.prog i{position:absolute;top:-3px;width:4px;height:10px;border-radius:2px;background:var(--note)}
+/* sheets */
+.sheet{position:absolute;inset:0;background:#000b;display:none;align-items:flex-end;z-index:10}
+.sheet.on{display:flex}
+.sheet .pan{width:100%;max-height:88%;overflow-y:auto;background:var(--panel);border-radius:28px 28px 0 0;padding:10px 16px 20px}
+.grab{width:44px;height:5px;border-radius:3px;background:#ffffff30;margin:2px auto 12px}
+.pan h4{margin:0 0 12px;font-size:18px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.drop{display:grid;place-items:center;text-align:center;border:1.5px dashed #ffffff30;border-radius:20px;aspect-ratio:4/3;color:var(--mute);cursor:pointer;overflow:hidden;position:relative}
+.drop img,.drop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2}
+.field{width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:16px Poppins,sans-serif;padding:12px 14px;resize:none}
+select.field{height:48px;padding:0 12px}
+.picks{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.picks img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;border:2px solid transparent}
+.picks button.on img{border-color:var(--g1)}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.aud{display:flex;gap:6px;flex-wrap:wrap}
+.aud button{height:40px;padding:0 14px;border-radius:20px;background:var(--card);font-size:14px;display:flex;align-items:center;gap:6px}
+.aud button svg{width:16px;height:16px}
+.aud button.on{background:var(--g1);color:#05130a}
+.cmt{display:flex;gap:10px;padding:8px 0;font-size:15px;align-items:flex-start;width:100%;text-align:left}
+.cmt .av{width:32px;height:32px;font-size:13px}
+.cmt .ts{display:inline-block;font-size:12px;font-weight:600;background:var(--note);color:#1a1300;border-radius:8px;padding:0 7px;margin-right:6px}
+.cbar{display:flex;gap:8px;margin-top:10px}
+.cbar input{flex:1;height:44px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:16px Poppins,sans-serif;padding:0 16px}
+/* story */
+.story{position:absolute;inset:0;background:#000;z-index:20;display:none}
+.story.on{display:block}
+.story>img{width:100%;height:100%;object-fit:cover}
+.story .bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px}
+.story .bars i{flex:1;height:3px;border-radius:2px;background:#ffffff50;overflow:hidden}
+.story .bars i b{display:block;height:100%;width:0;background:#fff}
+.story .who{position:absolute;top:24px;left:12px;right:12px;display:flex;align-items:center;gap:10px;font-weight:600;text-shadow:0 1px 6px #000a;z-index:2}
+.story .who .ib{margin-left:auto}
+.story .txt{position:absolute;left:16px;right:16px;bottom:40px;font-size:20px;font-weight:600;text-shadow:0 2px 12px #000c}
+.story .nav{position:absolute;top:80px;bottom:100px;width:35%;z-index:1}
+.story .nav.l{left:0}.story .nav.r{right:0}
+.poll{position:absolute;left:28px;right:28px;top:38%;background:#fff;color:#111;border-radius:22px;padding:16px;z-index:3;box-shadow:0 20px 50px #0008}
+.poll b{display:block;text-align:center;margin-bottom:10px;font-size:17px}
+.poll button{position:relative;display:block;width:100%;height:46px;border-radius:14px;background:#eef0f3;margin-top:8px;font-weight:600;overflow:hidden;text-align:left;padding:0 14px}
+.poll button i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#bff5cb,#bcd6fb);width:0}
+.poll button span{position:relative;display:flex;justify-content:space-between}
+/* side by side */
+.duo{position:absolute;inset:0;background:#000;z-index:25;display:none;flex-direction:column}
+.duo.on{display:flex}
+.duo .hd2{display:flex;align-items:center;gap:8px;padding:10px 10px 6px;font-weight:600}
+.duo .hd2 span{flex:1}
+.duo .pane{position:relative;flex:1;min-height:0;display:grid;place-items:center;border-top:1px solid #222}
+.duo .pane video{width:100%;height:100%;object-fit:contain}
+.duo .pane small{position:absolute;left:10px;top:8px;background:#000a;border-radius:10px;padding:2px 10px;font-size:13px}
+.duo .ctl{display:flex;gap:6px;padding:8px 10px;align-items:center}
+.duo .ctl button{height:44px;min-width:48px;padding:0 12px;border-radius:12px;background:var(--card);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.duo .picks{padding:0 10px 10px}
+.duo .picks img{width:72px;height:44px}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;white-space:nowrap}
+.toast.on{opacity:1}
+.empty{padding:30px 16px;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.heart.pop{animation:none}.toast{transition:none}#v-clips.on{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#45e06b"/><stop offset="1" stop-color="#3b7fe0"/></linearGradient></defs></svg>
+<div class="stage">
+<div class="app" id="app">
+ <header class="top" id="top">
+  <button class="ib" id="dmBtn" aria-label="Messages and team channel"><svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><i class="dot" id="dmDot"></i></button>
+  <div class="wordmark" aria-label="Cheer Society"><span class="c">Cheer</span><span class="s">SOCIETY</span></div>
+  <button class="ib" id="bellTop" aria-label="Activity"><svg class="i" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="dot" id="bellDot"></i></button>
+ </header>
+ <main id="main">
+  <section class="view on" id="v-home">
+   <div class="stories" id="stories"></div>
+   <div class="seg" id="seg">
+    <button data-f="all" class="on">For you</button><button data-f="following">Following</button><button data-f="team">My team</button>
+   </div>
+   <div id="feed"></div>
+   <p class="note">Sample posts made from Cheer Society footage.</p>
+  </section>
+
+  <section class="view" id="v-clips">
+   <div class="ctabs"><div id="ctabs"><button data-c="all" class="on">For you</button><button data-c="team">Team</button><button data-c="review">Coach review</button></div></div>
+   <div id="slides" style="display:contents"></div>
+  </section>
+
+  <section class="view" id="v-explore">
+   <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Search athletes, gyms, #tags" autocomplete="off" aria-label="Search"></label>
+   <h2 class="hd">Skill challenges <small>sample entries</small></h2>
+   <div class="hs" id="chs"></div>
+   <h2 class="hd">Trending tags</h2>
+   <div class="chips" id="chips"></div>
+   <h2 class="hd">Season countdown <small>sample dates</small></h2>
+   <div class="hs" id="evs"></div>
+   <h2 class="hd">Connect globally</h2>
+   <div class="gyms" id="gyms"></div>
+   <h2 class="hd">Photos &amp; clips</h2>
+   <div class="grid" id="xgrid"></div>
+  </section>
+
+  <section class="view" id="v-activity">
+   <h2 class="hd">Activity</h2>
+   <div class="list" id="acts"></div>
+  </section>
+
+  <section class="view" id="v-dms">
+   <h2 class="hd">Messages</h2>
+   <div class="chan" id="chan"></div>
+   <div class="list" id="dms"></div>
+  </section>
+
+  <section class="view" id="v-profile">
+   <div class="prof">
+    <div class="big"><img src="images/logowall.jpg" alt="Cheer Society gym"></div>
+    <h3>Cheer Society</h3>
+    <p>All-star cheer · tumbling · sports performance</p>
+    <div class="stats"><div><b id="pc">0</b><span>Posts</span></div><div><b>2.4k</b><span>Followers</span></div><div><b>318</b><span>Following</span></div></div>
+    <div class="btns"><button class="btn" id="editP">Edit profile</button><button class="btn ghost" id="shareP">Share</button></div>
+   </div>
+   <h2 class="hd" style="font-size:16px">Highlights</h2>
+   <div class="hls" id="hls"></div>
+   <div class="grid" id="pgrid"></div>
+  </section>
+ </main>
+ <nav class="tabs" id="tabs">
+  <button data-v="home" class="on" aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+  <button data-v="explore" aria-label="Explore"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+  <button id="newBtn" aria-label="New post"><span class="plus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-v="clips" aria-label="Clips"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 8.5v7l6-3.5z"/></svg></button>
+  <button data-v="profile" aria-label="Profile"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+ </nav>
+
+ <div class="sheet" id="compose" role="dialog" aria-label="New post">
+  <div class="pan">
+   <div class="grab"></div>
+   <h4>New post <button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h4>
+   <label class="drop" id="drop"><span id="dropTx">Tap to add a photo or video<br><small>or pick one below</small></span><input type="file" id="file" accept="image/*,video/*" aria-label="Upload photo or video"></label>
+   <div class="picks" id="picks"></div>
+   <textarea class="field" id="capIn" rows="3" placeholder="Write a caption… add #tags"></textarea>
+   <div class="lbl">Who can see this</div>
+   <div class="aud" id="aud"></div>
+   <div class="lbl">Collaborator</div>
+   <select class="field" id="collab" style="margin-top:0" aria-label="Collaborator"></select>
+   <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="postBtn">Share post</button></div>
+  </div>
+ </div>
+ <div class="sheet" id="comments" role="dialog" aria-label="Comments">
+  <div class="pan">
+   <div class="grab"></div>
+   <h4><span id="cTitle">Comments</span> <button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h4>
+   <div id="clist"></div>
+   <form class="cbar" id="cform"><input id="cin" placeholder="Add a comment…" autocomplete="off" aria-label="Comment"><button class="btn" type="submit">Post</button></form>
+  </div>
+ </div>
+ <div class="story" id="story" role="dialog" aria-label="Story">
+  <img id="simg" alt="">
+  <div class="bars" id="sbars"></div>
+  <div class="who"><img class="av" id="sav" alt=""><span id="sname"></span><button class="ib" id="sclose" aria-label="Close story"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <button class="nav l" id="sprev" aria-label="Previous"></button><button class="nav r" id="snext" aria-label="Next"></button>
+  <div id="spoll"></div>
+  <div class="txt" id="stxt"></div>
+ </div>
+ <div class="duo" id="duo" role="dialog" aria-label="Side by side">
+  <div class="hd2"><span>Side by side</span><button class="ib" id="duoX" aria-label="Close side by side"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="pane"><video id="dA" muted playsinline loop></video><small id="dAl"></small></div>
+  <div class="pane"><video id="dB" muted playsinline loop></video><small id="dBl"></small></div>
+  <div class="ctl"><button id="dPlay">Pause</button><button id="dRate">1x</button><button id="dSync">Restart both</button></div>
+  <div class="picks" id="dPicks"></div>
+ </div>
+ <div class="toast" id="toast"></div>
+</div>
+
+<aside class="side">
+ <div class="wordmark"><span class="c">Cheer</span><span class="s">SOCIETY</span></div>
+ <h1>The best of Instagram and TikTok, built for cheer.</h1>
+ <p>Every feature here is one athletes and coaches already use elsewhere, reshaped for practice, competition and team life. Try them in the app.</p>
+ <div class="who3">
+  <div><span class="yr">Athletes</span><span>A vertical Clips feed, stories with polls, skill challenges with leaderboards, collab posts and highlights for a recruiting-ready profile.</span></div>
+  <div><span class="yr">Coaches</span><span>Coach review in Clips: slow motion, frame-by-frame stepping, notes pinned to the exact second, and side-by-side comparison.</span></div>
+  <div><span class="yr">Teams</span><span>A one-way team channel for announcements, team-only posts and stories for youth safety, and a My team feed.</span></div>
+ </div>
+</aside>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IMG=['stunt','group','lawn','flyer','gym','floor','tumbletrack','weights','sled','logowall'].map(n=>'images/'+n+'.jpg');
+const users={cs:{n:'Cheer Society',a:'images/logowall.jpg'},coach:{n:'Coach Theo',a:'images/gym.jpg'},brett:{n:'Brett',a:'images/flyer.jpg'},brittany:{n:'Brittany',a:'images/lawn.jpg'},tyler:{n:'Tyler',a:'images/group.jpg'},brandon:{n:'Brandon',a:'images/sled.jpg'},jordan:{n:'Jordan',a:'images/stunt.jpg'},me:{n:'You',a:''}};
+const U=u=>users[u]||users.me;
+const AUD={public:'Everyone',team:'Team only',coaches:'Coaches'};
+const defaults={
+ posts:[
+  {id:1,u:'cs',w:'jordan',img:'images/stunt.jpg',cap:'Full-up to stretch on the lawn before warm-ups. Daytona never misses. #daytona #stunting',t:'2h',likes:842,liked:false,saved:false,follow:true,aud:'public',pin:false,cm:[{u:'jordan',t:'that height though'},{u:'brett',t:'clean every rep'}]},
+  {id:11,u:'cs',vid:'clips/college.mp4',clip:'c1',img:'clips/college.jpg',cap:'Pyramid hit in the warm-up room. Tap Review to break it down frame by frame. #pyramid #daytona',t:'3h',likes:3120,liked:false,saved:false,follow:true,aud:'public',pin:false,cm:[{u:'coach',t:'Bases locked out early, love it'}]},
+  {id:2,u:'brittany',img:'images/group.jpg',cap:'Group stunt check before we head to the bandshell. #daytona #teamwork',t:'5h',likes:516,liked:true,saved:false,follow:true,aud:'team',cm:[{u:'tyler',t:'proud of this squad'}]},
+  {id:3,u:'cs',img:'images/floor.jpg',cap:'New spring floor is in. Open gym Friday night, all levels welcome. #opengym #tumbling',t:'1d',likes:1204,liked:false,saved:true,follow:true,aud:'public',pin:true,cm:[]},
+  {id:12,u:'brett',vid:'clips/tumble.mp4',clip:'c4',img:'clips/tumble.jpg',cap:'Standing tuck on the field. Who is next? #standingtuckchallenge #tumbling',t:'6h',likes:2210,liked:false,saved:false,follow:false,aud:'public',cm:[]},
+  {id:4,u:'brandon',img:'images/sled.jpg',cap:'Sports performance day. Strong bases build strong pyramids. #strength',t:'1d',likes:377,liked:false,saved:false,follow:false,aud:'public',cm:[]},
+  {id:5,u:'tyler',w:'brittany',img:'images/lawn.jpg',cap:'Morning run-through with the whole team. #daytona #nca',t:'2d',likes:689,liked:false,saved:false,follow:false,aud:'public',cm:[{u:'brittany',t:'see you at the clock tower'}]},
+  {id:13,u:'brittany',w:'jordan',vid:'clips/heelstretch.mp4',clip:'c3',img:'clips/heelstretch.jpg',cap:'Heel stretch drill with my group. #heelstretchchallenge',t:'2d',likes:980,liked:true,saved:false,follow:true,aud:'team',cm:[]},
+  {id:6,u:'cs',img:'images/tumbletrack.jpg',cap:'Tumble track and air floor ready for back-handspring clinic. #tumbling',t:'3d',likes:455,liked:false,saved:false,follow:true,aud:'team',pin:false,cm:[]}
+ ],
+ clips:[
+  {id:'c1',u:'cs',src:'clips/college.mp4',img:'clips/college.jpg',cap:'Pyramid hit in the warm-up room. #pyramid #daytona',likes:3120,liked:false,saved:false,fol:true,aud:'public',notes:[{t:1.2,u:'coach',x:'Bases lock out before the load-in'},{t:3.6,u:'coach',x:'Top girls hold, eyes up, count it'}]},
+  {id:'c2',u:'jordan',src:'clips/stunt.mp4',img:'clips/stunt.jpg',cap:'Stretch on the lawn, first try. #stunting #fullup',likes:1450,liked:false,saved:false,fol:false,aud:'public',notes:[]},
+  {id:'c3',u:'brittany',src:'clips/heelstretch.mp4',img:'clips/heelstretch.jpg',cap:'Heel stretch drill with my group. #heelstretchchallenge',likes:980,liked:true,saved:false,fol:true,aud:'team',notes:[{t:2.4,u:'coach',x:'Back spot: hands on ankles sooner'}]},
+  {id:'c4',u:'brett',src:'clips/tumble.mp4',img:'clips/tumble.jpg',cap:'Standing tuck on the field. #standingtuckchallenge #tumbling',likes:2210,liked:false,saved:false,fol:false,aud:'public',notes:[]},
+  {id:'c5',u:'cs',src:'clips/ropes.mp4',img:'clips/ropes.jpg',cap:'Battle ropes, 30 on 30 off. Conditioning wins in April. #strength',likes:640,liked:false,saved:false,fol:true,aud:'team',notes:[]},
+  {id:'c6',u:'brandon',src:'clips/conditioning.mp4',img:'clips/conditioning.jpg',cap:'Second set, same pace. #strength',likes:212,liked:false,saved:false,fol:false,aud:'coaches',notes:[{t:3,u:'coach',x:'Keep hips low, good pace'}]}
+ ],
+ polls:{},chan:[
+  {t:'Practice moves to 6:30 tonight. Bring water and a second pair of shoes.',w:'Today 9:12 AM',rx:{'👍':14,'✅':9}},
+  {t:'Showcase music is final. Listen tonight and know your counts by Thursday.',w:'Yesterday',rx:{'🔥':21,'✅':17}},
+  {t:'Payment plans for spring comps are open at the front desk.',w:'Mon',rx:{'👍':8}}
+ ],myRx:{},
+ seenStories:[],
+ acts:[
+  {u:'coach',t:'left a note on your clip at 0:02',img:'clips/heelstretch.jpg',w:'just now'},
+  {u:'jordan',t:'liked your post',img:'images/stunt.jpg',w:'2m'},
+  {u:'brett',t:'joined #standingtuckchallenge',img:'clips/tumble.jpg',w:'14m'},
+  {u:'brittany',t:'invited you to collaborate on a post',img:'images/lawn.jpg',w:'1h'},
+  {u:'tyler',t:'started following you',img:'',w:'3h'}
+ ],
+ tag:'',view:'home',feed:'all',cfeed:'all',nid:100,bellSeen:false,dmSeen:false,rate:1,joined:{}
+};
+let S;
+const stories=[
+ {u:'cs',frames:[['images/floor.jpg','Open gym Friday 7pm'],['images/tumbletrack.jpg','Which skill clinic next?',{id:'p1',q:'Next clinic?',o:['Back tuck','Fulls','Jumps']}]]},
+ {u:'coach',team:true,frames:[['images/gym.jpg','Team only: practice 6:30 tonight'],['images/group.jpg','Pick our showcase opener',{id:'p2',q:'Showcase opener?',o:['Pyramid','Basket toss']}]]},
+ {u:'brett',frames:[['images/flyer.jpg','Warm-ups done']]},
+ {u:'brittany',frames:[['images/lawn.jpg','Daytona day one'],['images/group.jpg','Stunt group ready']]},
+ {u:'tyler',team:true,frames:[['images/group.jpg','Team check-in']]},
+ {u:'brandon',frames:[['images/weights.jpg','Leg day for bases']]},
+ {u:'jordan',frames:[['images/stunt.jpg','Hit it at the clock tower']]}
+];
+const highlights=[
+ {n:'Stunts',u:'cs',frames:[['images/stunt.jpg','Clock tower full-up'],['images/group.jpg','Stretch group']]},
+ {n:'Tumbling',u:'cs',frames:[['images/floor.jpg','New spring floor'],['images/tumbletrack.jpg','Tumble track']]},
+ {n:'Comp day',u:'cs',frames:[['images/lawn.jpg','Daytona warm-ups']]},
+ {n:'Strength',u:'cs',frames:[['images/sled.jpg','Sled pushes'],['images/weights.jpg','Weight room']]}
+];
+const challenges=[
+ {tag:'standingtuckchallenge',n:'#standingtuckchallenge',img:'clips/tumble.jpg',e:148,top:[['Brett',2210],['Jordan',1830],['Tyler',1204]]},
+ {tag:'heelstretchchallenge',n:'#heelstretchchallenge',img:'clips/heelstretch.jpg',e:96,top:[['Brittany',980],['Jordan',744],['Brandon',512]]},
+ {tag:'jumpschallenge',n:'#jumpschallenge',img:'images/lawn.jpg',e:61,top:[['Tyler',688],['Brittany',540],['Brett',301]]}
+];
+const events=[
+ {d:'2027-02-26',t:'All-star nationals',w:'Dallas, TX'},
+ {d:'2027-04-07',t:'College nationals',w:'Daytona Beach, FL'},
+ {d:'2027-04-24',t:'Cheerleading worlds',w:'Orlando, FL'},
+ {d:'2027-01-16',t:'Home showcase',w:'Cheer Society gym'}
+];
+const gyms=[
+ {n:'Cheer Society',s:'Pensacola, FL · all-star & tumbling',img:'images/logowall.jpg'},
+ {n:'Gulf Coast teams',s:'Find gyms near you',img:'images/gym.jpg'},
+ {n:'College programs',s:'Daytona-bound squads',img:'images/lawn.jpg'}
+];
+const ico={
+ heart:'<svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+ cm:'<svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>',
+ share:'<svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+ save:'<svg class="i" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+ dots:'<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
+ lock:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ globe:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+ whistle:'<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="14" r="6"/><path d="M13 9.5 21 6v4l-6 2.5"/></svg>',
+ pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 4H7l3-4z"/></svg>',
+ duo:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>',
+ back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+ fwd:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>',
+ big:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>'
+};
+const audIco=a=>a==='public'?ico.globe:a==='team'?ico.lock:ico.whistle;
+const av=u=>{const x=U(u);return x.a?`<img class="av" src="${esc(x.a)}" alt="">`:`<span class="av">${esc(x.n[0])}</span>`};
+const fmt=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n);
+const tfmt=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor((t%1)*10)};
+const capHtml=c=>esc(c).replace(/#(\w+)/g,'<button class="tag" data-tag="$1">#$1</button>');
+const tags=()=>{const m={};[...S.posts,...S.clips].forEach(p=>(p.cap.match(/#\w+/g)||[]).forEach(t=>{t=t.slice(1).toLowerCase();m[t]=(m[t]||0)+1}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+let tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)};
+const copy=(txt,ok)=>(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(ok),()=>toast('Copy not allowed here'));
+
+/* ---------- video loading: fetch each file once into a blob: URL, which the sandbox always allows ---------- */
+const blobs={};
+function loadV(v){
+ if(!v||v.dataset.on)return;const s=v.dataset.src;if(!s)return;v.dataset.on='1';
+ const set=u=>{if(v.dataset.src!==s)return;v.src=u;v.defaultPlaybackRate=v.playbackRate=v.closest('.media')?1:S.rate;if(v.dataset.want)v.play().catch(()=>{})};
+ if(/^(blob|data):/.test(s)){set(s);return}
+ if(!blobs[s])blobs[s]=fetch(s).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>s);
+ blobs[s].then(set);
+}
+function want(v,on){if(!v)return;v.dataset.want=on?'1':'';if(on){loadV(v);if(v.getAttribute('src'))v.play().catch(()=>{})}else v.pause()}
+function setVid(v,s){v.pause();v.removeAttribute('src');delete v.dataset.on;v.dataset.src=s;v.load()}
+
+/* ---------- feed ---------- */
+function byline(p){return `${esc(U(p.u).n)}${p.w?' <span style="color:var(--mute);font-weight:400">and</span> '+esc(U(p.w).n):''}`}
+function postHtml(p){
+ return `<article class="post" data-id="${p.id}">
+ <div class="ph">${av(p.u)}<div><div class="nm">${byline(p)}</div><div class="sub">${esc(p.t)} · ${audIco(p.aud)}${esc(AUD[p.aud])}</div></div><button class="ib more" data-act="more" aria-label="More">${ico.dots}</button></div>
+ ${p.vid?`<div class="media vid paused" data-act="dbl"><video data-src="${esc(p.vid)}" poster="${esc(p.img)}" muted playsinline loop preload="none" aria-label="${esc(p.cap)}"></video><div class="vpp">${ico.play}</div>${p.pin?`<span class="badge">${ico.pin}Pinned</span>`:`<span class="badge">${ico.play.replace('<svg','<svg class="i" style="fill:#fff;stroke:none"')}Video</span>`}<div class="vb"><button data-act="vplay" aria-label="Play or pause">Play</button>${p.clip?`<button data-act="toclip" aria-label="Open in coach review">Review</button>`:''}</div><div class="vprog"><b></b></div><div class="heart">${ico.big}</div></div>`
+ :`<div class="media" data-act="dbl"><img src="${esc(p.img)}" alt="${esc(p.cap)}" loading="lazy">${p.pin?`<span class="badge">${ico.pin}Pinned</span>`:''}<div class="heart">${ico.big}</div></div>`}
+ <div class="acts"><button class="ib${p.liked?' liked':''}" data-act="like" aria-label="Like" aria-pressed="${p.liked}">${ico.heart}</button><span class="n">${fmt(p.likes)}</span>
+ <button class="ib" data-act="cm" aria-label="Comments">${ico.cm}</button><span class="n">${p.cm.length}</span>
+ <button class="ib" data-act="share" aria-label="Share">${ico.share}</button>
+ <button class="ib sv${p.saved?' saved':''}" data-act="save" aria-label="Save" aria-pressed="${p.saved}">${ico.save}</button></div>
+ <div class="cap"><b>${esc(U(p.u).n)}</b> ${capHtml(p.cap)}</div>
+ ${p.cm.length?`<button class="cmlink" data-act="cm">View ${p.cm.length===1?'1 comment':'all '+p.cm.length+' comments'}</button>`:''}
+ </article>`;
+}
+function renderFeed(){
+ let list=S.posts;
+ if(S.feed==='following')list=list.filter(p=>p.follow);
+ if(S.feed==='team')list=list.filter(p=>p.aud!=='public'||p.u==='cs'||p.u==='me');
+ if(S.tag)list=list.filter(p=>p.cap.toLowerCase().includes('#'+S.tag));
+ const head=S.tag?`<div class="chips" style="margin-bottom:14px"><button class="chip on" data-clear>#${esc(S.tag)} <span>clear</span></button></div>`:'';
+ $('feed').innerHTML=head+(list.length?list.map(postHtml).join(''):'<p class="empty">Nothing here yet. Check Clips for videos with this tag.</p>');
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.f===S.feed));
+ observeFeed();
+}
+let fio=null;
+function observeFeed(){
+ if(!fio)fio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(e.isIntersecting&&S.view==='home'){if(!v.dataset.held)want(v,true)}else want(v,false)}),{root:$('main'),threshold:.6});
+ document.querySelectorAll('#feed .media.vid').forEach(m=>{
+  const v=m.querySelector('video');
+  if(!v.dataset.h){v.dataset.h='1';
+   v.addEventListener('timeupdate',()=>{if(v.duration)m.querySelector('.vprog b').style.width=(v.currentTime/v.duration*100)+'%'});
+   v.addEventListener('play',()=>{m.classList.remove('paused');m.querySelector('[data-act=vplay]').textContent='Pause'});
+   v.addEventListener('pause',()=>{m.classList.add('paused');m.querySelector('[data-act=vplay]').textContent='Play'});
+  }
+  fio.observe(m);
+ });
+}
+function renderStories(){
+ $('stories').innerHTML=`<button class="st" id="addStory"><div class="ring seen"><div class="me">+</div></div>Your story</button>`+
+ stories.map((s,i)=>`<button class="st" data-s="${i}"><div class="ring${s.team?' team':''}${S.seenStories.includes(i)?' seen':''}"><img src="${esc(U(s.u).a)}" alt="">${s.team?`<span class="lk">${ico.lock}</span>`:''}</div>${esc(U(s.u).n.split(' ')[0])}</button>`).join('');
+}
+
+/* ---------- clips ---------- */
+let io=null;
+function clipList(){
+ let l=S.clips;
+ if(S.cfeed==='team')l=l.filter(c=>c.aud!=='public');
+ if(S.cfeed==='review')l=l.filter(c=>c.notes.length);
+ return l;
+}
+function slideHtml(c){
+ return `<div class="slide paused" data-c="${esc(c.id)}">
+ <div class="bgp" style="background-image:url('${esc(c.img)}')"></div>
+ <video data-src="${esc(c.src)}" poster="${esc(c.img)}" muted playsinline loop preload="none"></video>
+ <div class="pp">${ico.play}</div>
+ <div class="rail">
+  <div class="avw">${av(c.u)}<button class="fol${c.fol?' on':''}" data-ca="fol" aria-label="${c.fol?'Following':'Follow'}">${c.fol?'✓':'+'}</button></div>
+  <button class="ib${c.liked?' liked':''}" data-ca="like" aria-label="Like">${ico.heart}</button><span class="n">${fmt(c.likes)}</span>
+  <button class="ib" data-ca="notes" aria-label="Coach notes and comments">${ico.cm}</button><span class="n">${c.notes.length}</span>
+  <button class="ib${c.saved?' saved':''}" data-ca="save" aria-label="Save">${ico.save}</button><span class="n">Save</span>
+  <button class="ib" data-ca="duo" aria-label="Side by side">${ico.duo}</button><span class="n">Compare</span>
+  <button class="ib" data-ca="share" aria-label="Share">${ico.share}</button>
+ </div>
+ <div class="ccap"><b>${esc(U(c.u).n)} ${c.aud!=='public'?`<span class="tm">${esc(AUD[c.aud])}</span>`:''}</b>${capHtml(c.cap)}</div>
+ <div class="coach">
+  <button data-ca="rate" aria-label="Playback speed">${S.rate}x</button>
+  <button data-ca="stepb" aria-label="Back one frame">${ico.back}</button>
+  <button data-ca="stepf" aria-label="Forward one frame">${ico.fwd}</button>
+  <button class="nt" data-ca="addnote" aria-label="Add coach note at this moment">+ Note</button>
+ </div>
+ <div class="prog"><b></b>${c.notes.map(n=>`<i data-t="${n.t}"></i>`).join('')}</div>
+ </div>`;
+}
+function renderClips(){
+ const l=clipList();
+ $('slides').innerHTML=l.length?l.map(slideHtml).join(''):'<div class="slide"><p class="empty" style="padding-top:40%">No clips here yet.</p></div>';
+ document.querySelectorAll('#ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.cfeed));
+ document.querySelectorAll('.slide video').forEach(v=>{
+  v.playbackRate=S.rate;
+  v.addEventListener('timeupdate',()=>prog(v));
+  v.addEventListener('loadedmetadata',()=>marks(v));
+  v.addEventListener('play',()=>v.closest('.slide').classList.remove('paused'));
+  v.addEventListener('pause',()=>v.closest('.slide').classList.add('paused'));
+ });
+ if(io)io.disconnect();
+ io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;want(v,e.isIntersecting&&S.view==='clips')}),{root:$('v-clips'),threshold:.6});
+ document.querySelectorAll('.slide[data-c]').forEach(s=>io.observe(s));
+}
+function prog(v){const s=v.closest('.slide');if(!s||!v.duration)return;s.querySelector('.prog b').style.width=(v.currentTime/v.duration*100)+'%'}
+function marks(v){const s=v.closest('.slide');s.querySelectorAll('.prog i').forEach(i=>i.style.left=Math.min(98,(+i.dataset.t/v.duration*100))+'%')}
+const clip=id=>S.clips.find(c=>c.id===id);
+function rerenderSlide(c){const el=document.querySelector(`.slide[data-c="${c.id}"]`);if(!el)return;const v=el.querySelector('video');const t=v.currentTime,playing=!v.paused;const d=document.createElement('div');d.innerHTML=slideHtml(c);const n=d.firstElementChild;
+ const nv=n.querySelector('video');
+ el.replaceWith(n);nv.playbackRate=S.rate;nv.addEventListener('timeupdate',()=>prog(nv));nv.addEventListener('loadedmetadata',()=>{nv.currentTime=t;marks(nv)});nv.addEventListener('play',()=>n.classList.remove('paused'));nv.addEventListener('pause',()=>n.classList.add('paused'));
+ want(nv,playing);io&&io.observe(n);save()}
+$('slides').addEventListener('click',e=>{
+ const s=e.target.closest('.slide[data-c]');if(!s)return;
+ const c=clip(s.dataset.c),v=s.querySelector('video');
+ const b=e.target.closest('[data-ca]');
+ if(!b){if(e.target.closest('[data-tag]'))return;v.paused?want(v,true):v.pause();return}
+ const a=b.dataset.ca;
+ if(a==='like'){c.liked=!c.liked;c.likes+=c.liked?1:-1;rerenderSlide(c)}
+ else if(a==='save'){c.saved=!c.saved;rerenderSlide(c);toast(c.saved?'Saved to your collection':'Removed from saved')}
+ else if(a==='fol'){c.fol=!c.fol;rerenderSlide(c);toast(c.fol?'Following '+U(c.u).n:'Unfollowed')}
+ else if(a==='share')copy(location.href.split('#')[0]+'#clips','Clip link copied');
+ else if(a==='rate'){S.rate=S.rate===1?.5:S.rate===.5?.25:1;document.querySelectorAll('.slide video').forEach(x=>x.playbackRate=S.rate);document.querySelectorAll('[data-ca="rate"]').forEach(x=>x.textContent=S.rate+'x');toast(S.rate===1?'Normal speed':'Slow motion '+S.rate+'x');save()}
+ else if(a==='stepb'||a==='stepf'){v.pause();v.currentTime=Math.max(0,v.currentTime+(a==='stepf'?1:-1)/30);prog(v)}
+ else if(a==='addnote'){v.pause();openNotes(c,v.currentTime)}
+ else if(a==='notes')openNotes(c,null);
+ else if(a==='duo')openDuo(c.id);
+});
+$('ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cfeed=b.dataset.c;renderClips();$('v-clips').scrollTop=0;save()});
+
+/* notes / comments sheet */
+let cmMode=null,cmId=null,noteAt=null;
+function openNotes(c,t){cmMode='clip';cmId=c.id;noteAt=t;renderCm();$('comments').classList.add('on');setTimeout(()=>$('cin').focus(),50)}
+function renderCm(){
+ if(cmMode==='clip'){
+  const c=clip(cmId);
+  $('cTitle').textContent='Coach notes';
+  $('cin').placeholder=noteAt!=null?'Note at '+tfmt(noteAt)+'…':'Add a comment…';
+  $('clist').innerHTML=(c.notes.length?c.notes.slice().sort((a,b)=>a.t-b.t).map(n=>`<button class="cmt" data-seek="${n.t}">${av(n.u)}<div><b>${esc(U(n.u).n)}</b><br>${n.t!=null&&n.t>=0?`<span class="ts">${tfmt(n.t)}</span>`:''}${esc(n.x)}</div></button>`).join(''):'<p class="empty">No notes yet. Pause on a moment and tap + Note.</p>')+'<p class="note" style="padding:6px 0 0">Tap a timestamp to jump the clip to that moment.</p>';
+ }else{
+  const p=post(cmId);
+  $('cTitle').textContent='Comments';$('cin').placeholder='Add a comment…';
+  $('clist').innerHTML=p.cm.length?p.cm.map(c=>`<div class="cmt">${av(c.u)}<div><b>${esc(U(c.u).n)}</b> ${esc(c.t)}</div></div>`).join(''):'<p class="empty">No comments yet. Start the hype.</p>';
+ }
+}
+$('clist').addEventListener('click',e=>{const b=e.target.closest('[data-seek]');if(!b)return;const v=document.querySelector(`.slide[data-c="${cmId}"] video`);if(v){v.pause();v.currentTime=+b.dataset.seek;prog(v)}$('comments').classList.remove('on')});
+$('cform').addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value.trim();if(!v)return;
+ if(cmMode==='clip'){const c=clip(cmId);c.notes.push({t:noteAt!=null?Math.round(noteAt*10)/10:-1,u:'me',x:v});noteAt=null;$('cin').value='';renderCm();rerenderSlide(c);toast('Note pinned to the clip')}
+ else{const p=post(cmId);p.cm.push({u:'me',t:v});$('cin').value='';renderCm();rerender(p)}});
+
+/* side by side */
+let duoB=null;
+function openDuo(id){
+ document.querySelectorAll('.slide video').forEach(v=>v.pause());
+ const a=clip(id);duoB=(S.clips.find(c=>c.id!==id&&c.src)||a).id;
+ setVid($('dA'),a.src);$('dAl').textContent=U(a.u).n;
+ setDuoB(duoB);
+ $('dPicks').innerHTML=S.clips.filter(c=>c.id!==id).map(c=>`<button data-db="${esc(c.id)}" class="${c.id===duoB?'on':''}" aria-label="Compare with ${esc(U(c.u).n)}"><img src="${esc(c.img)}" alt=""></button>`).join('');
+ $('duo').classList.add('on');syncDuo();
+}
+function setDuoB(id){duoB=id;const b=clip(id);setVid($('dB'),b.src);$('dBl').textContent=U(b.u).n;document.querySelectorAll('#dPicks button').forEach(x=>x.classList.toggle('on',x.dataset.db===id))}
+function syncDuo(){const A=$('dA'),B=$('dB');[A,B].forEach(v=>{if(v.getAttribute('src')){v.currentTime=0;v.playbackRate=S.rate}want(v,true)});$('dPlay').textContent='Pause';$('dRate').textContent=S.rate+'x'}
+$('dPicks').addEventListener('click',e=>{const b=e.target.closest('[data-db]');if(b){setDuoB(b.dataset.db);syncDuo()}});
+$('dPlay').onclick=()=>{const A=$('dA'),B=$('dB');if(A.paused){want(A,true);want(B,true);$('dPlay').textContent='Pause'}else{want(A,false);want(B,false);$('dPlay').textContent='Play'}};
+$('dRate').onclick=()=>{S.rate=S.rate===1?.5:S.rate===.5?.25:1;$('dA').playbackRate=$('dB').playbackRate=S.rate;$('dRate').textContent=S.rate+'x';document.querySelectorAll('[data-ca="rate"]').forEach(x=>x.textContent=S.rate+'x');save()};
+$('dSync').onclick=syncDuo;
+$('duoX').onclick=()=>{want($('dA'),false);want($('dB'),false);$('duo').classList.remove('on')};
+
+/* ---------- explore ---------- */
+function renderExplore(){
+ const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
+ $('chs').innerHTML=challenges.filter(c=>!q||c.tag.includes(q)).map(c=>`<div class="ch"><div class="top"><img src="${esc(c.img)}" alt=""><b>${esc(c.n)}</b></div><div class="bd"><div class="meta">${c.e+(S.joined[c.tag]?1:0)} entries · ends in 6 days</div><div class="lb">${c.top.map((r,i)=>`<div><i>${i+1}</i><span>${esc(r[0])}</span><span>${fmt(r[1])} likes</span></div>`).join('')}</div><button class="btn${S.joined[c.tag]?' ghost':''}" data-join="${esc(c.tag)}">${S.joined[c.tag]?'Entered · post again':'Join challenge'}</button></div></div>`).join('')||'<p class="note">No challenges match.</p>';
+ const tg=tags().filter(([t])=>!q||t.includes(q));
+ $('chips').innerHTML=tg.map(([t,n])=>`<button class="chip" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join('')||'<p class="note">No tags match.</p>';
+ const today=new Date();today.setHours(0,0,0,0);
+ $('evs').innerHTML=events.map(e=>{const[y,m,d]=e.d.split('-').map(Number);const dt=new Date(y,m-1,d);return{...e,dt,days:Math.round((dt-today)/864e5)}}).filter(e=>e.days>=0).sort((a,b)=>a.days-b.days).map(e=>`<div class="ev"><div class="d">${e.days}</div><div class="dl">days to go</div><div class="t">${esc(e.t)}</div><div class="w">${esc(e.w)} · ${e.dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></div>`).join('');
+ const gy=gyms.filter(g=>!q||(g.n+g.s).toLowerCase().includes(q));
+ $('gyms').innerHTML=gy.map((g,i)=>`<div class="gym"><img src="${esc(g.img)}" alt=""><div><div class="nm">${esc(g.n)}</div><div class="sub">${esc(g.s)}</div></div><button class="btn${i?' ghost':''}" data-gym="${i}">${i?'View':'Following'}</button></div>`).join('');
+ const ps=S.posts.filter(p=>!q||p.cap.toLowerCase().includes(q)||U(p.u).n.toLowerCase().includes(q));
+ $('xgrid').innerHTML=ps.map((p,i)=>`<button class="${i===0?'big':''}" data-open="${p.id}" aria-label="Open post"><img src="${esc(p.img)}" alt="" loading="lazy"></button>`).join('');
+}
+
+/* ---------- activity / dms ---------- */
+function renderActs(){
+ $('acts').innerHTML=S.acts.map(a=>`<div class="row">${av(a.u)}<div class="tx"><b>${esc(U(a.u).n)}</b> ${esc(a.t)}<small>${esc(a.w)}</small></div>${a.img?`<img class="th" src="${esc(a.img)}" alt="">`:'<button class="btn ghost">Follow back</button>'}</div>`).join('')+'<p class="note" style="padding:8px 0">Sample activity.</p>';
+ $('bellDot').style.display=S.bellSeen?'none':'';
+ $('dmDot').style.display=S.dmSeen?'none':'';
+}
+function renderDms(){
+ $('chan').innerHTML=`<div class="h">${av('coach')}<div><b>Cheer Society team channel</b><small>${ico.lock.replace('class="i"','class="i" style="width:12px;height:12px;vertical-align:-1px"')} Team only · coaches post, athletes and parents react</small></div></div>`+
+ S.chan.map((m,i)=>`<div class="msg"><small>Coach Theo · ${esc(m.w)}</small>${esc(m.t)}<div class="rx">${Object.entries(m.rx).map(([k,n])=>`<button data-rx="${i}|${esc(k)}" class="${S.myRx[i+'|'+k]?'on':''}">${esc(k)} ${n}</button>`).join('')}</div></div>`).join('');
+ $('dms').innerHTML=['brittany','tyler','jordan','brett'].map((u,i)=>`<div class="row">${av(u)}<div class="tx"><b>${esc(U(u).n)}</b><small>${esc(['Are we stunting before practice?','Sent a clip','Daytona hotel info is in the channel','See you Friday'][i])}</small></div></div>`).join('')+'<p class="note" style="padding:8px 0">Sample conversations.</p>';
+}
+$('chan').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(!b)return;const[i,k]=b.dataset.rx.split('|');const key=i+'|'+k;const m=S.chan[+i];if(S.myRx[key]){delete S.myRx[key];m.rx[k]--}else{S.myRx[key]=1;m.rx[k]++}renderDms();save()});
+
+/* ---------- profile ---------- */
+function renderProfile(){
+ const mine=S.posts.filter(p=>p.u==='cs'||p.u==='me').sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+ $('pc').textContent=mine.length+S.clips.filter(c=>c.u==='cs'||c.u==='me').length;
+ $('hls').innerHTML=highlights.map((h,i)=>`<button class="st" data-hl="${i}"><div class="ring"><img src="${esc(h.frames[0][0])}" alt=""></div>${esc(h.n)}</button>`).join('');
+ $('pgrid').innerHTML=mine.map(p=>`<button data-open="${p.id}" aria-label="Open post"><img src="${esc(p.img)}" alt="" loading="lazy">${p.pin?`<span class="pin">${ico.pin}</span>`:''}</button>`).join('');
+}
+
+/* ---------- navigation ---------- */
+function show(v){
+ S.view=v;
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ document.querySelectorAll('#tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('main').classList.toggle('full',v==='clips');
+ $('top').style.display=v==='clips'?'none':'';
+ if(v!=='clips')document.querySelectorAll('.slide video').forEach(x=>x.pause());
+ if(v==='clips'){const first=document.querySelector('.slide[data-c]');if(first){const r=$('v-clips').getBoundingClientRect();document.querySelectorAll('.slide[data-c]').forEach(s=>{const b=s.getBoundingClientRect();if(b.top>=r.top-5&&b.top<r.top+r.height/2)want(s.querySelector('video'),true)})}}
+ if(v==='activity'){S.bellSeen=true;renderActs()}
+ if(v==='dms'){S.dmSeen=true;renderActs();renderDms()}
+ if(v==='explore')renderExplore();
+ if(v==='profile')renderProfile();
+ if(v!=='clips')$('main').scrollTop=0;
+ save();
+}
+function all(){renderStories();renderFeed();renderClips();renderExplore();renderActs();renderDms();renderProfile();show(S.view)}
+function save(){try{const c=JSON.parse(JSON.stringify(S));c.posts=c.posts.filter(p=>!String(p.img).startsWith('blob:')&&!String(p.vid||'').startsWith('blob:'));c.clips=c.clips.filter(p=>!String(p.src).startsWith('blob:'));localStorage.setItem('cs-app-v3',JSON.stringify(c))}catch(e){}}
+function post(id){return S.posts.find(p=>p.id===+id)}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
+$('bellTop').onclick=()=>show('activity');
+$('dmBtn').onclick=()=>show('dms');
+$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.feed=b.dataset.f;renderFeed();save()});
+
+let lastTap=0;
+document.addEventListener('click',e=>{
+ const tg=e.target.closest('[data-tag]');
+ if(tg){S.tag=tg.dataset.tag.toLowerCase();S.feed='all';renderFeed();show('home');return}
+ if(e.target.closest('[data-clear]')){S.tag='';renderFeed();save();return}
+ const op=e.target.closest('[data-open]');
+ if(op){S.tag='';S.feed='all';renderFeed();show('home');const el=document.querySelector(`.post[data-id="${op.dataset.open}"]`);el&&el.scrollIntoView({block:'start'});return}
+ const gy=e.target.closest('[data-gym]');
+ if(gy){toast(gy.textContent==='Following'?'You follow this gym':'Gym pages come with the full build');return}
+ const jn=e.target.closest('[data-join]');
+ if(jn){openCompose('#'+jn.dataset.join+' ');return}
+ const hl=e.target.closest('[data-hl]');
+ if(hl){openStory(highlights[+hl.dataset.hl],true);return}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const art=a.closest('.post');if(!art)return;const p=post(art.dataset.id);if(!p)return;
+ const act=a.dataset.act;
+ if(act==='like'){p.liked=!p.liked;p.likes+=p.liked?1:-1;rerender(p)}
+ else if(act==='vplay'){const v=art.querySelector('video');if(v.paused){delete v.dataset.held;want(v,true)}else{v.dataset.held='1';v.pause()}}
+ else if(act==='toclip'){S.cfeed='all';renderClips();show('clips');const s=document.querySelector(`.slide[data-c="${p.clip}"]`);if(s)$('v-clips').scrollTop=s.offsetTop;toast('Coach review: slow-mo, frame steps, notes')}
+ else if(act==='dbl'){const now=Date.now();if(now-lastTap<350){if(!p.liked){p.liked=true;p.likes++;rerender(p)}const h=document.querySelector(`.post[data-id="${p.id}"] .heart`);h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}lastTap=now}
+ else if(act==='save'){p.saved=!p.saved;rerender(p);toast(p.saved?'Saved to your collection':'Removed from saved')}
+ else if(act==='share')copy(location.href.split('#')[0],'Link copied');
+ else if(act==='cm'){cmMode='post';cmId=p.id;renderCm();$('comments').classList.add('on');setTimeout(()=>$('cin').focus(),50)}
+ else if(act==='more'){if(p.u==='cs'||p.u==='me'){p.pin=!p.pin;rerender(p);renderProfile();toast(p.pin?'Pinned to your profile':'Unpinned')}else toast('Report, mute and restrict options')}
+});
+function rerender(p){const el=document.querySelector(`.post[data-id="${p.id}"]`);if(el){const d=document.createElement('div');d.innerHTML=postHtml(p);const n=d.firstElementChild;const old=el.querySelector('.media.vid');if(old){fio&&fio.unobserve(old);n.querySelector('.media.vid').replaceWith(old)}el.replaceWith(n);if(old)fio.observe(old)}save()}
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.classList.remove('on')}));
+
+/* ---------- compose ---------- */
+let pick='',fileData='',fileVid='',aud='public';
+function openCompose(pre){
+ pick=IMG[0];fileData='';fileVid='';aud='public';$('capIn').value=typeof pre==='string'?pre:'';
+ $('picks').innerHTML=IMG.map((s,i)=>`<button data-pick="${esc(s)}" class="${i?'':'on'}" aria-label="Use photo ${i+1}"><img src="${esc(s)}" alt=""></button>`).join('');
+ $('aud').innerHTML=Object.entries(AUD).map(([k,n])=>`<button data-aud="${k}" class="${k===aud?'on':''}">${audIco(k)}${esc(n)}</button>`).join('');
+ $('collab').innerHTML='<option value="">None</option>'+Object.entries(users).filter(([k])=>k!=='me').map(([k,u])=>`<option value="${k}">${esc(u.n)}</option>`).join('');
+ setDrop(pick,false);$('compose').classList.add('on');
+}
+function setDrop(src,isVid){const d=$('drop');d.querySelectorAll('img,video').forEach(x=>x.remove());if(!src)return;const el=document.createElement(isVid?'video':'img');el.src=src;if(isVid){el.muted=true;el.loop=true;el.playsInline=true;el.autoplay=true}else el.alt='';d.prepend(el);$('dropTx').style.visibility='hidden'}
+$('newBtn').onclick=()=>openCompose();
+$('aud').addEventListener('click',e=>{const b=e.target.closest('[data-aud]');if(!b)return;aud=b.dataset.aud;document.querySelectorAll('#aud button').forEach(x=>x.classList.toggle('on',x===b))});
+$('picks').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;pick=b.dataset.pick;fileData='';fileVid='';document.querySelectorAll('#picks button').forEach(x=>x.classList.toggle('on',x===b));setDrop(pick,false)});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;document.querySelectorAll('#picks button').forEach(x=>x.classList.remove('on'));
+ if(f.type.startsWith('video/')){fileVid=URL.createObjectURL(f);fileData='';setDrop(fileVid,true);return}
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,900/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);fileData=c.toDataURL('image/jpeg',.8);fileVid='';setDrop(fileData,false)};im.src=r.result};r.readAsDataURL(f)});
+$('postBtn').onclick=()=>{
+ const cap=$('capIn').value.trim()||'Practice day #cheersociety';const w=$('collab').value||undefined;
+ const jt=(cap.match(/#(\w+challenge)/)||[])[1];if(jt)S.joined[jt.toLowerCase()]=1;
+ $('compose').classList.remove('on');
+ if(fileVid){const cid='u'+(++S.nid);S.clips.unshift({id:cid,u:'me',src:fileVid,img:'',cap,likes:0,liked:false,saved:false,fol:true,aud,notes:[]});S.posts.unshift({id:++S.nid,u:'me',w,vid:fileVid,clip:cid,img:'',cap,t:'now',likes:0,liked:false,saved:false,follow:true,aud,pin:false,cm:[]});renderClips();S.tag='';S.feed='all';renderFeed();show('home');toast('Video posted to your feed and Clips. Uploads last until you reload.');return}
+ S.posts.unshift({id:++S.nid,u:'me',w,img:fileData||pick,cap,t:'now',likes:0,liked:false,saved:false,follow:true,aud,pin:false,cm:[]});
+ S.tag='';S.feed='all';renderFeed();renderExplore();show('home');toast(aud==='public'?'Posted':'Posted to '+AUD[aud].toLowerCase());
+};
+
+/* ---------- stories & polls ---------- */
+let cur=null,si=0,sf=0,timer=null,isHl=false;
+function openStory(s,hl){isHl=!!hl;cur=hl?[s]:stories;si=hl?0:stories.indexOf(s);sf=0;$('story').classList.add('on');playStory()}
+function playStory(){
+ const s=cur[si];if(!s){closeStory();return}
+ if(!isHl){const gi=stories.indexOf(s);if(!S.seenStories.includes(gi))S.seenStories.push(gi)}
+ const [img,txt,poll]=s.frames[sf];$('simg').src=img;$('stxt').textContent=poll?'':txt;$('sname').textContent=(isHl?s.n+' · ':'')+U(s.u).n;$('sav').src=U(s.u).a;
+ $('sbars').innerHTML=s.frames.map((_,k)=>`<i><b style="width:${k<sf?100:0}%"></b></i>`).join('');
+ renderPoll(poll);
+ clearTimeout(timer);
+ const bar=$('sbars').children[sf].firstElementChild;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const ms=poll?7000:4000;
+ requestAnimationFrame(()=>{bar.style.transition=still?'none':`width ${ms}ms linear`;bar.style.width='100%'});
+ timer=setTimeout(nextFrame,ms);
+}
+function renderPoll(p){
+ if(!p){$('spoll').innerHTML='';return}
+ const v=S.polls[p.id];const base=p.o.map((_,i)=>[37,24,18][i]||10);
+ if(v!=null)base[v]++;const tot=base.reduce((a,b)=>a+b,0);
+ $('spoll').innerHTML=`<div class="poll"><b>${esc(p.q)}</b>${p.o.map((o,i)=>`<button data-poll="${esc(p.id)}|${i}">${v!=null?`<i style="width:${base[i]/tot*100}%"></i>`:''}<span>${esc(o)}${v!=null?`<em style="font-style:normal">${Math.round(base[i]/tot*100)}%${v===i?' ✓':''}</em>`:''}</span></button>`).join('')}</div>`;
+}
+$('spoll').addEventListener('click',e=>{const b=e.target.closest('[data-poll]');if(!b)return;const[id,i]=b.dataset.poll.split('|');S.polls[id]=+i;const fr=cur[si].frames[sf];renderPoll(fr[2]);save();clearTimeout(timer);timer=setTimeout(nextFrame,2500)});
+function nextFrame(){const s=cur[si];if(sf<s.frames.length-1)sf++;else{si++;sf=0}playStory()}
+function prevFrame(){if(sf>0)sf--;else if(si>0){si--;sf=0}playStory()}
+function closeStory(){clearTimeout(timer);$('story').classList.remove('on');renderStories();save()}
+$('stories').addEventListener('click',e=>{if(e.target.closest('#addStory')){openCompose();return}const b=e.target.closest('[data-s]');if(b)openStory(stories[+b.dataset.s])});
+$('snext').onclick=nextFrame;$('sprev').onclick=prevFrame;$('sclose').onclick=closeStory;
+$('q').addEventListener('input',renderExplore);
+$('editP').onclick=()=>toast('Profile editing comes with sign-in');
+$('shareP').onclick=()=>copy(location.href.split('#')[0],'Profile link copied');
+document.addEventListener('keydown',e=>{
+ if($('story').classList.contains('on')){if(e.key==='ArrowRight')nextFrame();if(e.key==='ArrowLeft')prevFrame();if(e.key==='Escape')closeStory();return}
+ if($('duo').classList.contains('on')){if(e.key==='Escape')$('duoX').click();return}
+ if(e.key==='Escape'){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));return}
+ if(S.view==='clips'&&!e.target.closest('input,textarea,select')){
+  const r=$('v-clips').getBoundingClientRect();const s=[...document.querySelectorAll('.slide[data-c]')].find(x=>Math.abs(x.getBoundingClientRect().top-r.top)<r.height/2);const v=s&&s.querySelector('video');if(!v)return;
+  if(e.key===' '){e.preventDefault();v.paused?v.play().catch(()=>{}):v.pause()}
+  if(e.key===','||e.key==='.'){v.pause();v.currentTime=Math.max(0,v.currentTime+(e.key==='.'?1:-1)/30);prog(v)}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();$('v-clips').scrollBy({top:(e.key==='ArrowDown'?1:-1)*r.height})}
+ }
+});
+addEventListener('claude:export',e=>e.detail.setRows('#feed',[...S.posts.map(p=>({Type:'Post',Author:U(p.u).n,Collaborator:p.w?U(p.w).n:'',Audience:AUD[p.aud],Caption:p.cap,Likes:p.likes,Comments:p.cm.map(c=>U(c.u).n+': '+c.t).join(' | '),Pinned:p.pin?'yes':'no'})),...S.clips.map(c=>({Type:'Clip',Author:U(c.u).n,Collaborator:'',Audience:AUD[c.aud],Caption:c.cap,Likes:c.likes,Comments:c.notes.map(n=>(n.t>=0?tfmt(n.t)+' ':'')+U(n.u).n+': '+n.x).join(' | '),Pinned:''}))]));
+
+function start(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('cs-app-v3')||'null')}catch(e){}
+ S=Object.assign(JSON.parse(JSON.stringify(defaults)),saved||{},d&&d.posts?d:{});
+ window.claude?.hot?.snapshot?.(()=>S);
+ all();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
