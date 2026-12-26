@@ -24,6 +24,10 @@ const SLOTS = {
     { name: 'Single leg', pick: ['reverse-lunge'] },
     { name: 'Knees and ankles', pick: ['lateral-walk', 'calf-raise'] },
     { name: 'Calves', pick: ['calf-raise'] },
+    { name: 'Single leg', pick: ['split-squat', 'step-up', 'sl-bridge'] },
+    { name: 'Hamstrings', pick: ['nordic', 'sl-bridge'] },
+    { name: 'Jump', pick: ['tuck-jump', 'broad-jump'] },
+    { name: 'Ankles', pick: ['pogo'] },
   ],
   arms: [
     { name: 'Press', pick: ['push-press', 'db-press', 'push-up'] },
@@ -38,9 +42,13 @@ const SLOTS = {
     { name: 'Power', pick: ['med-ball-slam', null] },
     { name: 'Row', pick: ['db-row', 'arch'] },
     { name: 'Arch', pick: ['arch'] },
+    { name: 'Plank', pick: ['plank'] },
+    { name: 'Side core', pick: ['side-plank'] },
+    { name: 'Compression', pick: ['v-up'] },
+    { name: 'Control', pick: ['dead-bug'] },
   ],
 };
-const STRETCHES = ['bridge', 'pike', 'hip-flexor', 'puppy'];
+const STRETCHES = ['wrist-rocks', 'bridge', 'straddle', 'pike', 'hip-flexor', 'puppy'];
 const TESTS = { 'vertical-jump': { title: 'Squat jump', muscles: 'Jump power', dose: 'power', equip: 'none', route: 'premier-vertical-jump' } };
 
 // Sets and reps by week: build, add reps, add a set, then a lighter week to recover.
@@ -55,8 +63,9 @@ const DOSE = {
   power: [[3, '5'], [4, '5'], [4, '5'], [2, '5']],
   hold: [[3, '20 s'], [3, '25 s'], [3, '30 s'], [2, '20 s']],
   stretch: [[2, '30 s'], [2, '30 s'], [2, '40 s'], [2, '30 s']],
+  slow: [[2, '4'], [3, '4'], [3, '5'], [2, '3']],   // slow lowering work (Nordic curls): few reps, full effort
 };
-const REST = { reps: '60 to 90 s', power: '90 s', hold: '45 s', stretch: '' };
+const REST = { reps: '60 to 90 s', power: '90 s', hold: '45 s', stretch: '', slow: '2 min' };
 const BIG = new Set(['back-squat', 'deadlift', 'push-press']); // barbell lifts rest longer
 
 const byId = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
@@ -64,7 +73,7 @@ function resolve(id, have) {
   if (id === null) return null;
   if (id.startsWith('test:')) { const t = TESTS[id.slice(5)]; return { id: id.slice(5), ...t, title: t.title }; }
   const e = byId[id]; if (!e || !have.has(e.equip)) return undefined;
-  return { id: e.id, title: e.spec.title, muscles: e.muscles, dose: e.dose, equip: e.equip, perSide: e.perSide, route: 'premier-ex-' + e.id };
+  return { id: e.id, title: e.spec.title, muscles: e.muscles, dose: e.dose, equip: e.equip, perSide: e.perSide, unit: e.unit, route: 'premier-ex-' + e.id };
 }
 // `alt` takes the second choice the athlete can do (a lighter variation), so heavy barbell lifts are not every day.
 const pickSlot = (slot, have, alt = false) => {
@@ -92,7 +101,7 @@ export function buildProgram({ kits = [], focus = [], days = 2 } = {}) {
         seen.add(ex.id); main.push({ ...ex, slot: slots[si].name, focus: f }); took++;
       }
     }
-    const rank = { power: 0, reps: 1, hold: 2 }; main.sort((a, b) => rank[a.dose] - rank[b.dose]); // fast moves first, while fresh
+    const rank = { power: 0, reps: 1, slow: 1, hold: 2 }; main.sort((a, b) => rank[a.dose] - rank[b.dose]); // fast moves first, while fresh
     const nStretch = strength.length ? (mobility ? 3 : 2) : 4;
     const cool = Array.from({ length: Math.min(nStretch, STRETCHES.length) }, (_, i) => STRETCHES[(i + d) % STRETCHES.length]).map(id => ({ ...resolve(id, have), dose: 'stretch' }));
     plan.push({ day: d + 1, name: dayName(main, strength, d), main, cool });
@@ -103,7 +112,7 @@ export function buildProgram({ kits = [], focus = [], days = 2 } = {}) {
 }
 function withDose(x, wi) {
   const [sets, reps] = DOSE[x.dose][wi];
-  return { ...x, sets, reps: reps + (x.perSide ? ' each side' : ''), rest: BIG.has(x.id) ? '2 min' : REST[x.dose] };
+  return { ...x, sets, reps: reps + (x.unit ? ' ' + x.unit : '') + (x.perSide ? ' each side' : ''), rest: BIG.has(x.id) ? '2 min' : REST[x.dose] };
 }
 function dayName(main, strength, d) {
   if (!main.length) return 'Mobility';

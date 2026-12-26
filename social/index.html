@@ -1,10 +1,15 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.beta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:6px 14px;border-radius:999px;border:1px solid #45e06b66;background:#45e06b14;color:var(--g1);font:600 13px/1.2 Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.beta i{width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 0 4px #45e06b33}
+.betabar{flex:none;text-align:center;padding:6px 12px;font:600 12px/1.3 Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#05130a;background:var(--grad)}
+@media(min-width:900px){.betabar{display:none}}
+</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cheer Society app</title>
-<meta name="claude:search" content="A redesigned Cheer Society social app for the all-star cheer community, shown as a working phone app. Athletes, coaches and teams browse stories with polls, a photo feed, a vertical clips player with slow motion, frame stepping, timestamped coach notes and side-by-side comparison, skill challenges with leaderboards, a team announcement channel, highlights and team-only posts. Dark black-wall look with the green-to-blue Cheer Society gradient, like Instagram and TikTok built for cheerleading.">
+<meta name="claude:search" content="A redesigned Cheer Society social app for the all-star cheer community, shown as a working phone app. Athletes, coaches and teams browse stories with polls, a photo feed, a vertical clips player with slow motion, frame stepping, timestamped coach notes and side-by-side comparison, skill challenges with leaderboards, team channels, a skill tracker by level, highlights and team-only posts. Dark black-wall look with the green-to-blue Cheer Society gradient.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,8 +50,10 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pos
 main::-webkit-scrollbar{display:none}
 main.full{overflow:hidden}
 .view{display:none;padding-bottom:24px}.view.on{display:block}
-nav.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0b0d10;padding:6px 6px max(8px,env(safe-area-inset-bottom))}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:#0b0d10;padding:6px 6px max(8px,env(safe-area-inset-bottom))}
 nav.tabs button{height:48px;display:grid;place-items:center;color:var(--mute);border-radius:14px}
+nav.tabs button[data-v]{align-content:center;gap:1px}
+nav.tabs small{font-size:11px;line-height:1.2;font-weight:500}
 nav.tabs button.on{color:var(--ink)}
 nav.tabs button.on svg{stroke:url(#gr)}
 nav.tabs .plus{width:52px;height:38px;margin:auto;border-radius:14px;background:var(--grad);display:grid;place-items:center}
@@ -247,12 +254,67 @@ select.field{height:48px;padding:0 12px}
 .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;white-space:nowrap}
 .toast.on{opacity:1}
 .empty{padding:30px 16px;text-align:center;color:var(--mute)}
+.care{margin:0 16px 14px;padding:12px 14px;border-radius:16px;background:#3b7fe024;border:1px solid #3b7fe055;font-size:14px;line-height:1.45}
+.care b{display:block;font-weight:600;margin-bottom:2px}
+.pan .care{margin:14px 0 0}
+/* roles, receipts, roster, sign-ups */
+.roles{display:flex;align-items:center;gap:8px;margin:0 16px 12px;font-size:13px;color:var(--mute)}
+.roles span{margin-right:auto}
+.roles button{height:36px;padding:0 14px;border-radius:18px;background:var(--card);color:var(--mute);font-weight:600}
+.roles button.on{background:var(--ink);color:var(--bg)}
+.rcp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+a.mini{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.mini:disabled{opacity:.5;cursor:default}
+.prow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.prow>b{flex:1;min-width:100px;font-weight:500}
+.att{display:flex;gap:4px}
+.sign{margin:0 16px 10px;padding:14px;background:var(--card);border-radius:18px}
+.sign>b{font-weight:600}.sign>small{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
+.ev a.mini{margin-top:12px}
+/* schedule, absences, skills */
+.today{margin:0 16px 14px;padding:14px;border-radius:20px;background:linear-gradient(150deg,#163222,#122238);border:1px solid #2f4a3a}
+.today .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g1);font-weight:600}
+.today .t{font-weight:600;font-size:17px;line-height:1.25;margin-top:2px}
+.today .w{font-size:13px;color:var(--mute);margin-top:2px}
+.today .bt{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.today .btn{height:40px;padding:0 14px}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px;background:#ffffff14;color:var(--mute);white-space:nowrap;line-height:1.3}
+.pill.go,.pill.done{background:#45e06b22;color:var(--g1)}
+.pill.out{background:#ff5a7a22;color:var(--hot)}
+.pill.mk{background:#3b7fe033;color:#8fb8ff}
+.pill.inp{background:#ffd16622;color:var(--note)}
+.backrow{display:flex;align-items:center;gap:2px;height:44px;padding:0 10px;color:var(--mute);font-size:14px}
+.backrow svg{width:20px;height:20px}
+.day{font-size:13px;color:var(--mute);font-weight:600;margin:14px 16px 6px}
+.ses{margin:0 16px 8px;padding:12px;background:var(--card);border-radius:16px;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:6px 10px;align-items:center;text-align:left}
+.ses .tm{font-weight:600;font-size:14px;line-height:1.25}.ses .tm small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.ses .nm{font-weight:600;font-size:15px;line-height:1.25}.ses .sub{font-size:13px;color:var(--mute)}
+.ses .ops{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ses.out .nm,.ses.out .tm{color:var(--mute);text-decoration:line-through;text-decoration-color:#ff5a7a88}
+.pan .ses{margin:0 0 8px;width:100%}
+.pan .ses.opt.on{outline:2px solid var(--g1)}
+.mini{height:36px;padding:0 12px;border-radius:18px;background:#ffffff12;font-size:13px;font-weight:600}
+.mini.on{background:var(--g1);color:#05130a}
+.tgl{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;min-height:44px;cursor:pointer}
+.tgl input{width:20px;height:20px;accent-color:var(--g1)}
+.bar{height:6px;border-radius:3px;background:#ffffff18;overflow:hidden;margin-top:8px}.bar b{display:block;height:100%;background:var(--grad)}
+.sumr{display:grid;grid-template-columns:repeat(3,1fr);margin:0 16px 12px;text-align:center;background:var(--card);border-radius:18px;padding:12px 0}
+.sumr b{display:block;font-size:20px;font-weight:600}.sumr span{font-size:13px;color:var(--mute)}
+.sk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;margin:0 16px 10px;padding:12px;background:var(--card);border-radius:18px;text-align:left;width:calc(100% - 32px)}
+.sk .th{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--panel);display:grid;place-items:center;color:var(--mute)}
+.sk .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sk .r1 b{font-weight:600;line-height:1.25}.sk .pill{flex:none}
+.sk .sub{font-size:13px;color:var(--mute)}
+.sk .nq{font-size:13px;color:var(--ink);margin-top:6px;opacity:.85}
+.stp{display:flex;gap:10px;padding:7px 0;font-size:15px;align-items:flex-start}
+.stp i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #ffffff40;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;margin-top:1px}
+.stp.y i{background:var(--g1);border-color:var(--g1);color:#05130a}
+.stp.y span{color:var(--mute)}
+.cnote{background:var(--card);border-radius:14px;padding:10px 12px;font-size:15px}
+.cnote small{display:block;color:var(--mute);font-size:13px}
+.ccap .skl{display:inline-flex;margin-top:8px;height:32px;padding:0 12px;border-radius:16px;background:#000a;border:1px solid #ffffff30;font-size:13px;font-weight:600;align-items:center;gap:6px;text-shadow:none}
+.ccap .skl em{font-style:normal;color:var(--note)}
 @media(prefers-reduced-motion:reduce){.heart.pop{animation:none}.toast{transition:none}#v-clips.on{scroll-behavior:auto}}
-.beta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:6px 14px;border-radius:999px;border:1px solid #45e06b66;background:#45e06b14;color:var(--g1);font:600 13px/1.2 Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.beta i{width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 0 4px #45e06b33}
-.betabar{flex:none;text-align:center;padding:6px 12px;font:600 12px/1.3 Poppins,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#05130a;background:var(--grad)}
-@media(min-width:900px){.betabar{display:none}}
-.side h1{margin-top:14px}
 </style>
 </head>
 <body>
@@ -268,6 +330,8 @@ select.field{height:48px;padding:0 12px}
  <main id="main">
   <section class="view on" id="v-home">
    <div class="stories" id="stories"></div>
+   <div class="today" id="today"></div>
+   <div class="care" id="care"></div>
    <div class="seg" id="seg">
     <button data-f="all" class="on">For you</button><button data-f="following">Following</button><button data-f="team">My team</button>
    </div>
@@ -294,6 +358,39 @@ select.field{height:48px;padding:0 12px}
    <div class="grid" id="xgrid"></div>
   </section>
 
+  <section class="view" id="v-week">
+   <button class="backrow" data-back><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Home</button>
+   <h2 class="hd" style="margin-top:4px">My week <small>sample schedule</small></h2>
+   <p class="note" style="padding-top:0">Can't make it? Tell your coach in one tap and book a makeup.</p>
+   <div class="roles"></div>
+   <div id="week"></div>
+   <div style="display:flex;gap:8px;padding:10px 16px 0;flex-wrap:wrap"><button class="btn ghost" data-ic="Class sign-up">Book a class</button><button class="btn ghost" data-ic="Billing">Billing &amp; waivers</button></div>
+   <p class="note">Enrollment, billing and waivers stay in the Cheer Society iClassPro app.</p>
+  </section>
+
+  <section class="view" id="v-skills">
+   <h2 class="hd" style="margin-top:4px">Skills <small>sample progress</small></h2>
+   <div class="roles"></div>
+   <div id="skWho"></div>
+   <div id="skQ"></div>
+   <div class="seg" id="skLv" style="position:static" aria-label="Level"></div>
+   <div class="care"><b>Take care of yourself first</b>Drink water, breathe, and stretch before you start. Don't overexhaust yourself. If something hurts, stop and tell your coach.</div>
+   <div id="skGate"></div>
+   <div class="sumr" id="skSum"></div>
+   <div class="seg" id="skSeg" style="position:static"></div>
+   <div id="skList"></div>
+   <p class="note">Draft skill list, still being reviewed by Coach 1. The final check-off comes from a video the coach approves. Three in a row is the goal, and getting there is part of the process.</p>
+  </section>
+
+  <section class="view" id="v-hub">
+   <button class="backrow" data-back><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Home</button>
+   <div class="roles"></div>
+   <h2 class="hd" style="margin-top:4px">Sign-ups <small>sample lists</small></h2>
+   <div id="signs"></div>
+   <h2 class="hd">Files <small>sample files</small></h2>
+   <div class="list" id="files"></div>
+  </section>
+
   <section class="view" id="v-activity">
    <h2 class="hd">Activity</h2>
    <div class="list" id="acts"></div>
@@ -301,6 +398,8 @@ select.field{height:48px;padding:0 12px}
 
   <section class="view" id="v-dms">
    <h2 class="hd">Messages</h2>
+   <div class="roles"></div>
+   <div class="seg" id="chSeg" style="position:static"></div>
    <div class="chan" id="chan"></div>
    <div class="list" id="dms"></div>
   </section>
@@ -319,11 +418,12 @@ select.field{height:48px;padding:0 12px}
   </section>
  </main>
  <nav class="tabs" id="tabs">
-  <button data-v="home" class="on" aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
-  <button data-v="explore" aria-label="Explore"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+  <button data-v="home" class="on" aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><small>Home</small></button>
+  <button data-v="explore" aria-label="Explore"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><small>Explore</small></button>
+  <button data-v="skills" aria-label="Skills"><svg class="i" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12.5L5.500 14 8 11.500M4 19l1.500 1.500L8 18M12 6.500h8M12 13h8M12 19.500h8"/></svg><small>Skills</small></button>
   <button id="newBtn" aria-label="New post"><span class="plus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
-  <button data-v="clips" aria-label="Clips"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 8.5v7l6-3.5z"/></svg></button>
-  <button data-v="profile" aria-label="Profile"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+  <button data-v="clips" aria-label="Clips"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 8.5v7l6-3.5z"/></svg><small>Clips</small></button>
+  <button data-v="profile" aria-label="Profile"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><small>Profile</small></button>
  </nav>
 
  <div class="sheet" id="compose" role="dialog" aria-label="New post">
@@ -348,6 +448,9 @@ select.field{height:48px;padding:0 12px}
    <form class="cbar" id="cform"><input id="cin" placeholder="Add a comment…" autocomplete="off" aria-label="Comment"><button class="btn" type="submit">Post</button></form>
   </div>
  </div>
+ <div class="sheet" id="absence" role="dialog" aria-label="Report an absence"><div class="pan"><div class="grab"></div><div id="absBody"></div></div></div>
+ <div class="sheet" id="skill" role="dialog" aria-label="Skill progress"><div class="pan"><div class="grab"></div><div id="skBody"></div></div></div>
+ <div class="sheet" id="info" role="dialog" aria-label="Details"><div class="pan"><div class="grab"></div><div id="infoBody"></div></div></div>
  <div class="story" id="story" role="dialog" aria-label="Story">
   <img id="simg" alt="">
   <div class="bars" id="sbars"></div>
@@ -372,10 +475,10 @@ select.field{height:48px;padding:0 12px}
  <h1>The Cheer Society Social Network</h1>
  <p>Our own app for the Cheer Society family. Athletes, coaches and parents share practice and competition moments, follow their team, and get gym news in one place. The app is still in beta and launching soon. Try the preview on the phone: scroll the feed, tap a story, or open Clips.</p>
  <div class="who3">
-  <div><span class="yr">Athletes</span><span>Post photos and videos, share stories, take on skill challenges, and save your best clips as highlights.</span></div>
-  <div><span class="yr">Coaches</span><span>Review clips in slow motion, step frame by frame, leave notes at the exact second, and compare two attempts side by side.</span></div>
-  <div><span class="yr">Teams</span><span>Get announcements from coaches, plus team-only posts and stories that only teammates can see.</span></div>
-  <div><span class="yr">Parents</span><span>Follow your athlete's team, see gym news and events, and watch the latest highlights.</span></div>
+  <div><span class="yr">Athletes</span><span>A vertical Clips feed, stories with polls, skill challenges with leaderboards, collab posts and highlights for a recruiting-ready profile.</span></div>
+  <div><span class="yr">Coaches</span><span>Coach review in Clips: slow motion, frame-by-frame stepping, notes pinned to the exact second, and side-by-side comparison.</span></div>
+  <div><span class="yr">Teams</span><span>Separate team, parent and staff channels that show who has seen each message, plus RSVPs, a coach roster with attendance, sign-ups and files.</span></div>
+  <div><span class="yr">Families</span><span>Today's practice on the home screen, one-tap absences with makeup booking, and a Level 1 to 7 skill tracker coaches check off, tied to each athlete's clips and notes.</span></div>
  </div>
 </aside>
 </div>
@@ -385,7 +488,7 @@ select.field{height:48px;padding:0 12px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IMG=['stunt','group','lawn','flyer','gym','floor','tumbletrack','weights','sled','logowall'].map(n=>'images/'+n+'.jpg');
-const users={cs:{n:'Cheer Society',a:'images/logowall.jpg'},coach:{n:'Coach Theo',a:'images/gym.jpg'},brett:{n:'Brett',a:'images/flyer.jpg'},brittany:{n:'Brittany',a:'images/lawn.jpg'},tyler:{n:'Tyler',a:'images/group.jpg'},brandon:{n:'Brandon',a:'images/sled.jpg'},jordan:{n:'Jordan',a:'images/stunt.jpg'},me:{n:'You',a:''}};
+const users={cs:{n:'Cheer Society',a:'images/logowall.jpg'},coach:{n:'Coach 1',a:'images/gym.jpg'},brett:{n:'Athlete 2',a:'images/flyer.jpg'},brittany:{n:'Athlete 3',a:'images/lawn.jpg'},tyler:{n:'Athlete 4',a:'images/group.jpg'},brandon:{n:'Athlete 5',a:'images/sled.jpg'},jordan:{n:'Athlete 6',a:'images/stunt.jpg'},me:{n:'You',a:''}};
 const U=u=>users[u]||users.me;
 const AUD={public:'Everyone',team:'Team only',coaches:'Coaches'};
 const defaults={
@@ -421,8 +524,163 @@ const defaults={
   {u:'brittany',t:'invited you to collaborate on a post',img:'images/lawn.jpg',w:'1h'},
   {u:'tyler',t:'started following you',img:'',w:'3h'}
  ],
- tag:'',view:'home',feed:'all',cfeed:'all',nid:100,bellSeen:false,dmSeen:false,rate:1,joined:{}
+ tag:'',view:'home',feed:'all',cfeed:'all',nid:100,bellSeen:false,dmSeen:false,rate:1,joined:{},
+ sessions:[
+  {id:'s1',off:0,a:'18:30',b:'21:00',n:'Senior Elite team practice',c:'Coach 1',r:'Main floor',k:'team',st:'go',rem:true},
+  {id:'s2',off:1,a:'17:00',b:'18:00',n:'Level 3 tumbling class',c:'Coach 1',r:'Tumble track',k:'class',st:'go',rem:false},
+  {id:'s3',off:2,a:'16:00',b:'16:30',n:'Private lesson: standing tuck',c:'Coach 1',r:'Spring floor',k:'private',st:'go',rem:true},
+  {id:'s4',off:2,a:'18:30',b:'21:00',n:'Senior Elite team practice',c:'Coach 1',r:'Main floor',k:'team',st:'go',rem:true},
+  {id:'s5',off:4,a:'19:00',b:'21:00',n:'Open gym',c:'Gym staff',r:'Whole gym',k:'open',st:'go',rem:false},
+  {id:'s6',off:5,a:'18:30',b:'21:00',n:'Senior Elite team practice',c:'Coach 1',r:'Main floor',k:'team',st:'go',rem:true}
+ ],
+ mkOpts:[
+  {id:'m1',off:1,a:'18:00',b:'19:00',n:'Level 3 tumbling class',c:'Coach 1',r:'Tumble track',sp:3},
+  {id:'m2',off:3,a:'17:00',b:'18:00',n:'Level 3 tumbling class',c:'Coach 1',r:'Tumble track',sp:1},
+  {id:'m3',off:6,a:'10:00',b:'11:30',n:'Saturday skills clinic',c:'Coach 1',r:'Spring floor',sp:6}
+ ],
+ skp:{},skf:'all',sklv:null,ath:'Athlete 1',sp:{},vid:{'Athlete 5':{'standing-back-tuck':{st:'sent',src:'clips/tumble.mp4',img:'clips/tumble.jpg'}},'Athlete 8':{'round-off-handspring-tuck':{st:'sent',src:'clips/tumble.mp4',img:'clips/tumble.jpg'}},'Athlete 13':{'round-off-back-handspring':{st:'sent',src:'clips/tumble.mp4',img:'clips/tumble.jpg'}},'Athlete 4':{'extended-body-positions':{st:'sent',src:'clips/heelstretch.mp4',img:'clips/heelstretch.jpg'}}},role:'family',ch:'all',att:{},nudge:{},
+ chx:{
+  storm:[{t:'Storm Surge: full-outs tonight. Practice wear, hair up, bow on.',w:'Today 10:05 AM',rx:{'👍':6}},{t:'New count sheet is in Files. Know the pyramid section by Thursday.',w:'Yesterday',rx:{'✅':5}}],
+  lady:[{t:'Lady Lightning: jumps and tumbling focus this week.',w:'Today 9:40 AM',rx:{'👍':5}}],
+  parents:[{t:'Comp packet is in Files. Please check arrival times and tap Got it.',w:'Today 8:30 AM',rx:{'👍':7}},{t:'We need two more volunteers for the showcase. See Sign-ups.',w:'Yesterday',rx:{'👍':4}}],
+  staff:[{t:'Please mark attendance before warm-ups end.',w:'Today 8:00 AM',rx:{'👍':2}}]
+ },
+ signs:[
+  {id:'g1',t:'Showcase volunteers',w:'Sample: arrive an hour early',o:[{n:'Check-in table',c:2,who:['Parent 2']},{n:'Concessions',c:3,who:['Parent 4','Parent 13']},{n:'Clean-up crew',c:4,who:['Parent 8']}]},
+  {id:'g2',t:'Team snacks for comp day',w:'Sample: nut-free, please',o:[{n:'Water',c:1,who:[]},{n:'Fruit',c:1,who:['Parent 12']},{n:'Granola bars',c:1,who:[]}]}
+ ]
 };
+const SKCLIP={'standing-back-tuck':['c4'],'extended-body-positions':['c3'],'full-up-to-extended-body-position':['c2']};
+const SKNOTE={'standing-back-tuck':{u:'coach',x:'Set higher before you pull your knees. So close.',w:'2 days ago'},'extended-body-positions':{u:'coach',x:'Lock the standing leg first, then pull.',w:'last week'},'round-off-back-tuck':{u:'coach',x:'Checked off at the showcase.',w:'in October'}};
+const skills=[[0,"Strength and shape","Tuck position",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Pike position",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Straddle position",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Hollow hold, 10 seconds",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Superman hold, 10 seconds",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Wall handstand, 5 seconds",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Bridge hold",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Donkey kicks",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Bear crawl, length of the floor",["Good form, 8 clean tries out of 10"]],
+[0,"Strength and shape","Crab walk, length of the floor",["Good form, 8 clean tries out of 10"]],
+[0,"Jumps","Straight jump",["Good form, 8 clean tries out of 10"]],
+[0,"Standing tumbling","Forward roll",["Tuck shape rocks","Roll down a wedge","Roll on the floor with a spot","Stands up without hands, 3 in a row"]],
+[0,"Standing tumbling","Backward roll",["Rock back, hands by ears","Roll down a wedge","Roll on the floor with a spot","Pushes to feet with straight line and no head pressure, 3 in a row"]],
+[0,"Running tumbling","Cartwheel",["Lunge and hand placement on a line","Cartwheel over a low mat","Cartwheel on a line","Straight legs through vertical, both sides, 3 in a row"]],
+[0,"Jumps","Tuck jump",["Arm swing and timing","Jump from a trampoline or track","Jump on the floor","Knees up, chest up, feet together on landing, 3 in a row"]],
+[1,"Standing tumbling","Handstand",["Wall handstand hold","Kick up with a spot","Kick up alone","Holds 3 seconds, tight and straight, 3 in a row"]],
+[1,"Standing tumbling","Bridge kickover",["Bridge hold with straight arms","Kick over from a raised mat","Kick over on the floor with a spot","Kicks over alone both feet controlled, 3 in a row"]],
+[1,"Standing tumbling","Back walkover",["Standing backbend with control","Walkover down a wedge","Walkover on the floor with a spot","3 in a row, legs split, no pause"]],
+[1,"Standing tumbling","Back walkover series",["Single walkover mastered","Two connected with a spot","Two connected alone","3 connected in a straight line, 3 sets in a row"]],
+[1,"Running tumbling","Round-off",["Cartwheel, feet together","Round-off off a panel mat","Hurdle into round-off","Lands two feet and rebounds straight up, 3 in a row"]],
+[1,"Running tumbling","Front walkover",["Handstand to bridge","Walkover off a raised mat","Walkover on the floor with a spot","Stands up with arms by ears, 3 in a row"]],
+[1,"Running tumbling","Front walkover, cartwheel, back walkover",["Each skill mastered alone","Two connected","All three with a spot","Connected with no extra steps, 3 in a row"]],
+[1,"Stunting","Thigh stand",["Base lunge and flyer step-in","Hold with a spotter","Hold for 8 counts","Clean mount and step down 3 times"]],
+[1,"Stunting","Shoulder sit",["Base squat and lift drill","Mount with a spotter","Hold for 8 counts","Clean mount and dismount 3 times"]],
+[1,"Stunting","Prep",["Load-in and dip timing","Prep with extra spotters","Hold for 8 counts","3 in a row, no foot movement"]],
+[1,"Stunting","Waist-level lib",["One-leg hold on the floor","Lib at waist level with extra spotters","Hold for 8 counts","3 in a row, standing leg locked"]],
+[1,"Stunting","Quarter turn to prep",["Turn timing on the ground","Quarter turn to waist level","Quarter turn to prep with extra spotters","Lands square 3 in a row"]],
+[1,"Dismounts","Straight cradle from prep",["Hollow body catch drill","Pop and catch from waist-level load","Cradle with extra spotters","High catch, tight body, 3 in a row"]],
+[1,"Jumps","Spread eagle",["Arm swing and timing","Jump from a trampoline or track","Jump on the floor","Straight legs, feet together on landing, 3 in a row"]],
+[1,"Standing tumbling","Handstand forward roll",["Handstand mastered","Slow lower and tuck with a spot","Alone on a mat","Arms straight, controlled roll to stand, 3 in a row"]],
+[1,"Strength and shape","Pike stretch, hands flat",["Good form, 8 clean tries out of 10"]],
+[1,"Strength and shape","Bridge push-ups, 5",["Good form, 8 clean tries out of 10"]],
+[1,"Strength and shape","Handstand shoulder taps, 5",["Good form, 8 clean tries out of 10"]],
+[1,"Strength and shape","V-ups, 10",["Good form, 8 clean tries out of 10"]],
+[2,"Standing tumbling","Back handspring",["Sit-and-jump to a stacked mat","Handspring down a wedge or on the track","Handspring on the floor with a spot","3 alone on the floor, straight arms, tight rebound"]],
+[2,"Standing tumbling","Back handspring step-out",["Back handspring mastered","Step-out on the track","Step-out with a spot","Lands in a controlled lunge, 3 in a row"]],
+[2,"Standing tumbling","Back walkover, back handspring",["Each skill mastered alone","Connected on the track","Connected with a spot","No pause between skills, 3 in a row"]],
+[2,"Running tumbling","Round-off back handspring",["Round-off with strong rebound","Connected on the track","Connected on the floor with a spot","Fast connection, straight line, rebound at the end, 3 in a row"]],
+[2,"Running tumbling","Round-off handspring series",["Round-off single handspring mastered","Two on the track","Two on the floor with a spot","3 connected without slowing, 3 sets in a row"]],
+[2,"Running tumbling","Front handspring",["Handstand block drill","Handspring off a wedge","Handspring on the floor with a spot","Lands standing, arms by ears, 3 in a row"]],
+[2,"Running tumbling","Front walkover, round-off, handspring series",["Each part mastered alone","Walkover to round-off","Full pass with a spot","Full pass keeps its speed, 3 in a row"]],
+[2,"Stunting","Extension",["Prep mastered","Prep to extension press","Straight up with extra spotters","Arms locked for 8 counts, 3 in a row"]],
+[2,"Stunting","Prep-level lib",["Waist-level lib mastered","Prep lib with extra spotters","Hold for 8 counts","3 in a row, standing leg locked"]],
+[2,"Stunting","Prep-level body positions",["Position held on the floor","Position held at waist level","Position at prep with extra spotters","Heel stretch and arabesque held for 8 counts, 3 in a row"]],
+[2,"Stunting","Half turn to prep",["Turn timing on the ground","Half turn to waist level","Half turn to prep with extra spotters","Lands square 3 in a row"]],
+[2,"Stunting","Ground inversion to prep",["Handstand mastered","Handstand load-in to waist level","To prep with extra spotters","Smooth path to upright, 3 in a row"]],
+[2,"Dismounts","Straight cradle from extension",["Prep cradle mastered","Pop timing from extension","Cradle with extra spotters","High catch 3 in a row"]],
+[2,"Dismounts","Quarter turn cradle",["Straight cradle mastered","Quarter turn from prep","Quarter turn with extra spotters","Caught square 3 in a row"]],
+[2,"Tosses","Straight ride",["Load and toss timing without a flyer","Low toss","Full toss with extra spotters","Tight ride, high catch, 3 in a row"]],
+[2,"Jumps","Toe touch",["Straddle lifts and pike flexibility","Jump from a trampoline or track","Jump on the floor","Legs at or above level, feet together on landing, 3 in a row"]],
+[2,"Jumps","Two connected jumps",["Each jump mastered alone","Whip approach drill","Connected on the floor","No extra bounce between jumps, 3 in a row"]],
+[2,"Running tumbling","Dive roll",["Forward roll mastered","Over a low mat with a spot","On the floor with a spot","Hands first, round back, no head contact, 3 in a row"]],
+[2,"Strength and shape","Handstand hold, 15 seconds",["Good form, 8 clean tries out of 10"]],
+[2,"Strength and shape","Push-ups, 10",["Good form, 8 clean tries out of 10"]],
+[2,"Strength and shape","Squat jumps, 10",["Good form, 8 clean tries out of 10"]],
+[3,"Standing tumbling","Standing three (handspring series)",["Single handspring mastered","Two on the track","Two on the floor with a spot","3 connected alone in a straight line, 3 sets in a row"]],
+[3,"Standing tumbling","Toe touch, back handspring",["Each skill mastered alone","Jump to handspring on the track","On the floor with a spot","No pause between jump and handspring, 3 in a row"]],
+[3,"Running tumbling","Aerial cartwheel",["Fast cartwheel, one hand","Aerial off a panel mat","Aerial on the floor with a spot","3 alone, chest up on landing"]],
+[3,"Running tumbling","Punch front",["Punch and set drill","Front tuck onto a stacked mat","On the floor with a spot","3 in a row alone: punches up, eyes up, knees to chest, chest up on the landing"]],
+[3,"Running tumbling","Round-off back tuck",["Set drill and tuck shape","On the track to a soft mat","On the floor with a spot","3 alone, sets before tucking"]],
+[3,"Running tumbling","Round-off handspring tuck",["Round-off back tuck mastered","On the track","On the floor with a spot","3 alone at routine speed"]],
+[3,"Running tumbling","Front walkover, round-off, handspring, tuck",["Each part mastered alone","Pass without the tuck","Full pass with a spot","Full pass keeps its speed, 3 in a row"]],
+[3,"Stunting","Extended lib",["Prep lib and extension mastered","Prep lib pressed to extended","Straight up with extra spotters","Held for 8 counts, 3 in a row"]],
+[3,"Stunting","Extended body positions",["Position mastered at prep","Extended lib mastered","Position with extra spotters","Heel stretch and arabesque held for 8 counts, 3 in a row"]],
+[3,"Stunting","Full up to prep",["Half turn to prep mastered","Full turn to waist level","Full up with extra spotters","Lands square 3 in a row"]],
+[3,"Stunting","Half up to extended lib",["Half turn to prep lib","Extended lib mastered","Half up with extra spotters","Hits locked out 3 in a row"]],
+[3,"Stunting","Prep-level tic toc",["Both prep libs mastered","Switch timing on the ground","Tic toc with extra spotters","Clean switch, no drop in height, 3 in a row"]],
+[3,"Dismounts","Full-down from prep or extension",["Straight cradle mastered","Twist drill on the ground","Full-down from prep with extra spotters","Finishes the twist before the catch, 3 in a row"]],
+[3,"Tosses","Toe touch toss",["Straight ride mastered","Position timing on the track","Toss with extra spotters","Hits at the top, tight catch, 3 in a row"]],
+[3,"Tosses","Full twist toss",["Straight ride mastered","Twist drill on the ground","Toss with extra spotters","Finishes the twist before the catch, 3 in a row"]],
+[3,"Jumps","Hurdlers, front and side",["Hip flexor and hamstring lifts","Jump from a trampoline or track","Jump on the floor","Both sides, feet together on landing, 3 in a row"]],
+[3,"Jumps","Two connected advanced jumps",["Each jump mastered alone","Whip approach drill","Connected on the floor","Two different jumps at full height, 3 in a row"]],
+[4,"Standing tumbling","Standing back tuck",["Jump-tuck and set drill","Tuck on the track or off a raised mat","On the floor with a spot","3 in a row alone: arms to ears on the set, head in, knees to chest, chest up on the landing"]],
+[4,"Standing tumbling","Back handspring, back tuck",["Standing tuck mastered","On the track","On the floor with a spot","3 alone, no pause"]],
+[4,"Standing tumbling","Handspring series, back tuck",["Handspring to tuck mastered","On the track","On the floor with a spot","Series speeds up into the tuck, 3 in a row"]],
+[4,"Standing tumbling","Toe touch, handspring, back tuck",["Toe touch to handspring mastered","On the track","On the floor with a spot","All three connected, no pause, 3 in a row"]],
+[4,"Running tumbling","Round-off handspring layout",["Round-off handspring tuck mastered","Layout shape onto a stacked mat","On the floor with a spot","Straight body, no pike, 3 in a row"]],
+[4,"Running tumbling","Whip to layout",["Whip on the track","Round-off whip on the floor","Whip to layout with a spot","Keeps speed out of the whip, 3 in a row"]],
+[4,"Running tumbling","Front handspring, punch front",["Each skill mastered alone","On the track","On the floor with a spot","Lands chest up 3 in a row"]],
+[4,"Running tumbling","Punch front step-out to tuck or layout",["Punch front mastered","Step-out to round-off","Full pass with a spot","Full pass keeps its speed, 3 in a row"]],
+[4,"Stunting","Full up to extended lib",["Full up to prep mastered","Extended lib mastered","Full up with extra spotters","Hits locked out 3 in a row"]],
+[4,"Stunting","Full up to extended body position",["Full up to extended lib mastered","Position added at prep","Position added extended with extra spotters","Position hits on count 3 in a row"]],
+[4,"Stunting","Low-to-high tic toc",["Prep tic toc mastered","Release timing at prep","Low to high with extra spotters","Clean switch, hits locked out 3 in a row"]],
+[4,"Stunting","Release to extended stunt",["Release to prep mastered","Release to extension","Release to extended lib with extra spotters","Hits locked out 3 in a row"]],
+[4,"Stunting","Inversion to extended stunt",["Ground inversion to prep mastered","Inversion to extension","To one leg with extra spotters","Smooth path to upright, 3 in a row"]],
+[4,"Dismounts","Double-down from two legs",["Full-down mastered","Double twist drill","From prep with extra spotters","Finishes the twist before the catch, 3 in a row"]],
+[4,"Dismounts","Full-down from extended one leg",["Full-down from extension mastered","From prep lib","From extended lib with extra spotters","Tight catch 3 in a row"]],
+[4,"Tosses","Kick full toss",["Full twist toss mastered","Kick timing drill","Toss with extra spotters","Kick, then twist, finished before the catch, 3 in a row"]],
+[4,"Jumps","Pike",["Pike lifts and compression","Jump from a trampoline or track","Jump on the floor","Legs level, chest up, feet together on landing, 3 in a row"]],
+[4,"Jumps","Three connected advanced jumps",["Two connected mastered","Three on the track","Three on the floor","Height holds on the third jump, 3 in a row"]],
+[5,"Standing tumbling","Toe touch, back tuck",["Standing tuck mastered","On the track","On the floor with a spot","No extra bounce, chest up, 3 in a row"]],
+[5,"Standing tumbling","Handspring series to layout",["Series to tuck mastered","On the track","On the floor with a spot","Straight body, 3 in a row"]],
+[5,"Standing tumbling","Back tuck, handspring, back tuck",["Handspring to tuck mastered","Tuck to handspring on the track","Full pass with a spot","Connected without extra steps, 3 in a row"]],
+[5,"Running tumbling","Round-off handspring full",["Layout mastered, high and straight","Half and full twist to a soft mat","On the floor with a spot","Finishes the twist before landing, 3 in a row"]],
+[5,"Running tumbling","Whip to full",["Whip to layout mastered","On the track","On the floor with a spot","Keeps speed into the full, 3 in a row"]],
+[5,"Running tumbling","Arabian",["Set and half-turn drill","To a stacked mat","On the floor with a spot","Lands chest up 3 in a row"]],
+[5,"Running tumbling","Front full",["Front layout mastered","Twist to a soft mat","On the floor with a spot","Finishes the twist before landing, 3 in a row"]],
+[5,"Stunting","One and a half up to extended one leg",["Full up to extended one leg mastered","One and a half to prep","Extended with extra spotters","Hits locked out 3 in a row"]],
+[5,"Stunting","High-to-high tic toc",["Low-to-high tic toc mastered","Release timing at prep","Extended with extra spotters","Height holds through the switch, 3 in a row"]],
+[5,"Stunting","Double up to two-leg extended stunt",["Full up mastered","Double to prep","Extended with extra spotters","Lands square 3 in a row"]],
+[5,"Stunting","Back handspring up to extended stunt",["Back handspring mastered","To prep with extra spotters","Extended with extra spotters","Smooth path to upright, 3 in a row"]],
+[5,"Dismounts","Double-down from one leg",["Double-down from two legs mastered","From prep lib","From extended lib with extra spotters","Finishes the twist before the catch, 3 in a row"]],
+[5,"Dismounts","Kick full-down",["Full-down mastered","Kick timing drill","Dismount with extra spotters","Kick, then twist, 3 in a row"]],
+[5,"Tosses","Kick full kick toss",["Kick full toss mastered","Second kick timing drill","Toss with extra spotters","All three tricks clear, tight catch, 3 in a row"]],
+[5,"Jumps","Double nine",["Position held on the floor","Jump from a trampoline or track","Jump on the floor","Both legs hit the shape, feet together on landing, 3 in a row"]],
+[6,"Standing tumbling","Standing full",["Standing tuck high and tight","On the track to a soft mat","On the floor with a spot","Finishes the twist before landing, 3 in a row"]],
+[6,"Standing tumbling","Handspring series to full",["Series to layout mastered","On the track","On the floor with a spot","3 alone at routine speed"]],
+[6,"Standing tumbling","Handspring series to double full",["Series to full mastered","To a soft mat","On the floor with a spot","Finishes both twists before landing, 3 in a row"]],
+[6,"Running tumbling","Round-off handspring double full",["Full mastered with height to spare","Double to a soft mat","On the floor with a spot","Finishes both twists before landing, 3 in a row"]],
+[6,"Running tumbling","Whip to double full",["Whip to full mastered","On the track","On the floor with a spot","Keeps speed into the double, 3 in a row"]],
+[6,"Running tumbling","One and a half step-out to double full",["One and a half mastered","Step-out to round-off","Full pass with a spot","Full pass keeps its speed, 3 in a row"]],
+[6,"Running tumbling","Full to double full",["Each skill mastered alone","Full to full on the track","Full pass with a spot","Clean connection, both twists finished, 3 in a row"]],
+[6,"Stunting","Double up to extended one leg",["One and a half up mastered","Double to prep one leg","Extended with extra spotters","Hits locked out 3 in a row"]],
+[6,"Stunting","Full-twisting tic toc",["High-to-high tic toc mastered","Half-twisting tic toc","Full with extra spotters","Lands square and locked 3 in a row"]],
+[6,"Stunting","Half-twisting handspring up",["Back handspring up mastered","To prep with extra spotters","Extended with extra spotters","Lands square 3 in a row"]],
+[6,"Dismounts","Kick double-down",["Double-down mastered","Kick timing drill","Dismount with extra spotters","Finishes the twist before the catch, 3 in a row"]],
+[6,"Tosses","Kick double toss",["Kick full toss mastered","Double twist drill","Toss with extra spotters","Finishes the twist before the catch, 3 in a row"]],
+[6,"Jumps","Jump combo to standing full",["Toe touch tuck and standing full mastered","On the track","On the floor with a spot","No extra bounce into the full, 3 in a row"]],
+[7,"Standing tumbling","Standing double full",["Standing full with height to spare","To a soft mat","On the floor with a spot","Finishes both twists before landing, 3 in a row"]],
+[7,"Running tumbling","Double full combination passes",["Double full mastered","Combination on the track","Full pass with a spot","Clean connection at routine speed, 3 in a row"]],
+[7,"Stunting","One-arm extended stunt",["Extended stunt mastered in the group","Two arms to one arm","One arm with a spotter","Held for 8 counts, 3 in a row"]],
+[7,"Stunting","Rewind",["Standing back tuck mastered","Assisted rewind to a soft surface","To prep with extra spotters","Lands square and controlled 3 in a row"]],
+[7,"Stunting","Free-flipping mount or transition",["Rewind mastered","Assisted flip to a soft surface","With extra spotters","Same catch and height every time, 3 in a row"]],
+[7,"Dismounts","Front-flip dismount from prep",["Front tuck mastered","To a soft surface with assistance","On the floor with extra spotters","Controlled, assisted landing 3 in a row"]],
+[7,"Tosses","Flipping basket toss",["Straight ride and back tuck mastered","Flip timing to a soft surface","Toss with extra spotters","Same height and tight catch every time, 3 in a row"]],
+[7,"Pyramids","Two and a half high pyramid",["Extended stunts mastered","Top layer built with extra spotters","Full build and dismount with extra spotters","Clean build and dismount 3 in a row"]],
+[7,"Jumps","Jump combo to standing double full",["Standing double full mastered","On the track","On the floor with a spot","No extra bounce into the double, 3 in a row"]]].map(([l,cat,n,steps])=>{const id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return{id,l,n,cat,steps,lvl:l?'Level '+l:'Beginner',clips:SKCLIP[id]||[],note:SKNOTE[id]||null}});
+/* sample progress for the demo athlete: how many steps are checked */
+const SEED={'standing-three-handspring-series':3,'toe-touch-back-handspring':3,'round-off-back-tuck':4,'round-off-handspring-tuck':2,'punch-front':1,'aerial-cartwheel':2,'extended-lib':3,'extended-body-positions':2,'full-up-to-prep':1,'hurdlers-front-and-side':4,'two-connected-advanced-jumps':2,'standing-back-tuck':2};
 let S;
 const stories=[
  {u:'cs',frames:[['images/floor.jpg','Open gym Friday 7pm'],['images/tumbletrack.jpg','Which skill clinic next?',{id:'p1',q:'Next clinic?',o:['Back tuck','Fulls','Jumps']}]]},
@@ -440,9 +698,9 @@ const highlights=[
  {n:'Strength',u:'cs',frames:[['images/sled.jpg','Sled pushes'],['images/weights.jpg','Weight room']]}
 ];
 const challenges=[
- {tag:'standingtuckchallenge',n:'#standingtuckchallenge',img:'clips/tumble.jpg',e:148,top:[['Brett',2210],['Jordan',1830],['Tyler',1204]]},
- {tag:'heelstretchchallenge',n:'#heelstretchchallenge',img:'clips/heelstretch.jpg',e:96,top:[['Brittany',980],['Jordan',744],['Brandon',512]]},
- {tag:'jumpschallenge',n:'#jumpschallenge',img:'images/lawn.jpg',e:61,top:[['Tyler',688],['Brittany',540],['Brett',301]]}
+ {tag:'standingtuckchallenge',n:'#standingtuckchallenge',img:'clips/tumble.jpg',e:148,top:[['Athlete 2',2210],['Athlete 6',1830],['Athlete 4',1204]]},
+ {tag:'heelstretchchallenge',n:'#heelstretchchallenge',img:'clips/heelstretch.jpg',e:96,top:[['Athlete 3',980],['Athlete 6',744],['Athlete 5',512]]},
+ {tag:'jumpschallenge',n:'#jumpschallenge',img:'images/lawn.jpg',e:61,top:[['Athlete 4',688],['Athlete 3',540],['Athlete 2',301]]}
 ];
 const events=[
  {d:'2027-02-26',t:'All-star nationals',w:'Dallas, TX'},
@@ -533,7 +791,7 @@ function observeFeed(){
 }
 function renderStories(){
  $('stories').innerHTML=`<button class="st" id="addStory"><div class="ring seen"><div class="me">+</div></div>Your story</button>`+
- stories.map((s,i)=>`<button class="st" data-s="${i}"><div class="ring${s.team?' team':''}${S.seenStories.includes(i)?' seen':''}"><img src="${esc(U(s.u).a)}" alt="">${s.team?`<span class="lk">${ico.lock}</span>`:''}</div>${esc(U(s.u).n.split(' ')[0])}</button>`).join('');
+ stories.map((s,i)=>`<button class="st" data-s="${i}"><div class="ring${s.team?' team':''}${S.seenStories.includes(i)?' seen':''}"><img src="${esc(U(s.u).a)}" alt="">${s.team?`<span class="lk">${ico.lock}</span>`:''}</div>${esc(s.u==='cs'?'Cheer':U(s.u).n)}</button>`).join('');
 }
 
 /* ---------- clips ---------- */
@@ -557,7 +815,7 @@ function slideHtml(c){
   <button class="ib" data-ca="duo" aria-label="Side by side">${ico.duo}</button><span class="n">Compare</span>
   <button class="ib" data-ca="share" aria-label="Share">${ico.share}</button>
  </div>
- <div class="ccap"><b>${esc(U(c.u).n)} ${c.aud!=='public'?`<span class="tm">${esc(AUD[c.aud])}</span>`:''}</b>${capHtml(c.cap)}</div>
+ <div class="ccap"><b>${esc(U(c.u).n)} ${c.aud!=='public'?`<span class="tm">${esc(AUD[c.aud])}</span>`:''}</b>${capHtml(c.cap)}${(s=>s?`<br><button class="skl" data-ca="skill" data-sid="${s.id}">Skill: ${esc(s.n)} <em>${skDone(s,ME)}/${s.steps.length}</em></button>`:'')(skills.find(k=>k.clips.includes(c.id)))}</div>
  <div class="coach">
   <button data-ca="rate" aria-label="Playback speed">${S.rate}x</button>
   <button data-ca="stepb" aria-label="Back one frame">${ico.back}</button>
@@ -604,6 +862,7 @@ $('slides').addEventListener('click',e=>{
  else if(a==='addnote'){v.pause();openNotes(c,v.currentTime)}
  else if(a==='notes')openNotes(c,null);
  else if(a==='duo')openDuo(c.id);
+ else if(a==='skill'){v.pause();openSkill(b.dataset.sid)}
 });
 $('ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cfeed=b.dataset.c;renderClips();$('v-clips').scrollTop=0;save()});
 
@@ -645,6 +904,258 @@ $('dRate').onclick=()=>{S.rate=S.rate===1?.5:S.rate===.5?.25:1;$('dA').playbackR
 $('dSync').onclick=syncDuo;
 $('duoX').onclick=()=>{want($('dA'),false);want($('dB'),false);$('duo').classList.remove('on')};
 
+/* ---------- schedule & absences (sample data) ---------- */
+const dayD=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+o);return d};
+const dayL=o=>o===0?'Today':o===1?'Tomorrow':dayD(o).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+const dayS=o=>o===0?'today':o===1?'tomorrow':dayD(o).toLocaleDateString(undefined,{weekday:'long'});
+const hm=s=>{const[h,m]=s.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
+const at=(o,s)=>{const d=dayD(o);const[h,m]=s.split(':').map(Number);d.setHours(h,m);return d};
+const ses=id=>S.sessions.find(x=>x.id===id);
+const PILL={go:['go','Going'],out:['out','Absent'],mk:['mk','Makeup']};
+const upcoming=()=>{const now=new Date();return S.sessions.filter(x=>at(x.off,x.b)>now).sort((a,b)=>at(a.off,a.a)-at(b.off,b.a))};
+function renderToday(){
+ const up=upcoming(),nx=up.find(x=>x.st!=='out'),out=up.find(x=>x.st==='out'&&x.off===0);
+ if(!nx){$('today').style.display='none';return}$('today').style.display='';
+ const mins=Math.round((at(nx.off,nx.a)-new Date())/6e4);
+ const when=mins<=0?'Happening now':nx.off===0?(mins<60?`Starts in ${mins} min`:`Starts in ${Math.floor(mins/60)}h ${mins%60}m`):dayL(nx.off);
+ $('today').innerHTML=`<div class="k">${nx.st==='mk'?'Next up · makeup class':'Next up'}</div><div class="t">${esc(nx.n)}</div><div class="w">${esc(when)} · ${hm(nx.a)} to ${hm(nx.b)} · ${esc(nx.r)}</div>${out?`<div class="w" style="color:var(--hot)">You're out of ${esc(out.n.toLowerCase())} today. Coach knows.</div>`:''}<div class="bt">${S.role==='coach'?`<button class="btn" data-roster="${nx.id}">Roster · ${tally(nx).go} going</button>`:`${nx.st==='go'?`<button class="btn${nx.rsvp?' ghost':''}" data-going="${nx.id}" aria-pressed="${!!nx.rsvp}">${nx.rsvp?'✓ Going':"I'm going"}</button>`:''}<button class="btn ghost" data-absent="${nx.id}">Can't make it</button>`}<button class="btn ghost" data-go="week">My week</button><button class="btn ghost" data-go="skills">My skills</button><button class="btn ghost" data-go="hub">Sign-ups &amp; files</button></div>`;
+}
+function sesHtml(x,ops){const p=S.role==='coach'?['go',tally(x).go+' going']:x.st==='go'&&!x.rsvp?['inp','Reply?']:PILL[x.st];return `<div class="ses${x.st==='out'?' out':''}"><div class="tm">${hm(x.a)}<small>${hm(x.b)}</small></div><div><div class="nm">${esc(x.n)}</div><div class="sub">${esc(x.c)} · ${esc(x.r)}</div></div><span class="pill ${p[0]}">${p[1]}</span>${ops||''}</div>`}
+function renderWeek(){
+ let h='',last=null;
+ upcoming().forEach(x=>{if(x.off!==last){h+=`<div class="day">${esc(dayL(x.off))}</div>`;last=x.off}
+  if(S.role==='coach'){const c=tally(x);h+=sesHtml(x,`<div class="ops"><button class="mini on" data-roster="${x.id}">Roster</button><span class="pill out" style="align-self:center">${c.out} out</span><span class="pill inp" style="align-self:center">${c.none} no reply</span>${calA(x)}</div>`);return}
+  h+=sesHtml(x,`<div class="ops">${x.st==='go'?`<button class="mini${x.rsvp?' on':''}" data-going="${x.id}" aria-pressed="${!!x.rsvp}">${x.rsvp?'✓ Going':"I'm going"}</button>`:''}${x.st==='out'?`<button class="mini" data-backin="${x.id}">I can make it after all</button>`:`<button class="mini" data-absent="${x.id}">Can't make it</button>`}${x.st!=='out'?`<button class="mini${x.rem?' on':''}" data-rem="${x.id}" aria-pressed="${!!x.rem}">${x.rem?'Reminder on':'Remind me'}</button>${calA(x)}`:''}</div>`)});
+ $('week').innerHTML=h||'<p class="empty">Nothing else on the schedule this week.</p>';
+}
+let abs=null;
+function openAbsence(id){const x=ses(id);if(!x)return;abs={id,why:'Sick',note:'',mk:x.k==='class'||x.k==='private',step:1,pick:null};renderAbs();$('absence').classList.add('on')}
+const X='<button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+function renderAbs(){
+ const x=ses(abs.id);
+ if(abs.step===1){
+  $('absBody').innerHTML=`<h4>Can't make it? ${X}</h4><div class="lbl" style="margin-top:0">${esc(dayL(x.off))}</div>${sesHtml(x)}
+  <div class="lbl">Reason</div><div class="aud">${['Sick','Injury','School','Travel','Other'].map(r=>`<button data-why="${r}" class="${r===abs.why?'on':''}">${r}</button>`).join('')}</div>
+  <textarea class="field" id="absNote" rows="2" placeholder="Note for ${esc(x.c)} (optional)">${esc(abs.note)}</textarea>
+  <label class="tgl"><input type="checkbox" id="absMk" ${abs.mk?'checked':''}> Book a makeup class</label>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" data-abs="send">${abs.mk?'Next: pick a makeup':'Tell my coach'}</button></div>`;
+ }else{
+  const opts=S.mkOpts.filter(o=>o.sp>0&&!S.sessions.some(s=>s.from===o.id));
+  $('absBody').innerHTML=`<h4>Pick a makeup class ${X}</h4><p class="note" style="padding:0 0 10px">Open spots in the next week.</p>
+  ${opts.map(o=>`<button class="ses opt${abs.pick===o.id?' on':''}" data-mk="${o.id}"><div class="tm">${hm(o.a)}<small>${esc(dayS(o.off))}</small></div><div><div class="nm">${esc(o.n)}</div><div class="sub">${esc(o.c)} · ${esc(o.r)}</div></div><span class="pill ${o.sp<2?'out':'go'}">${o.sp} ${o.sp===1?'spot':'spots'} left</span></button>`).join('')||'<p class="empty">No open makeup classes right now.</p>'}
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><button class="btn ghost" data-abs="skip">Skip for now</button><button class="btn" data-abs="book" ${abs.pick?'':'disabled style="opacity:.5"'}>Book makeup</button></div>`;
+ }
+}
+function finishAbs(mkId){
+ const x=ses(abs.id);x.st='out';x.why=abs.why;let msg=`${x.c} knows you're out ${dayS(x.off)}`;
+ if(mkId){const o=S.mkOpts.find(m=>m.id===mkId);o.sp--;const nid='mk'+(++S.nid);S.sessions.push({id:nid,off:o.off,a:o.a,b:o.b,n:o.n+' (makeup)',c:o.c,r:o.r,k:'class',st:'mk',rem:true,from:o.id});x.mk=nid;msg+=`. Makeup booked ${dayS(o.off)} at ${hm(o.a)}`}
+ S.acts.unshift({u:'coach',t:`got your absence for ${x.n.toLowerCase()} (${abs.why.toLowerCase()})${abs.note?': “'+abs.note+'”':''}`,img:'images/gym.jpg',w:'just now'});S.bellSeen=false;
+ $('absence').classList.remove('on');abs=null;renderToday();renderWeek();renderActs();save();toast(msg);
+}
+$('absBody').addEventListener('click',e=>{
+ const w=e.target.closest('[data-why]');if(w){abs.why=w.dataset.why;abs.note=$('absNote').value;renderAbs();return}
+ const m=e.target.closest('[data-mk]');if(m){abs.pick=m.dataset.mk;renderAbs();return}
+ const b=e.target.closest('[data-abs]');if(!b)return;const a=b.dataset.abs;
+ if(a==='send'){abs.note=$('absNote').value.trim();abs.mk=$('absMk').checked;if(abs.mk){abs.step=2;renderAbs()}else finishAbs(null)}
+ else if(a==='skip')finishAbs(null);
+ else if(a==='book'&&abs.pick)finishAbs(abs.pick);
+});
+$('absBody').addEventListener('change',e=>{if(e.target.id==='absMk'){abs.mk=e.target.checked;abs.note=$('absNote').value;renderAbs()}});
+function backIn(id){const x=ses(id);x.st='go';x.rsvp=true;delete x.why;let m='Marked as going. Coach is updated.';if(x.mk){const k=S.sessions.findIndex(s=>s.id===x.mk);if(k>=0){const o=S.mkOpts.find(q=>q.id===S.sessions[k].from);if(o)o.sp++;S.sessions.splice(k,1)}delete x.mk;m='Marked as going. Makeup cancelled.'}renderToday();renderWeek();save();toast(m)}
+function toggleRem(id){const x=ses(id);x.rem=!x.rem;renderWeek();save();toast(x.rem?`We'll remind you an hour before, at ${hm(String((+x.a.split(':')[0]+23)%24)+':'+x.a.split(':')[1])}`:'Reminder off')}
+
+/* ---------- team communication: roles, channels, receipts, roster, sign-ups (sample data) ---------- */
+const ME='Athlete 1';
+const N=(a,b)=>Array.from({length:b-a+1},(_,i)=>'Athlete '+(a+i));
+/* 15 athletes: 11 on Storm Surge, 14 on Lady Lightning, 10 crossovers (2 to 11) on both */
+const STORM=N(2,11),LADY=N(2,15);
+const CH={all:['All gym','Every family and coach'],storm:['Storm Surge','Senior 3 · families and coaches'],lady:['Lady Lightning','Junior 2 · families and coaches'],parents:['Parents','Parents and coaches'],staff:['Staff','Coaches only']};
+const chList=()=>S.role==='coach'?Object.keys(CH):['all','storm','parents'];
+const mem=c=>c==='staff'?['Coach 2','Coach 3','Coach 4']:c==='storm'?[ME,...STORM]:c==='lady'?LADY:[...new Set([ME,...STORM,...LADY])];
+const msgs=c=>c==='all'?S.chan:S.chx[c];
+function migrate(){
+ S.sessions.forEach(x=>{x.n=x.n.replace('Senior Elite','Storm Surge');if(/^Coach /.test(x.c))x.c='Coach 1'});S.mkOpts.forEach(x=>x.c='Coach 1');
+ /* anyone no longer on a roster is cleared from saved data too */
+ const on=new Set([ME,...STORM,...LADY]),drop=o=>Object.keys(o||{}).forEach(n=>{if(!on.has(n))delete o[n]});
+ drop(S.vid);drop(S.sp);Object.values(S.att).forEach(drop);if(!on.has(S.ath))S.ath=ME;
+ S.signs.forEach(g=>g.o.forEach(o=>o.who=o.who.filter(w=>!w.endsWith(' family')||on.has(w.slice(0,-7)))));
+ Object.keys(CH).forEach(c=>msgs(c).forEach(m=>{if(m.s&&Object.keys(m.s).some(n=>!mem(c).includes(n)))delete m.s}));
+ Object.entries(defaults.vid).forEach(([n,o])=>{if(!S.vid[n])S.vid[n]=JSON.parse(JSON.stringify(o))});
+ Object.keys(CH).forEach(c=>msgs(c).forEach((m,i)=>{
+  if(m.id==null)m.id=c==='all'?String(i):c+i;
+  if(!m.s){m.s={};mem(c).forEach((n,k)=>m.s[n]=n===ME?0:(k*7+i*3)%5===0?0:(k+i)%3===0?1:2)}
+ }));
+}
+function renderRoles(){document.querySelectorAll('.roles').forEach(r=>r.innerHTML=`<span>Preview as</span>${[['family','Family'],['coach','Coach']].map(([k,n])=>`<button data-role="${k}" class="${S.role===k?'on':''}" aria-pressed="${S.role===k}">${n}</button>`).join('')}`)}
+function renderChan(){
+ const l=chList();if(!l.includes(S.ch))S.ch='all';
+ const coach=S.role==='coach',c=S.ch;
+ $('chSeg').innerHTML=l.map(k=>`<button data-ch="${k}" class="${k===c?'on':''}">${CH[k][0]}</button>`).join('');
+ if(!coach&&S.view==='dms')msgs(c).forEach(m=>{if(!m.s[ME])m.s[ME]=1});
+ $('chan').innerHTML=`<div class="h">${av('coach')}<div><b>${CH[c][0]}</b><small>${CH[c][1]} · coaches post</small></div></div>`+
+ (coach?`<form class="cbar" id="chForm"><input id="chIn" placeholder="Post to ${CH[c][0]}…" autocomplete="off" aria-label="New announcement"><button class="btn" type="submit">Post</button></form>`:'')+
+ msgs(c).map(m=>{const v=Object.values(m.s),seen=v.filter(Boolean).length,got=v.filter(x=>x===2).length;
+  return `<div class="msg"><small>Coach 1 · ${esc(m.w)}</small>${esc(m.t)}<div class="rx">${Object.entries(m.rx).map(([k,n])=>`<button data-rx="${esc(m.id)}|${esc(k)}" class="${S.myRx[m.id+'|'+k]?'on':''}">${esc(k)} ${n}</button>`).join('')}</div><div class="rcp">${coach?`<button class="mini" data-seen="${esc(m.id)}">Seen by ${seen} of ${v.length} · ${got} got it</button>`:`<button class="mini${m.s[ME]===2?' on':''}" data-got="${esc(m.id)}" aria-pressed="${m.s[ME]===2}">${m.s[ME]===2?'✓ Got it':'Got it'}</button>`}</div></div>`}).join('');
+}
+const findMsg=id=>msgs(S.ch).find(m=>String(m.id)===id);
+function openSeen(id){
+ const m=findMsg(id);if(!m)return;const by=k=>Object.keys(m.s).filter(n=>m.s[n]===k);const no=by(0),nk='m'+id;
+ const grp=(t,l,cl)=>l.length?`<div class="lbl">${t} · ${l.length}</div><div class="aud">${l.map(n=>`<span class="pill ${cl}">${esc(S.ch==='staff'?n:n.replace('Athlete','Parent'))}</span>`).join('')}</div>`:'';
+ $('infoBody').innerHTML=`<h4>Who's seen it ${X}</h4><div class="cnote">${esc(m.t)}</div>${grp('Not seen yet',no,'out')}${grp('Seen',by(1),'inp')}${grp('Got it',by(2),'go')}${no.length?`<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" data-nudge="${esc(nk)}" data-n="${no.length}" ${S.nudge[nk]?'disabled style="opacity:.5"':''}>${S.nudge[nk]?'Nudged':'Nudge '+no.length+' not seen'}</button></div>`:''}`;
+ $('info').classList.add('on');
+}
+const rosterOf=x=>x.k==='private'||x.st==='mk'?[ME]:x.k==='team'?[ME,...STORM]:x.k==='class'?[ME,...STORM.slice(0,3),...LADY.slice(-2)]:[ME,...STORM.slice(2),...LADY.slice(-3)];
+const rsvpOf=(x,n,k)=>n===ME?(x.st==='out'?'out':x.st==='mk'||x.rsvp?'go':'none'):(k*5+x.off*3)%7===0?'out':(k*3+x.off)%5===0?'none':'go';
+function tally(x){const c={go:0,out:0,none:0};rosterOf(x).forEach((n,k)=>c[rsvpOf(x,n,k)]++);return c}
+function openRoster(id){
+ const x=ses(id);if(!x)return;const a=S.att[id]||{},c=tally(x),nk='r'+id,L={go:['go','Going'],out:['out','Out'],none:['inp','No reply']};
+ $('infoBody').innerHTML=`<h4>Roster ${X}</h4><div style="font-weight:600">${esc(x.n)}</div><p class="note" style="padding:0 0 10px">${esc(dayL(x.off))} at ${hm(x.a)} · ${c.go} going, ${c.out} out, ${c.none} no reply · ${Object.keys(a).length} marked</p>
+ ${rosterOf(x).map((n,k)=>{const r=L[rsvpOf(x,n,k)];return `<div class="prow"><b>${esc(n)}${n===ME&&x.st==='out'&&x.why?` <small style="color:var(--mute)">${esc(x.why)}</small>`:''}</b><span class="pill ${r[0]}">${r[1]}</span><span class="att">${['Here','Late','Absent'].map(s=>`<button class="mini${a[n]===s?' on':''}" data-att="${id}|${esc(n)}|${s}" aria-pressed="${a[n]===s}">${s}</button>`).join('')}</span></div>`}).join('')}
+ <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-allhere="${id}">Mark going as here</button>${c.none?`<button class="btn" data-nudge="${nk}" data-n="${c.none}" ${S.nudge[nk]?'disabled style="opacity:.5"':''}>${S.nudge[nk]?'Nudged':'Nudge '+c.none+' no reply'}</button>`:''}</div>`;
+ $('info').classList.add('on');
+}
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>''+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
+const calUrl=(t,dates,loc)=>'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Chicago&text='+encodeURIComponent(t)+'&dates='+dates+'&location='+encodeURIComponent(loc);
+const calLink=u=>`<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">Add to calendar</a>`;
+const calA=x=>{const d=ymd(dayD(x.off)),t=s=>'T'+s.replace(':','')+'00';return calLink(calUrl(x.n,d+t(x.a)+'/'+d+t(x.b),'Cheer Society, '+x.r))};
+const calDay=e=>{const n=new Date(e.dt);n.setDate(n.getDate()+1);return calLink(calUrl(e.t,ymd(e.dt)+'/'+ymd(n),e.w))};
+const FILES=[['Competition packet','PDF · arrival times, parking, what to bring'],['Hotel information','PDF · room block and check-in'],['Storm Surge count sheet','PDF · full routine'],['Practice wear guide','PDF · what to wear each day']];
+function renderHub(){
+ const coach=S.role==='coach';
+ $('signs').innerHTML=S.signs.map((g,i)=>`<div class="sign"><b>${esc(g.t)}</b><small>${esc(g.w)}</small>${g.o.map((o,j)=>{const mine=o.who.includes('You'),full=o.who.length>=o.c;return `<div class="prow"><b>${esc(o.n)}<br><small style="color:var(--mute)">${o.who.length?esc(o.who.join(', ')):'Nobody yet'}</small></b><span class="pill ${full?'go':'inp'}">${o.who.length} of ${o.c}</span>${coach?'':`<button class="mini${mine?' on':''}" data-sign="${i}|${j}" ${full&&!mine?'disabled':''}>${mine?'✓ You':full?'Full':'Sign up'}</button>`}</div>`}).join('')}</div>`).join('')+
+ (coach?`<form class="sign" id="signForm"><b>New sign-up</b><input class="field" id="sgT" placeholder="What is it for?" aria-label="Sign-up title" autocomplete="off"><textarea class="field" id="sgO" rows="3" placeholder="One job or item per line" aria-label="Jobs or items"></textarea><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" type="submit">Create</button></div></form>`:'');
+ $('files').innerHTML=FILES.map(f=>`<button class="row" data-file><span class="av">${esc(f[0][0])}</span><span class="tx">${esc(f[0])}<small>${esc(f[1])}</small></span></button>`).join('');
+}
+$('signs').addEventListener('submit',e=>{e.preventDefault();const t=$('sgT').value.trim(),o=$('sgO').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!t||!o.length){toast('Add a title and at least one line');return}S.signs.unshift({id:'g'+(++S.nid),t,w:'Posted just now',o:o.map(n=>({n,c:1,who:[]}))});renderHub();save();toast('Sign-up created')});
+$('chan').addEventListener('submit',e=>{e.preventDefault();const t=$('chIn').value.trim();if(!t)return;const s={};mem(S.ch).forEach(n=>s[n]=0);msgs(S.ch).unshift({id:'n'+(++S.nid),t,w:'Just now',rx:{'👍':0},s});renderChan();save();toast('Posted to '+CH[S.ch][0])});
+function refreshTeam(){renderRoles();renderToday();renderWeek();renderChan();renderHub();renderSkills();save()}
+$('skWho').addEventListener('change',e=>{S.ath=e.target.value;S.sklv=null;renderSkills();save()});
+function teamClick(q){
+ let z;
+ if(z=q('[data-sklv]')){S.sklv=+z.dataset.sklv;renderSkills();save();return true}
+ if(z=q('[data-skstep]')){const[id,i]=z.dataset.skstep.split('|'),s=sk(id),g=skGot(s);g[i]=!g[i];(S.sp[S.ath]=S.sp[S.ath]||{})[id]=g;openSkill(id);renderSkills();save();if(g.every(Boolean))toast(s.n+' mastered');return true}
+ if(z=q('[data-role]')){S.role=z.dataset.role;refreshTeam();return true}
+ if(z=q('[data-ch]')){S.ch=z.dataset.ch;renderChan();save();return true}
+ if(z=q('[data-got]')){const m=findMsg(z.dataset.got);m.s[ME]=m.s[ME]===2?1:2;renderChan();save();return true}
+ if(z=q('[data-seen]')){openSeen(z.dataset.seen);return true}
+ if(z=q('[data-nudge]')){S.nudge[z.dataset.nudge]=1;z.disabled=true;z.style.opacity=.5;z.textContent='Nudged';save();toast('Preview only: no alert was sent');return true}
+ if(z=q('[data-going]')){const x=ses(z.dataset.going);x.rsvp=!x.rsvp;renderToday();renderWeek();save();toast(x.rsvp?'You are marked as going':'RSVP cleared');return true}
+ if(z=q('[data-roster]')){openRoster(z.dataset.roster);return true}
+ if(z=q('[data-att]')){const[id,n,s]=z.dataset.att.split('|');const a=S.att[id]=S.att[id]||{};if(a[n]===s)delete a[n];else a[n]=s;openRoster(id);save();return true}
+ if(z=q('[data-allhere]')){const id=z.dataset.allhere,x=ses(id),a=S.att[id]=S.att[id]||{};rosterOf(x).forEach((n,k)=>{if(rsvpOf(x,n,k)==='go'&&!a[n])a[n]='Here'});openRoster(id);save();return true}
+ if(z=q('[data-sign]')){const[i,j]=z.dataset.sign.split('|');const w=S.signs[i].o[j].who,k=w.indexOf('You');if(k<0)w.push('You');else w.splice(k,1);renderHub();save();return true}
+ if(q('[data-file]')){toast('Sample file: nothing to open yet');return true}
+ return false;
+}
+
+/* ---------- skills (sample progress, linked to clips and coach notes) ---------- */
+const sk=id=>skills.find(s=>s.id===id);
+const lvOf=n=>n===ME||STORM.includes(n)?3:2;
+const skGot=(s,n)=>{n=n||S.ath;const p=(S.sp[n]||{})[s.id];if(p)return s.steps.map((_,i)=>!!p[i]);const k=n!==ME?0:s.l<3?9:SEED[s.id]||0;return s.steps.map((_,i)=>i<k)};
+const skDone=(s,n)=>skGot(s,n).filter(Boolean).length;
+const GATE={0:{t:'Level 1',x:'Master at least 80% of the Beginner skills.'},1:{t:'Level 2',x:'Master both walkovers and the round-off, and be ready to start back handsprings.',ids:['front-walkover','back-walkover','round-off']},2:{t:'Level 3',x:'Land the standing and round-off back handspring every time.',ids:['back-handspring','round-off-back-handspring']}};
+const skSt=s=>{const d=skDone(s);return d===s.steps.length?['done','Mastered']:d?['inp','In progress']:['new','Not started']};
+function skNote(s){if(S.ath!==ME)return null;const cn=s.clips.flatMap(id=>(clip(id)||{notes:[]}).notes.map(n=>({...n,cid:id}))).filter(n=>n.u==='coach'||n.u==='me');return cn.length?cn[cn.length-1]:s.note}
+function skThumb(s){const c=s.clips.map(clip).find(Boolean);return c&&c.img?`<img class="th" src="${esc(c.img)}" alt="">`:`<span class="th">${ico.whistle}</span>`}
+function renderSkills(){
+ const coach=S.role==='coach';if(!coach)S.ath=ME;
+ const lv=S.sklv==null?lvOf(S.ath):S.sklv,all=skills.filter(s=>s.l===lv),cats=[...new Set(all.map(s=>s.cat))];
+ if(S.skf!=='all'&&!cats.includes(S.skf))S.skf='all';
+ const opt=l=>l.map(n=>`<option${n===S.ath?' selected':''}>${esc(n)}</option>`).join('');
+ $('skWho').innerHTML=coach?`<div style="padding:0 16px 12px"><select class="field" id="skAth" style="margin:0" aria-label="Athlete"><optgroup label="Storm Surge, Senior 3">${opt([ME])}</optgroup><optgroup label="Crossovers, both teams">${opt(STORM)}</optgroup><optgroup label="Lady Lightning, Junior 2">${opt(LADY.filter(n=>!STORM.includes(n)))}</optgroup></select></div>`:'<p class="note" style="padding:0 16px 10px">Storm Surge · Senior 3</p>';
+ const wait=Object.entries(S.vid).flatMap(([n,o])=>Object.entries(o).filter(([id,v])=>v.st==='sent'&&sk(id)).map(([id])=>[n,sk(id)]));
+ $('skQ').innerHTML=coach&&wait.length?`<div class="today"><b style="font-weight:600">Videos to review · ${wait.length}</b>${wait.map(([n,s])=>`<button class="prow" style="width:100%;text-align:left;margin-top:6px" data-vq="${esc(n)}|${s.id}"><b>${esc(n)}<br><small style="color:var(--mute)">${esc(s.n)} · ${s.lvl}</small></b><span class="mini on" style="display:inline-flex;align-items:center">Review</span></button>`).join('')}</div>`:'';
+ $('skLv').innerHTML=[0,1,2,3,4,5,6,7].map(l=>`<button data-sklv="${l}" class="${l===lv?'on':''}">${l?'Level '+l:'Beginner'}</button>`).join('');
+ const cnt={done:0,inp:0,new:0};all.forEach(s=>cnt[skSt(s)[0]]++);
+ const g=GATE[lv];let gate='';
+ if(g){const need=g.ids?g.ids.length:Math.ceil(all.length*.8),have=g.ids?g.ids.filter(i=>skSt(sk(i))[0]==='done').length:cnt.done,ok=have>=need;gate=`<div class="today"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-weight:600">To move up to ${g.t}</b><span class="pill ${ok?'go':'inp'}">${ok?'Ready for coach':Math.min(have,need)+' of '+need}</span></div><div class="w">${g.x}</div></div>`}
+ $('skGate').innerHTML=gate;
+ $('skSum').innerHTML=`<div><b>${cnt.done}</b><span>Mastered</span></div><div><b>${cnt.inp}</b><span>In progress</span></div><div><b>${cnt.new}</b><span>Not started</span></div>`;
+ $('skSeg').innerHTML=['all',...cats].map(f=>`<button data-skf="${f}" class="${S.skf===f?'on':''}">${f==='all'?'All':f}</button>`).join('');
+ const order={inp:0,new:1,done:2};
+ const l=all.filter(s=>S.skf==='all'||s.cat===S.skf).sort((a,b)=>order[skSt(a)[0]]-order[skSt(b)[0]]);
+ $('skList').innerHTML=l.map(s=>{const st=skSt(s),n=skNote(s),v=st[0]==='done'?null:vidOf(s.id),vs=v&&({sent:['mk','Sent to coach'],work:['out','Needs work'],going:['inp',v.n+' of 3 clean']})[v.st],d=skDone(s),m=s.steps.length;return `<button class="sk" data-sk="${s.id}">${skThumb(s)}<div><div class="r1"><b>${esc(s.n)}</b><span class="pill ${(vs||st)[0]}">${(vs||st)[1]}</span></div><div class="sub">${esc(s.cat)} · ${d} of ${m} ${m===1?'step':'steps'}</div><div class="bar"><b style="width:${d/m*100}%"></b></div>${n?`<div class="nq">${esc(U(n.u).n)}: “${esc(n.x)}”</div>`:''}</div></button>`}).join('');
+ const on=$('skLv').querySelector('.on');if(on&&S.view==='skills')$('skLv').scrollLeft=on.offsetLeft-$('skLv').offsetLeft-16;
+}
+/* video check-off: athlete sends a video, coach approves it or sends back a plan */
+const vidOf=(id,n)=>(S.vid[n||S.ath]||{})[id];
+let vw=null;
+/* Coach 1's drills for handsprings that aren't there yet */
+const FIX={Speed:['Jump squats','Box jumps','Handstand snap-downs','Toe drives: push all the way through the toes'],Technique:['Get the feet underneath on every landing','Sit in the chair, then explode through the toes'],Extra:['Ankle weights, optional: slow, controlled strength work only, not tumbling or jumps']};
+/* round-off and connection drills are a draft for Coach 1 to correct */
+const FIXRO={Connection:['Confidence: back handsprings with a spot, then alone','Strength: round-off, rebound straight up','Round-off to the chair position, then jump back to a mat','Put it together on the track, no pause'],'Round-off':['Hurdle and long lunge on a line','Cartwheel, feet together','Round-off off a panel mat, snap the feet down','Round-off, rebound back onto a stacked mat'],Handspring:['Handstand snap-downs','Get the feet underneath on every landing','Sit in the chair, then explode through the toes','Toe drives: push all the way through the toes']};
+/* order is Coach 1's: technique, power, speed, plus mental. Most drills here are a draft */
+const FIXTK={Technique:['Set first: arms to ears','Keep the head in the whole way','Knees to chest, hips over, then rotate','Round-off handspring to a tall rebound, no tuck'],Power:['Jump squats','Box jumps','Toe drives: push all the way through the toes'],Speed:['Round-off handspring on the track, fast and tight','Controlled start, then speed up through the handspring'],Mental:['Pick one thing to think about each pass','Say the pass out loud first: round-off, handspring, set, tuck','Go back to a spot until it feels sure']};
+const HINT={Connection:'Most common: a pause between the two. Build confidence in the handspring and strength in the round-off, then put them together.',Mental:'Thinking about too much, or not thinking at all.'};
+const FIXFOR={'round-off-handspring-tuck':FIXTK,'back-handspring':FIX,'standing-three-handspring-series':FIX,'round-off-back-handspring':FIXRO};
+/* every backward flip gets the same coaching: set, head in, hips over, rotate */
+const isFlip=s=>/tumbling|Jumps/.test(s.cat)&&/tuck|layout|full/i.test(s.n)&&!/punch front|^front full|^tuck jump/i.test(s.n);
+skills.filter(s=>isFlip(s)&&!FIXFOR[s.id]).forEach(s=>{const tuck=/tuck$|standing (double )?full$/i.test(s.n);FIXFOR[s.id]={Technique:['Set first: arms to ears','Keep the head in the whole way',tuck?'Knees to chest, hips over, then rotate':'Hips over, then rotate','Set drill: jump tall, arms to ears, no flip'],Power:FIXTK.Power,Speed:s.cat==='Running tumbling'?FIXTK.Speed:['Finish the set, then snap into the rotation'],Mental:FIXTK.Mental}});
+/* front flips: punch to the sky, eyes up, knees to chest, pull at the end */
+const isFront=s=>/tumbling/.test(s.cat)&&/punch front|^front full/i.test(s.n);
+skills.filter(isFront).forEach(s=>{const long=/full/i.test(s.n);FIXFOR[s.id]={Technique:['Punch up to the sky','Eyes up, not down at the ground',...(long?['Stay long, then pull into the twist']:['Knees to chest to start the rotation','Pull at the end']),...(/step-out/i.test(s.n)?['On the second flip, set with arms to ears']:[]),'Punch drill: punch and jump tall, no flip'],Power:FIXTK.Power,Speed:['Quick punch off the floor, no sinking'],Mental:FIXTK.Mental}});
+const cueHtml=s=>isFront(s)?`<div class="cnote" style="margin-top:10px"><small>Coach's cue</small><b style="font-weight:600">Height equals time.</b> It's called a punch front for a reason: punch up to the sky. Keep your eyes up, not on the ground. ${/full/i.test(s.n)?'Stay long, then pull into the twist.':'Bring your knees to your chest to start the rotation, then pull at the end.'}</div>`:isFlip(s)?`<div class="cnote" style="margin-top:10px"><small>Coach's cue</small><b style="font-weight:600">Height equals time.</b> Set with your arms to your ears, keep your head in, get your hips over, then rotate. Your brain is your control panel: head in means you're in control.</div>`:'';
+function fixHtml(s){
+ const F=FIXFOR[s.id];if(!F)return'';
+ const keys=Object.keys(F).filter(k=>k!=='Extra'),g=[...vw.foc,...(vw.foc.includes('Speed')?['Extra']:[])];
+ return`<div class="lbl">Get stronger in</div><div class="aud">${[...keys.map(k=>[k,k]),['*',['','','Both','All three','All four'][keys.length]]].map(([k,n])=>{const on=k==='*'?vw.foc.length===keys.length:vw.foc.includes(k);return`<button data-vfoc="${k}" class="${on?'on':''}" aria-pressed="${on}">${n}</button>`}).join('')}</div>${g.map(k=>`<div class="lbl">${k==='Extra'?'If they have them':k+' drills'}</div>${isFront(s)&&k==='Technique'?'<p class="note" style="padding:0 0 8px">Look for the punch going up and the eyes staying up. Height equals time. Check this first, then power, then speed.</p>':F.Mental&&k==='Technique'?'<p class="note" style="padding:0 0 8px">Most common: no set and the head is out, so there\'s no height. Height equals time. Check this first, then power, then speed.</p>':HINT[k]?`<p class="note" style="padding:0 0 8px">${HINT[k]}</p>`:''}<div class="aud">${F[k].map(d=>`<button style="height:auto;min-height:40px;padding:8px 14px;text-align:left" data-vfix="${esc(d)}" class="${vw.fx.includes(d)?'on':''}" aria-pressed="${vw.fx.includes(d)}">${esc(d)}</button>`).join('')}</div>`).join('')}`;
+}
+const planHtml=v=>`<div class="cnote"><small>What to make stronger${v.foc?': '+v.foc.toLowerCase():''}</small>${v.cue?esc(v.cue):'Work these, then send a new video.'}${v.dr.length?`<small style="margin-top:8px">Practice first</small>${v.dr.map(d=>`<div>• ${esc(d)}</div>`).join('')}`:''}</div>`;
+const CARE=['Drink water before, during and after practice.','Breathe. Take a slow breath before every pass.','Stretch and warm up before you start.','Don\'t overexhaust yourself. Rest between tries.','If something hurts, stop and tell your coach.'];
+const careHtml=s=>`<div class="care"><b>${s.l>=5||s.cat==='Tosses'||s.cat==='Pyramids'?'Hard skill: take a full rest between tries':'Before you try it'}</b>Warm up and stretch, drink water, and breathe. Rest between tries and stop when you're tired. If something hurts, stop and tell your coach.</div>`;
+const goHtml=v=>`<div class="cnote"><small>Clean in a row</small><b style="font-weight:600;font-size:20px">${v.n} of 3</b><div class="bar"><b style="width:${v.n/3*100}%"></b></div><div style="margin-top:8px">${v.n===2?'So close.':'Good start.'} Getting to three is part of the process.</div></div>`;
+function skVideo(s){
+ if(s.steps.length<2)return'';
+ const v=vidOf(s.id),coach=S.role==='coach',done=skGot(s).every(Boolean);
+ const play=v?(v.src?`<video id="skVid" data-src="${esc(v.src)}"${v.img?` poster="${esc(v.img)}"`:''} controls muted playsinline loop style="width:100%;max-height:230px;border-radius:14px;background:#000"></video>`:'<p class="note" style="padding:0">Uploaded videos clear when this preview reloads.</p>'):'';
+ const row='display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px';
+ if(done)return (play?'<div class="lbl">Approved video</div>'+play:'')+(coach?`<div style="${row}"><button class="mini" data-vundo="${s.id}">Undo check-off</button></div>`:'');
+ if(coach){
+  if(!v)return'<div class="lbl">Video check-off</div><p class="note" style="padding:0">No video yet. This skill gets checked off once a video is approved.</p>';
+  if(v.st==='going')return'<div class="lbl">Getting there, waiting on a new video</div>'+goHtml(v);
+  if(v.st==='work')return'<div class="lbl">Sent back, waiting on a new video</div>'+planHtml(v);
+  const f=vw&&vw.id===s.id;
+  return`<div class="lbl">Video from ${esc(S.ath)}</div>${play}<div class="cnote" style="margin-top:8px"><small>Check off when</small>${esc(s.steps[s.steps.length-1])}</div>`+
+  (f?`<div class="lbl">What needs to get stronger?</div><textarea class="field" style="margin:0" id="vCue" rows="2" placeholder="Example: keep your arms by your ears">${esc(vw.cue)}</textarea>${fixHtml(s)}<div class="lbl">Go back to these steps</div><div class="aud">${s.steps.slice(0,-1).map((x,i)=>`<button style="height:auto;min-height:40px;padding:8px 14px;text-align:left" data-vdr="${i}" class="${vw.dr.includes(i)?'on':''}" aria-pressed="${vw.dr.includes(i)}">${esc(x)}</button>`).join('')}</div><div style="${row}"><button class="btn ghost" data-vcancel>Back</button><button class="btn" data-vsend="${s.id}">Send plan</button></div>`
+  :`<div class="lbl">How many clean in a row?</div><div class="aud">${[1,2,3].map(n=>`<button data-vn="${n}" data-id="${s.id}" class="${v.n===n?'on':''}" aria-pressed="${v.n===n}" style="min-width:56px;justify-content:center">${n}</button>`).join('')}</div><div style="${row}">${v.src?'<button class="btn ghost" data-vslow>Slow motion</button>':''}<button class="btn ghost" data-vwork="${s.id}">Needs work</button>${v.n===1||v.n===2?`<button class="btn" data-vgoing="${s.id}">Send “${v.n} of 3, keep going”</button>`:`<button class="btn" data-vgood="${s.id}">Good, check it off</button>`}</div>`);
+ }
+ if(v&&v.st==='sent')return'<div class="lbl">Your video</div>'+play+'<p class="note" style="padding:8px 0 0">Sent. Your coach will check it off or tell you what to work on.</p>';
+ return (!v?'':v.st==='going'?'<div class="lbl">You\'re getting there</div>'+goHtml(v):'<div class="lbl">Coach says it needs more work</div>'+planHtml(v))+`<div class="lbl">${v?'Ready to try again?':'Video check-off'}</div><p class="note" style="padding:0">Send a video that shows: ${esc(s.steps[s.steps.length-1])}</p><div style="${row}"><button class="btn ghost" data-vsample="${s.id}">Use a sample clip</button><label class="btn" style="display:inline-flex;align-items:center;position:relative;overflow:hidden;cursor:pointer">Send a video<input type="file" id="vFile" data-id="${s.id}" accept="video/*" aria-label="Send a video" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>`;
+}
+function sendVid(id,src,img){(S.vid[S.ath]=S.vid[S.ath]||{})[id]={st:'sent',src,img};openSkill(id);renderSkills();save();toast('Video sent to your coach')}
+function vidClick(q){
+ let z;
+ if(z=q('[data-vq]')){const[n,id]=z.dataset.vq.split('|');S.ath=n;S.sklv=sk(id).l;vw=null;renderSkills();openSkill(id);save();return true}
+ if(z=q('[data-vsample]')){sendVid(z.dataset.vsample,'clips/tumble.mp4','clips/tumble.jpg');return true}
+ if(q('[data-vslow]')){const v=$('skVid');v.playbackRate=v.playbackRate===1?.5:1;q('[data-vslow]').textContent=v.playbackRate===1?'Slow motion':'Normal speed';return true}
+ if(z=q('[data-vn]')){const v=vidOf(z.dataset.id),n=+z.dataset.vn;v.n=v.n===n?0:n;openSkill(z.dataset.id);save();return true}
+ if(z=q('[data-vgoing]')){const id=z.dataset.vgoing,v=vidOf(id);v.st='going';if(S.ath===ME){S.acts.unshift({u:'coach',t:'marked '+v.n+' of 3 clean on your '+sk(id).n.toLowerCase(),img:'images/gym.jpg',w:'just now'});S.bellSeen=false;renderActs()}openSkill(id);renderSkills();save();toast(v.n+' of 3 sent to '+S.ath);return true}
+ if(z=q('[data-vgood]')){const id=z.dataset.vgood,s=sk(id);vidOf(id).st='good';(S.sp[S.ath]=S.sp[S.ath]||{})[id]=s.steps.map(()=>true);if(S.ath===ME){S.acts.unshift({u:'coach',t:'checked off your '+s.n.toLowerCase(),img:'images/gym.jpg',w:'just now'});S.bellSeen=false;renderActs()}vw=null;openSkill(id);renderSkills();save();toast('Checked off for '+S.ath);return true}
+ if(z=q('[data-vwork]')){vw={id:z.dataset.vwork,cue:'',dr:[],fx:[],foc:FIXFOR[z.dataset.vwork]===FIXRO?['Connection']:(FIXFOR[z.dataset.vwork]||{}).Mental?['Technique']:[]};openSkill(vw.id);return true}
+ if(q('[data-vcancel]')){const id=vw.id;vw=null;openSkill(id);return true}
+ if(z=q('[data-vdr]')){const i=+z.dataset.vdr,k=vw.dr.indexOf(i);vw.cue=$('vCue').value;if(k<0)vw.dr.push(i);else vw.dr.splice(k,1);openSkill(vw.id);return true}
+ if(z=q('[data-vfoc]')){vw.cue=$('vCue').value;const F=FIXFOR[vw.id],keys=Object.keys(F).filter(k=>k!=='Extra'),t=z.dataset.vfoc;vw.foc=t==='*'?(vw.foc.length===keys.length?[]:keys):keys.filter(k=>k===t?!vw.foc.includes(k):vw.foc.includes(k));const ok=[...vw.foc,...(vw.foc.includes('Speed')?['Extra']:[])].flatMap(k=>F[k]);vw.fx=vw.fx.filter(d=>ok.includes(d));openSkill(vw.id);return true}
+ if(z=q('[data-vfix]')){vw.cue=$('vCue').value;const d=z.dataset.vfix,k=vw.fx.indexOf(d);if(k<0)vw.fx.push(d);else vw.fx.splice(k,1);openSkill(vw.id);return true}
+ if(z=q('[data-vsend]')){const id=z.dataset.vsend,s=sk(id),cue=$('vCue').value.trim();if(!cue&&!vw.dr.length&&!vw.fx.length){toast('Add a note or pick a drill');return true}const v=vidOf(id);v.st='work';v.cue=cue;v.foc=vw.foc.join(', ');v.dr=[...vw.fx,...vw.dr.sort().map(i=>s.steps[i])];if(S.ath===ME){S.acts.unshift({u:'coach',t:'sent you a plan for '+s.n.toLowerCase(),img:'images/gym.jpg',w:'just now'});S.bellSeen=false;renderActs()}vw=null;openSkill(id);renderSkills();save();toast('Plan sent to '+S.ath);return true}
+ if(z=q('[data-vundo]')){const id=z.dataset.vundo,g=skGot(sk(id));g[g.length-1]=false;(S.sp[S.ath]=S.sp[S.ath]||{})[id]=g;const v=vidOf(id);if(v)v.st='sent';openSkill(id);renderSkills();save();return true}
+ return false;
+}
+$('skBody').addEventListener('change',e=>{if(e.target.id!=='vFile')return;const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('video/')){toast('Please pick a video');return}sendVid(e.target.dataset.id,URL.createObjectURL(f),'')});
+function openSkill(id){
+ const s=sk(id);if(!s)return;const st=skSt(s),n=skNote(s),cl=S.ath===ME?s.clips.map(clip).filter(Boolean):[],got=skGot(s),coach=S.role==='coach';
+ $('skBody').innerHTML=`<h4>${esc(s.n)} ${X}</h4>
+ <div style="display:flex;gap:8px;align-items:center"><span class="pill ${st[0]}">${st[1]}</span><span class="sub" style="color:var(--mute);font-size:13px">${esc(s.cat)} · ${esc(s.lvl)} · ${skDone(s)} of ${s.steps.length} steps</span></div>
+ <div class="bar"><b style="width:${skDone(s)/s.steps.length*100}%"></b></div>
+ ${careHtml(s)}${cueHtml(s)}
+ ${skVideo(s)}
+ <div class="lbl">${coach?'Tap each step as '+esc(S.ath)+' gets it':'Coach checklist'}</div>${''&&coach?'Tap to check off for ':''}${s.steps.map((x,i)=>{const last=i===s.steps.length-1&&i>0,b=`<i>${got[i]?'✓':''}</i><span>${last?'<b style="font-weight:600">Check off when:</b> ':''}${esc(x)}</span>`;return coach&&!last?`<button class="stp${got[i]?' y':''}" style="width:100%;min-height:44px;text-align:left" data-skstep="${s.id}|${i}" aria-pressed="${got[i]}">${b}</button>`:`<div class="stp${got[i]?' y':''}">${b}</div>`}).join('')}
+ <div class="lbl">Latest coach note</div>${n?`<div class="cnote"><small>${esc(U(n.u).n)}${n.cid&&n.t>=0?' · at '+tfmt(n.t)+' in the clip':n.w?' · '+esc(n.w):''}</small>${esc(n.x)}</div>`:'<p class="note" style="padding:0">No notes yet.</p>'}
+ ${cl.length?`<div class="lbl">Clips of this skill</div><div class="picks" style="padding-top:0">${cl.map(c=>`<button data-skclip="${esc(c.id)}" aria-label="Open clip in coach review"><img src="${esc(c.img)}" alt="" style="width:96px;height:64px"></button>`).join('')}</div>`:''}
+ `;
+ $('skill').classList.add('on');loadV($('skVid'));
+}
+function goClip(id){S.cfeed='all';renderClips();show('clips');const s=document.querySelector(`.slide[data-c="${id}"]`);if(s)$('v-clips').scrollTop=s.offsetTop}
+
 /* ---------- explore ---------- */
 function renderExplore(){
  const q=$('q').value.trim().toLowerCase().replace(/^#/,'');
@@ -652,7 +1163,7 @@ function renderExplore(){
  const tg=tags().filter(([t])=>!q||t.includes(q));
  $('chips').innerHTML=tg.map(([t,n])=>`<button class="chip" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join('')||'<p class="note">No tags match.</p>';
  const today=new Date();today.setHours(0,0,0,0);
- $('evs').innerHTML=events.map(e=>{const[y,m,d]=e.d.split('-').map(Number);const dt=new Date(y,m-1,d);return{...e,dt,days:Math.round((dt-today)/864e5)}}).filter(e=>e.days>=0).sort((a,b)=>a.days-b.days).map(e=>`<div class="ev"><div class="d">${e.days}</div><div class="dl">days to go</div><div class="t">${esc(e.t)}</div><div class="w">${esc(e.w)} · ${e.dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></div>`).join('');
+ $('evs').innerHTML=events.map(e=>{const[y,m,d]=e.d.split('-').map(Number);const dt=new Date(y,m-1,d);return{...e,dt,days:Math.round((dt-today)/864e5)}}).filter(e=>e.days>=0).sort((a,b)=>a.days-b.days).map(e=>`<div class="ev"><div class="d">${e.days}</div><div class="dl">days to go</div><div class="t">${esc(e.t)}</div><div class="w">${esc(e.w)} · ${e.dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>${calDay(e)}</div>`).join('');
  const gy=gyms.filter(g=>!q||(g.n+g.s).toLowerCase().includes(q));
  $('gyms').innerHTML=gy.map((g,i)=>`<div class="gym"><img src="${esc(g.img)}" alt=""><div><div class="nm">${esc(g.n)}</div><div class="sub">${esc(g.s)}</div></div><button class="btn${i?' ghost':''}" data-gym="${i}">${i?'View':'Following'}</button></div>`).join('');
  const ps=S.posts.filter(p=>!q||p.cap.toLowerCase().includes(q)||U(p.u).n.toLowerCase().includes(q));
@@ -666,11 +1177,10 @@ function renderActs(){
  $('dmDot').style.display=S.dmSeen?'none':'';
 }
 function renderDms(){
- $('chan').innerHTML=`<div class="h">${av('coach')}<div><b>Cheer Society team channel</b><small>${ico.lock.replace('class="i"','class="i" style="width:12px;height:12px;vertical-align:-1px"')} Team only · coaches post, athletes and parents react</small></div></div>`+
- S.chan.map((m,i)=>`<div class="msg"><small>Coach Theo · ${esc(m.w)}</small>${esc(m.t)}<div class="rx">${Object.entries(m.rx).map(([k,n])=>`<button data-rx="${i}|${esc(k)}" class="${S.myRx[i+'|'+k]?'on':''}">${esc(k)} ${n}</button>`).join('')}</div></div>`).join('');
+ renderChan();
  $('dms').innerHTML=['brittany','tyler','jordan','brett'].map((u,i)=>`<div class="row">${av(u)}<div class="tx"><b>${esc(U(u).n)}</b><small>${esc(['Are we stunting before practice?','Sent a clip','Daytona hotel info is in the channel','See you Friday'][i])}</small></div></div>`).join('')+'<p class="note" style="padding:8px 0">Sample conversations.</p>';
 }
-$('chan').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(!b)return;const[i,k]=b.dataset.rx.split('|');const key=i+'|'+k;const m=S.chan[+i];if(S.myRx[key]){delete S.myRx[key];m.rx[k]--}else{S.myRx[key]=1;m.rx[k]++}renderDms();save()});
+$('chan').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(!b)return;const[i,k]=b.dataset.rx.split('|');const key=i+'|'+k;const m=findMsg(i);if(S.myRx[key]){delete S.myRx[key];m.rx[k]--}else{S.myRx[key]=1;m.rx[k]++}renderDms();save()});
 
 /* ---------- profile ---------- */
 function renderProfile(){
@@ -693,11 +1203,16 @@ function show(v){
  if(v==='dms'){S.dmSeen=true;renderActs();renderDms()}
  if(v==='explore')renderExplore();
  if(v==='profile')renderProfile();
+ if(v==='week')renderWeek();
+ if(v==='hub')renderHub();
+ if(v==='skills')renderSkills();
+ if(v==='home')renderToday();
  if(v!=='clips')$('main').scrollTop=0;
  save();
 }
-function all(){renderStories();renderFeed();renderClips();renderExplore();renderActs();renderDms();renderProfile();show(S.view)}
-function save(){try{const c=JSON.parse(JSON.stringify(S));c.posts=c.posts.filter(p=>!String(p.img).startsWith('blob:')&&!String(p.vid||'').startsWith('blob:'));c.clips=c.clips.filter(p=>!String(p.src).startsWith('blob:'));localStorage.setItem('cs-app-v3',JSON.stringify(c))}catch(e){}}
+setInterval(()=>{if(S&&S.view==='home')renderToday()},60000);
+function all(){renderStories();renderToday();renderWeek();renderSkills();renderFeed();renderClips();renderExplore();renderActs();renderDms();renderProfile();show(S.view)}
+function save(){try{const c=JSON.parse(JSON.stringify(S));c.posts=c.posts.filter(p=>!String(p.img).startsWith('blob:')&&!String(p.vid||'').startsWith('blob:'));c.clips=c.clips.filter(p=>!String(p.src).startsWith('blob:'));Object.values(c.vid).forEach(o=>Object.values(o).forEach(v=>{if(String(v.src).startsWith('blob:'))v.src=''}));localStorage.setItem('cs-app-v3',JSON.stringify(c))}catch(e){}}
 function post(id){return S.posts.find(p=>p.id===+id)}
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
@@ -718,12 +1233,24 @@ document.addEventListener('click',e=>{
  if(jn){openCompose('#'+jn.dataset.join+' ');return}
  const hl=e.target.closest('[data-hl]');
  if(hl){openStory(highlights[+hl.dataset.hl],true);return}
+ const q=sel=>e.target.closest(sel);let z;
+ if(z=q('[data-go]')){show(z.dataset.go);return}
+ if(vidClick(q)||teamClick(q))return;
+ if(q('[data-back]')){show('home');return}
+ if(z=q('[data-absent]')){openAbsence(z.dataset.absent);return}
+ if(z=q('[data-backin]')){backIn(z.dataset.backin);return}
+ if(z=q('[data-rem]')){toggleRem(z.dataset.rem);return}
+ if(z=q('[data-ic]')){toast(z.dataset.ic+' opens in the Cheer Society iClassPro app');return}
+ if(z=q('[data-skf]')){S.skf=z.dataset.skf;renderSkills();save();return}
+ if(z=q('[data-sk]')){openSkill(z.dataset.sk);return}
+ if(z=q('[data-skclip]')){$('skill').classList.remove('on');goClip(z.dataset.skclip);return}
+ if(z=q('[data-skpost]')){const s=sk(z.dataset.skpost);$('skill').classList.remove('on');openCompose(s.n+' attempt for Coach 1 #skillcheck ','coaches',s.id);return}
  const a=e.target.closest('[data-act]');if(!a)return;
  const art=a.closest('.post');if(!art)return;const p=post(art.dataset.id);if(!p)return;
  const act=a.dataset.act;
  if(act==='like'){p.liked=!p.liked;p.likes+=p.liked?1:-1;rerender(p)}
  else if(act==='vplay'){const v=art.querySelector('video');if(v.paused){delete v.dataset.held;want(v,true)}else{v.dataset.held='1';v.pause()}}
- else if(act==='toclip'){S.cfeed='all';renderClips();show('clips');const s=document.querySelector(`.slide[data-c="${p.clip}"]`);if(s)$('v-clips').scrollTop=s.offsetTop;toast('Coach review: slow-mo, frame steps, notes')}
+ else if(act==='toclip'){goClip(p.clip);toast('Coach review: slow-mo, frame steps, notes')}
  else if(act==='dbl'){const now=Date.now();if(now-lastTap<350){if(!p.liked){p.liked=true;p.likes++;rerender(p)}const h=document.querySelector(`.post[data-id="${p.id}"] .heart`);h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}lastTap=now}
  else if(act==='save'){p.saved=!p.saved;rerender(p);toast(p.saved?'Saved to your collection':'Removed from saved')}
  else if(act==='share')copy(location.href.split('#')[0],'Link copied');
@@ -734,9 +1261,9 @@ function rerender(p){const el=document.querySelector(`.post[data-id="${p.id}"]`)
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.classList.remove('on')}));
 
 /* ---------- compose ---------- */
-let pick='',fileData='',fileVid='',aud='public';
-function openCompose(pre){
- pick=IMG[0];fileData='';fileVid='';aud='public';$('capIn').value=typeof pre==='string'?pre:'';
+let pick='',fileData='',fileVid='',aud='public',forSkill=null;
+function openCompose(pre,a0,skid){
+ pick=IMG[0];fileData='';fileVid='';aud=a0||'public';forSkill=skid||null;$('capIn').value=typeof pre==='string'?pre:'';
  $('picks').innerHTML=IMG.map((s,i)=>`<button data-pick="${esc(s)}" class="${i?'':'on'}" aria-label="Use photo ${i+1}"><img src="${esc(s)}" alt=""></button>`).join('');
  $('aud').innerHTML=Object.entries(AUD).map(([k,n])=>`<button data-aud="${k}" class="${k===aud?'on':''}">${audIco(k)}${esc(n)}</button>`).join('');
  $('collab').innerHTML='<option value="">None</option>'+Object.entries(users).filter(([k])=>k!=='me').map(([k,u])=>`<option value="${k}">${esc(u.n)}</option>`).join('');
@@ -752,6 +1279,7 @@ $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;d
 $('postBtn').onclick=()=>{
  const cap=$('capIn').value.trim()||'Practice day #cheersociety';const w=$('collab').value||undefined;
  const jt=(cap.match(/#(\w+challenge)/)||[])[1];if(jt)S.joined[jt.toLowerCase()]=1;
+ if(forSkill){S.skp[forSkill]=1;S.acts.unshift({u:'coach',t:'will review your '+sk(forSkill).n.toLowerCase()+' attempt',img:'images/gym.jpg',w:'just now'});renderSkills();renderActs();forSkill=null}
  $('compose').classList.remove('on');
  if(fileVid){const cid='u'+(++S.nid);S.clips.unshift({id:cid,u:'me',src:fileVid,img:'',cap,likes:0,liked:false,saved:false,fol:true,aud,notes:[]});S.posts.unshift({id:++S.nid,u:'me',w,vid:fileVid,clip:cid,img:'',cap,t:'now',likes:0,liked:false,saved:false,follow:true,aud,pin:false,cm:[]});renderClips();S.tag='';S.feed='all';renderFeed();show('home');toast('Video posted to your feed and Clips. Uploads last until you reload.');return}
  S.posts.unshift({id:++S.nid,u:'me',w,img:fileData||pick,cap,t:'now',likes:0,liked:false,saved:false,follow:true,aud,pin:false,cm:[]});
@@ -805,6 +1333,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#feed',[...S.posts.map(p=>
 function start(d){
  let saved=null;try{saved=JSON.parse(localStorage.getItem('cs-app-v3')||'null')}catch(e){}
  S=Object.assign(JSON.parse(JSON.stringify(defaults)),saved||{},d&&d.posts?d:{});
+ migrate();renderRoles();$('care').innerHTML='<b>Take care of yourself</b>'+CARE[new Date().getDay()%CARE.length];
  window.claude?.hot?.snapshot?.(()=>S);
  all();
 }
@@ -813,3 +1342,5 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 </body>
 </html>
+
+</body></html>

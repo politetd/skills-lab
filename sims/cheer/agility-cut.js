@@ -45,7 +45,7 @@ export const AGILITY_CUT = {
   title: 'Agility: 45-degree cut', sport: 'Performance',
   summary: 'A side-step cut to the right off the outside (left) foot from a run of about 4.5 m/s. The step before the cut brakes; the plant foot goes down wide of the hips with the hips low and the trunk already turning and leaning into the new direction, then the athlete drives off it at 45 degrees. A sharper cut costs more speed: angle and speed trade off.',
   duration: END,
-  environment: { surface: 'field', lines: [{ from: [0.8, -4], to: [0.8, 1.2] }, { from: [-0.8, -4], to: [-0.8, 1.2] }], fixtures: [cone(0.85, 1.2), cone(-0.85, 1.2), cone(-2.6, 4.6)] },
+  environment: { surface: 'gym', lines: [], fixtures: [cone(0.85, 1.2), cone(-0.85, 1.2), cone(-2.6, 4.6)] },
   figure: PERF_FIGURE,
   keyframes,
   steps,

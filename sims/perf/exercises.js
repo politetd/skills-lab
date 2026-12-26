@@ -241,6 +241,123 @@ const puppy = spec({ title: 'Puppy shoulder stretch', duration: 6.0, keyframes: 
   moments: [{ t: 3, label: 'Sink', note: 'Hips stay over the knees, arms straight, chest melts down. Hold 30 seconds; do not let it pinch in the lower back.', key: true }],
   camera: { target: [0, 0.4, 0.4], distance: 3.6, view: 'side', best: [2.6, 1.2, 2.4], bestTarget: [0, 0.35, 0.4] } });
 
+// ---------------- more for cheer athletes ----------------
+// core: forearm plank, side plank, dead bug, V-up
+const PLK = P(base, { pelvis: [80, 0, 0], neck: [-52, 0, 0] }, legs(0, 0, 62, 4), arms([84, 10, 0], 92));
+const plank = spec({ title: 'Forearm plank', duration: 6.0, keyframes: [K(0, [0, 0.3, 0], PLK), K(6.0, [0, 0.3, 0], PLK)],
+  summary: 'Forearms under the shoulders, body straight from head to heels, squeezing the glutes and pulling the belly button in. The base of every tight body shape in tumbling and stunting.',
+  moments: [{ t: 2, label: 'Hold', note: 'One straight line: no sagging hips, no piking. Push the floor away with the forearms and breathe.', key: true }],
+  camera: { target: [0, 0.3, 0.3], distance: 3.4, view: 'side', best: [2.6, 1.2, 2.0], bestTarget: [0, 0.25, 0.3] } });
+const SP = P(base, { pelvis: [0, 0, 72], neck: [0, 0, -40] }, { hipL: [0, 2, 0], hipR: [0, 2, 0], ankleL: [0, 0, 0], ankleR: [0, 0, 0] }, { shoulderR: [8, 92, 0], elbowR: [92, 0, 0], shoulderL: [6, 40, 0], elbowL: [0, 0, 0] });
+const sidePlank = spec({ title: 'Side plank', duration: 6.0, keyframes: [K(0, [-0.62, 0.34, 0], SP), K(6.0, [-0.62, 0.34, 0], SP)],
+  summary: 'On one forearm with the elbow under the shoulder, feet stacked, hips lifted so the body makes one straight line. It builds the side core that keeps the body from folding in twists and stunts.',
+  moments: [{ t: 2, label: 'Hold', note: 'Hips high and pushed forward, top hand on the hip or reaching up. Hold, then switch sides.', key: true }],
+  camera: { target: [-0.6, 0.35, 0], distance: 3.4, view: 'front', best: [0.2, 1.3, 3.2], bestTarget: [-0.6, 0.3, 0] } });
+const DB0 = P(base, { pelvis: [-90, 0, 0] }, { hipL: [90, 4, 0], hipR: [90, 4, 0], kneeL: [90, 0, 0], kneeR: [90, 0, 0] }, arms([90, 6, 0], 4));
+const DBa = P(DB0, { hipR: [10, 4, 0], kneeR: [0, 0, 0], ankleR: [-30, 0, 0], shoulderL: [176, 6, 0] }), DBb = P(DB0, { hipL: [10, 4, 0], kneeL: [0, 0, 0], ankleL: [-30, 0, 0], shoulderR: [176, 6, 0] });
+const deadBug = spec({ title: 'Dead bug', duration: 7.2, keyframes: [0, 0.4, 1.3, 1.8, 2.7, 3.6, 4.1, 5.0, 5.9, 6.4, 7.2].map((t, i) => K(t, [0, 0.12, 0], [DB0, DB0, DBa, DBa, DB0, DBb, DBb, DB0, DBa, DBa, DB0][i])),
+  summary: 'On the back with arms up and knees over the hips, lower the opposite arm and leg slowly toward the floor while the lower back stays pressed down, then switch. Core control without arching.',
+  moments: [{ t: 1.6, label: 'Reach', note: 'Opposite arm and leg reach long, low back stays glued to the floor. Breathe out as you reach.', key: true }],
+  camera: { target: [0, 0.3, 0.2], distance: 3.4, view: 'side', best: [2.4, 1.3, 2.0], bestTarget: [0, 0.25, 0.2] } });
+const VUL = P(base, { pelvis: [-90, 0, 0] }, legs(0, 0, -30, 2), arms([176, 6, 0], 4)), VUV = P(base, { pelvis: [-40, 0, 0], spine: [16, 0, 0], chest: [12, 0, 0], neck: [10, 0, 0] }, legs(100, 0, -36, 3), arms([96, 6, 0], 4));
+const vu = reps(4, kp([0, 0.11, 0], VUL), kp([0, 0.12, -0.02], VUV), { down: 0.55, hold: 0.15, up: 0.7, rest: 0.25 });
+const vUp = spec({ title: 'V-up', duration: vu.end, keyframes: vu.keys,
+  summary: 'Lying long, lift the straight legs and the chest together and reach the hands to the toes in a V, then lower with control. Compression strength for toe touches, pikes and kick-ups.',
+  moments: [{ t: 1.0, label: 'V', note: 'Legs straight and together, reach past the shins. Lower slowly; do not drop.', key: true }],
+  camera: { target: [0, 0.35, 0.2], distance: 3.4, view: 'side', best: [2.4, 1.3, 2.0], bestTarget: [0, 0.3, 0.2] } });
+
+// legs: single-leg glute bridge, split squat, step-up, wall sit, Nordic curl
+const GBd = P(base, { pelvis: [-90, 0, 0] }, { hipL: [60, 4, 0], kneeL: [110, 0, 0], ankleL: [10, 0, 0], hipR: [62, 4, 0], kneeR: [0, 0, 0], ankleR: [-30, 0, 0] }, arms([10, 30, 0], 4));
+const GBu = P(base, { pelvis: [-100, 0, 0], spine: [6, 0, 0] }, { hipL: [6, 4, 0], kneeL: [100, 0, 0], ankleL: [10, 0, 0], hipR: [30, 4, 0], kneeR: [0, 0, 0], ankleR: [-30, 0, 0] }, arms([10, 30, 0], 4));
+const gb = reps(3, kp([0, 0.13, 0], GBd), kp([0, 0.4, -0.02], GBu), { down: 0.7, hold: 0.4, up: 0.8 });
+const slBridge = spec({ title: 'Single-leg glute bridge', duration: gb.end, keyframes: gb.keys, plants: [{ foot: 'L', pos: [0.1, 0.42], from: 0, to: gb.end, yaw: 4 }],
+  summary: 'On the back with one foot planted and the other leg straight up, drive the hips up through the heel until the body is straight from shoulder to knee, then lower. Glute and hamstring strength for jumps and a strong back line.',
+  moments: [{ t: 1.4, label: 'Top', note: 'Hips level and high, squeeze the glute, push through the heel. Ribs down.', key: true }],
+  camera: { target: [0, 0.35, 0.3], distance: 3.4, view: 'side', best: [2.4, 1.3, 2.2], bestTarget: [0, 0.3, 0.3] } });
+const BSU = P(base, { pelvis: [8, 0, 0], hipL: [24, 4, 0], kneeL: [20, 0, 0], hipR: [-30, 4, 0], kneeR: [70, 0, 0], ankleR: [-40, 0, 0] }, arms([4, 10, 0], 6));
+const BSD = P(base, { pelvis: [14, 0, 0], hipL: [88, 4, 0], kneeL: [92, 0, 0], ankleL: [20, 0, 0], hipR: [-14, 4, 0], kneeR: [110, 0, 0], ankleR: [-40, 0, 0] }, arms([4, 10, 0], 6));
+const bs2 = reps(3, kp([0, 0.9, 0], BSU), kp([0, 0.55, -0.08], BSD), { down: 1.0, hold: 0.15, up: 0.8 });
+const splitSquat = spec({ title: 'Bulgarian split squat', duration: bs2.end, keyframes: bs2.keys,
+  environment: { ...GYM, fixtures: [{ type: 'box', pos: [0, 0, -0.72], size: [0.5, 0.45, 0.4], color: '#3d4450' }] },
+  plants: [{ foot: 'L', pos: [0.1, 0.12], from: 0, to: bs2.end, yaw: 4 }],
+  steps: [{ foot: 'R', keys: [{ t: 0, pos: [-0.1, 0.45, -0.68], heel: 0.2 }, { t: bs2.end, pos: [-0.1, 0.45, -0.68], heel: 0.2 }] }],
+  summary: 'Back foot laces-down on a box, front foot a long step ahead. Lower straight down until the front thigh is level, then drive up through the front heel. Hold dumbbells when bodyweight is easy. Single-leg strength for jumps, tumbling and basing.',
+  moments: [{ t: 1.4, label: 'Bottom', note: 'Front knee over the middle of the foot, chest tall, back knee near the floor. Do all reps, then switch legs.', key: true }],
+  camera: { target: [0, 0.7, -0.2], distance: 3.8, view: 'side', best: [2.8, 1.4, 2.4], bestTarget: [0, 0.6, -0.2] } });
+const STH = 0.45, stepKeys = (() => { const o = []; let t = 0; const S0 = P(base, arms([4, 10, 0], 6));
+  for (let i = 0; i < 2; i++) { o.push(K(t, [0, 0.95, 0], S0), K(t + 0.5, [0, 0.95, 0.04], P(base, { hipL: [70, 4, 0], kneeL: [90, 0, 0] }, arms([20, 10, 0], 30))),
+    K(t + 0.9, [0, 0.95 + STH * 0.5, 0.25], P(base, { pelvis: [14, 0, 0], hipL: [50, 4, 0], kneeL: [56, 0, 0], hipR: [-6, 4, 0] }, arms([-10, 10, 0], 20))),
+    K(t + 1.3, [0, 0.95 + STH, 0.42], P(base, { hipR: [60, 4, 0], kneeR: [90, 0, 0] }, arms([40, 10, 0], 50))), K(t + 1.6, [0, 0.95 + STH, 0.42], P(base, { hipR: [60, 4, 0], kneeR: [90, 0, 0] }, arms([40, 10, 0], 50))),
+    K(t + 2.1, [0, 0.95 + STH * 0.4, 0.22], P(base, { hipL: [40, 4, 0], kneeL: [60, 0, 0], hipR: [-10, 4, 0] }, arms([4, 10, 0], 6)))); t += 2.6; }
+  o.push(K(t, [0, 0.95, 0], S0)); return { keys: o, end: t }; })();
+const stepUp = spec({ title: 'Step-up', duration: stepKeys.end, keyframes: stepKeys.keys,
+  environment: { ...GYM, fixtures: [{ type: 'box', pos: [0, 0, 0.45], size: [0.6, STH, 0.45], color: '#3d4450' }] },
+  plants: [0, 2.6].flatMap(t => [{ foot: 'R', pos: [-0.1, 0], from: t, to: t + 1.0, yaw: -4 }, { foot: 'L', pos: [0.1, 0.42], from: t + 0.5, to: t + 2.2, yaw: 4, y: STH }, { foot: 'R', pos: [-0.1, 0.42], from: t + 1.3, to: t + 1.7, yaw: -4, y: STH }, { foot: 'R', pos: [-0.1, 0], from: t + 2.2, to: t + 2.6, yaw: -4 }]).concat([{ foot: 'L', pos: [0.1, 0], from: 0, to: 0.4, yaw: 4 }, { foot: 'L', pos: [0.1, 0], from: 2.3, to: 3.0, yaw: 4 }, { foot: 'L', pos: [0.1, 0], from: 4.9, to: 5.2, yaw: 4 }]),
+  summary: 'One foot on a knee-height box, drive up through that heel to stand tall on the box without pushing off the back foot, then step down with control. Leg strength and balance, one side at a time.',
+  moments: [{ t: 0.9, label: 'Drive', note: 'Weight on the top foot, knee over the toes, chest up. The bottom foot only follows.', key: true }],
+  camera: { target: [0, 1.0, 0.2], distance: 4.0, view: 'side', best: [3.0, 1.5, 2.6], bestTarget: [0, 0.9, 0.2] } });
+const WS = P(base, { pelvis: [-2, 0, 0], neck: [-2, 0, 0] }, legs(88, 90, 0, 8), arms([4, 10, 0], 6));
+const wallSit = spec({ title: 'Wall sit', duration: 6.0, keyframes: [K(0, [0, 0.95, -0.12], P(base, arms([4, 10, 0], 6))), K(0.8, [0, 0.52, -0.12], WS), K(5.4, [0, 0.52, -0.12], WS), K(6.0, [0, 0.95, -0.12], P(base, arms([4, 10, 0], 6)))],
+  environment: { ...GYM, fixtures: [{ type: 'wall', from: [-1, -0.3], to: [1, -0.3], height: 2.2, color: '#2a2f38' }] },
+  plants: feet(0, 6.0, 0.14, 0.38),
+  summary: 'Back flat against a wall, slide down until the thighs are level with the floor and the knees are over the ankles, then hold. Builds the leg endurance to hold a base position through a whole routine.',
+  moments: [{ t: 3, label: 'Hold', note: 'Thighs level, knees over ankles, back flat on the wall. Build up to 45 to 60 seconds.', key: true }],
+  camera: { target: [0, 0.6, 0.1], distance: 3.4, view: 'side', best: [2.8, 1.2, 2.0], bestTarget: [0, 0.55, 0.1] } });
+const NK = P(base, { hipL: [0, 4, 0], hipR: [0, 4, 0], kneeL: [90, 0, 0], kneeR: [90, 0, 0], ankleL: [-40, 0, 0], ankleR: [-40, 0, 0] }, arms([20, 20, 0], 70));
+const NL = P(NK, { pelvis: [62, 0, 0], neck: [-30, 0, 0], kneeL: [28, 0, 0], kneeR: [28, 0, 0] }, arms([80, 20, 0], 60));
+const NF = P(NK, { pelvis: [84, 0, 0], neck: [-56, 0, 0], kneeL: [6, 0, 0], kneeR: [6, 0, 0] }, arms([84, 20, 0], 30));
+const nordic = spec({ title: 'Nordic hamstring curl', duration: 6.6, keyframes: [K(0, [0, 0.58, 0], NK), K(0.5, [0, 0.58, 0], NK), K(2.6, [0, 0.4, 0.36], NL), K(3.1, [0, 0.27, 0.5], NF), K(3.6, [0, 0.3, 0.46], NF), K(4.6, [0, 0.52, 0.1], P(NK, { pelvis: [30, 0, 0] })), K(5.4, [0, 0.58, 0], NK), K(6.6, [0, 0.58, 0], NK)],
+  environment: { ...GYM, fixtures: [{ type: 'bar', from: [-0.4, 0.13, -0.42], to: [0.4, 0.13, -0.42], color: '#c0c4cc' }] },
+  contacts: hands(0.72, 3.0, 3.8, 0, 0.2),
+  summary: 'Kneeling with the heels held down (a partner, a pad or a bar), lean forward as slowly as possible with a straight body from knees to head, catch yourself with the hands, then push back up. One of the best-studied ways to protect the hamstrings in sprinting and jumping athletes.',
+  moments: [{ t: 2.0, label: 'Lower slowly', note: 'Hips stay forward in a straight line; fight the fall all the way down with the hamstrings.', key: true }, { t: 3.2, label: 'Catch', note: 'Catch with the hands, push back to the start. Start with 3 to 5 slow reps.' }],
+  camera: { target: [0, 0.4, 0.2], distance: 3.4, view: 'side', best: [2.6, 1.2, 2.0], bestTarget: [0, 0.35, 0.2] } });
+
+// power: broad jump, pogo hops, tuck jump
+const bjKeys = [K(0, [0, 0.95, 0], P(base, arms([0, 8, 0]))), K(0.4, [0, 0.95, 0], P(base, arms([60, 8, 0]))),
+  K(0.7, [0, squatY(90) + 0.02, -0.1], P(base, { pelvis: [40, 0, 0], neck: [-14, 0, 0] }, legs(80, 90, 24), arms([-60, 14, 0]))),
+  K(0.86, [0, 0.95, 0.12], P(base, { pelvis: [30, 0, 0] }, legs(10, 10, -30), arms([140, 10, 0]))),
+  K(1.06, [0, 1.25, 0.7], P(base, { pelvis: [10, 0, 0] }, legs(60, 90, -10), arms([120, 10, 0]))),
+  K(1.26, [0, 1.0, 1.3], P(base, { pelvis: [20, 0, 0] }, legs(100, 70, 20), arms([80, 10, 0]))),
+  K(1.38, [0, squatY(80) + 0.02, 1.62], P(base, { pelvis: [36, 0, 0] }, legs(80, 80, 24), arms([60, 10, 0]))),
+  K(2.1, [0, 0.95, 1.7], P(base, arms([0, 8, 0]))), K(2.8, [0, 0.95, 1.7], P(base, arms([0, 8, 0])))];
+const broadJump = spec({ title: 'Broad jump', duration: 2.8, keyframes: bjKeys, plants: [...feet(0, 0.88, 0.13, 0, { heel: 0, heelTo: 0.12 }), ...feet(1.36, 2.8, 0.13, 1.75)],
+  summary: 'Swing the arms back, load the hips, then jump as far forward as possible and stick the landing in a quarter squat. Horizontal power for running tumbling and hurdles.',
+  moments: [{ t: 0.7, label: 'Load', note: 'Arms back, hips back, chest over the knees.' }, { t: 1.38, label: 'Stick', note: 'Land soft on both feet, knees over toes, hold it for two seconds before the next rep.', key: true }],
+  camera: { target: [0, 0.9, 0.8], distance: 4.6, view: 'side', best: [3.6, 1.5, 3.2], bestTarget: [0, 0.9, 0.8], follow: false } });
+const pogoKeys = (() => { const o = [K(0, [0, 0.95, 0], P(base, arms([10, 10, 0], 80)))]; let t = 0.4; o.push(K(t, [0, 0.95, 0], P(base, arms([10, 10, 0], 80))));
+  for (let i = 0; i < 8; i++) { o.push(K(t + 0.1, [0, 1.1, 0], P(base, legs(0, 2, -30), arms([10, 10, 0], 80))), K(t + 0.2, [0, 0.95, 0], P(base, legs(4, 6, -10), arms([10, 10, 0], 80))), K(t + 0.25, [0, 0.93, 0], P(base, legs(8, 12, 4), arms([10, 10, 0], 80)))); t += 0.3; }
+  o.push(K(t + 0.5, [0, 0.95, 0], P(base, arms([4, 10, 0], 6)))); return { keys: o, end: t + 0.5 }; })();
+const pogoPlants = []; for (let i = 0; i < 8; i++) { const t = 0.4 + i * 0.3; pogoPlants.push(...feet(t + 0.17, t + 0.3, 0.12, 0, { heel: 0.08, heelTo: 0.04 })); }
+const pogo = spec({ title: 'Pogo hops', duration: pogoKeys.end, keyframes: pogoKeys.keys, plants: [...feet(0, 0.42, 0.12), ...pogoPlants, ...feet(pogoKeys.end - 0.3, pogoKeys.end, 0.12)],
+  summary: 'Quick, small hops on the balls of the feet with stiff ankles and nearly straight knees, spending as little time on the floor as possible. Trains the springy ankles that power back handsprings and rebounds.',
+  moments: [{ t: 1.0, label: 'Bounce', note: 'Stay on the balls of the feet, heels never touch, knees almost straight. Quick off the floor like it is hot.', key: true }],
+  camera: { target: [0, 0.8, 0], distance: 3.6, view: 'side', best: [2.8, 1.2, 2.4], bestTarget: [0, 0.7, 0] } });
+const tjKeys = (() => { const o = [K(0, [0, 0.95, 0], P(base, arms([0, 8, 0])))]; let t = 0.4;
+  for (let i = 0; i < 2; i++) { o.push(K(t, [0, 0.95, 0], P(base, arms([0, 8, 0]))), K(t + 0.25, [0, squatY(70), -0.04], P(base, { pelvis: [26, 0, 0] }, legs(60, 70, 20), arms([-40, 10, 0]))),
+    K(t + 0.42, [0, 1.05, 0], P(base, legs(0, 2, -30), arms([150, 10, 0]))), K(t + 0.58, [0, 1.42, 0], P(base, { pelvis: [-10, 0, 0] }, legs(120, 140, -30), arms([90, 10, 0], 40))),
+    K(t + 0.74, [0, 1.1, 0], P(base, legs(10, 10, -30), arms([60, 10, 0]))), K(t + 0.86, [0, squatY(60), 0], P(base, { pelvis: [20, 0, 0] }, legs(50, 60, 20), arms([40, 10, 0])))); t += 1.5; }
+  o.push(K(t, [0, 0.95, 0], P(base, arms([0, 8, 0])))); return { keys: o, end: t }; })();
+const tuckJump = spec({ title: 'Tuck jump', duration: tjKeys.end, keyframes: tjKeys.keys, plants: [0.4, 1.9].flatMap(t => [...feet(t - 0.4 + (t > 1 ? 0.4 : 0), t + 0.4, 0.13), ...feet(t + 0.8, t + 1.5, 0.13)]),
+  summary: 'Jump straight up and pull the knees to the chest at the top, then open and land softly. Explosive hip flexors and fast knee drive for jumps, and a quick check of landing control.',
+  moments: [{ t: 0.98, label: 'Tuck', note: 'Knees come up to the chest, not the chest down to the knees. Open before the landing.', key: true }],
+  camera: { target: [0, 1.0, 0], distance: 4.0, view: 'side', best: [3.0, 1.4, 2.6], bestTarget: [0, 0.9, 0] } });
+
+// tumbler prep: wrist rocks; flexibility: straddle stretch
+const WR0 = P(base, { pelvis: [88, 0, 0], neck: [-60, 0, 0], hipL: [90, 6, 0], hipR: [90, 6, 0], kneeL: [90, 0, 0], kneeR: [90, 0, 0], ankleL: [-40, 0, 0], ankleR: [-40, 0, 0] }, arms([88, 12, 0], 2));
+const WR1 = P(WR0, { hipL: [70, 6, 0], hipR: [70, 6, 0] }, arms([62, 12, 0], 2));
+const wrist = spec({ title: 'Wrist rocks', duration: 6.0, keyframes: [0, 0.4, 1.4, 2.4, 3.4, 4.4, 5.4, 6.0].map((t, i) => K(t, i % 2 && i < 7 ? [0, 0.52, 0.16] : [0, 0.52, 0], i % 2 && i < 7 ? WR1 : WR0)),
+  contacts: hands(0.6, 0, 6.0, 0, 0.18),
+  summary: 'On hands and knees with fingers spread, rock the shoulders forward past the hands and back, slowly, to warm up and strengthen the wrists. Wrists take the hardest hits in back handsprings; prepare them before every tumbling session.',
+  moments: [{ t: 1.4, label: 'Rock forward', note: 'Shoulders past the fingertips, arms straight, palms flat. Ten slow rocks, then turn the fingers back and repeat gently.', key: true }],
+  camera: { target: [0, 0.4, 0.3], distance: 3.2, view: 'side', best: [2.4, 1.2, 2.0], bestTarget: [0, 0.35, 0.3] } });
+const STR0 = P(base, { pelvis: [10, 0, 0] }, { hipL: [46, 98, 90], hipR: [46, 98, 90], ankleL: [-30, 0, 0], ankleR: [-30, 0, 0] }, arms([150, 20, 0], 4));
+const STR1 = P(base, { pelvis: [46, 0, 0], spine: [12, 0, 0], chest: [10, 0, 0], neck: [6, 0, 0] }, { hipL: [38, 118, 90], hipR: [38, 118, 90], ankleL: [-30, 0, 0], ankleR: [-30, 0, 0] }, arms([120, 14, 0], 4));
+const straddle = spec({ title: 'Straddle stretch', duration: 6.0, keyframes: [K(0, [0, 0.12, 0], STR0), K(0.6, [0, 0.12, 0], STR0), K(1.8, [0, 0.12, 0.02], STR1), K(5.0, [0, 0.12, 0.02], STR1), K(6.0, [0, 0.12, 0], STR0)],
+  summary: 'Sit with the legs wide and straight, knees and toes pointing up, then walk the hands forward and fold from the hips with a long back. The flexibility behind a high toe touch.',
+  moments: [{ t: 3, label: 'Fold', note: 'Fold from the hips, not the back; kneecaps face the ceiling. Hold 30 to 45 seconds and breathe.', key: true }],
+  camera: { target: [0, 0.3, 0.3], distance: 3.4, view: 'front', best: [1.8, 1.4, 2.8], bestTarget: [0, 0.25, 0.3] } });
+
 // ---------------- the library ----------------
 // focus: legs | arms | core | mobility. equip: none | band | db | box | mb | bar | gym. dose: reps | power | hold
 export const EXERCISES = [
@@ -267,6 +384,20 @@ export const EXERCISES = [
   { id: 'pike', spec: pike, focus: ['mobility'], equip: 'none', dose: 'hold', muscles: 'Hamstrings', cues: ['Fold from the hips', 'Long back, straight knees', 'Sink a little each breath'] },
   { id: 'hip-flexor', spec: hipFlexor, focus: ['mobility', 'legs'], equip: 'none', dose: 'hold', muscles: 'Hip flexors', cues: ['Front shin vertical', 'Squeeze the back glute', 'Tuck the tailbone'], perSide: true },
   { id: 'puppy', spec: puppy, focus: ['mobility', 'arms'], equip: 'none', dose: 'hold', muscles: 'Shoulders, lats', cues: ['Hips over the knees', 'Arms straight', 'Let the chest sink'] },
+  { id: 'plank', spec: plank, focus: ['core'], equip: 'none', dose: 'hold', muscles: 'Core, shoulders', cues: ['Elbows under shoulders', 'One straight line', 'Glutes and abs tight'] },
+  { id: 'side-plank', spec: sidePlank, focus: ['core'], equip: 'none', dose: 'hold', muscles: 'Side core, hips', cues: ['Elbow under shoulder', 'Hips high and forward', 'Switch sides'], perSide: true },
+  { id: 'dead-bug', spec: deadBug, focus: ['core'], equip: 'none', dose: 'reps', muscles: 'Deep core', cues: ['Low back stays down', 'Opposite arm and leg', 'Slow and controlled'], perSide: true },
+  { id: 'v-up', spec: vUp, focus: ['core'], equip: 'none', dose: 'reps', muscles: 'Abs, hip flexors', cues: ['Legs straight together', 'Reach past the shins', 'Lower slowly'] },
+  { id: 'sl-bridge', spec: slBridge, focus: ['legs', 'core'], equip: 'none', dose: 'reps', muscles: 'Glutes, hamstrings', cues: ['Push through the heel', 'Hips level', 'Squeeze at the top'], perSide: true },
+  { id: 'split-squat', spec: splitSquat, focus: ['legs'], equip: 'box', dose: 'reps', muscles: 'Quads, glutes, balance', cues: ['Back foot on the box', 'Straight down, chest tall', 'Drive through front heel'], perSide: true },
+  { id: 'step-up', spec: stepUp, focus: ['legs'], equip: 'box', dose: 'reps', muscles: 'Quads, glutes, balance', cues: ['Whole foot on the box', 'Drive with the top leg', 'Step down slowly'], perSide: true },
+  { id: 'wall-sit', spec: wallSit, focus: ['legs'], equip: 'none', dose: 'hold', muscles: 'Quads, endurance', cues: ['Back flat on the wall', 'Thighs level', 'Knees over ankles'] },
+  { id: 'nordic', spec: nordic, focus: ['legs'], equip: 'none', dose: 'slow', muscles: 'Hamstrings', cues: ['Heels held down', 'Straight line knees to head', 'Lower as slowly as you can'], coach: true },
+  { id: 'broad-jump', spec: broadJump, focus: ['legs'], equip: 'none', dose: 'power', muscles: 'Jump power', cues: ['Arms back, hips back', 'Jump out and up', 'Stick the landing'] },
+  { id: 'pogo', spec: pogo, focus: ['legs'], equip: 'none', dose: 'hold', muscles: 'Ankles, calves', cues: ['Balls of the feet', 'Stiff ankles', 'Quick off the floor'] },
+  { id: 'tuck-jump', spec: tuckJump, focus: ['legs', 'core'], equip: 'none', dose: 'power', muscles: 'Jump power, hip flexors', cues: ['Jump straight up', 'Knees to chest', 'Land soft'] },
+  { id: 'wrist-rocks', spec: wrist, focus: ['mobility', 'arms'], equip: 'none', dose: 'hold', muscles: 'Wrists, forearms', cues: ['Fingers spread', 'Shoulders past the hands', 'Slow rocks'] },
+  { id: 'straddle', spec: straddle, focus: ['mobility', 'legs'], equip: 'none', dose: 'hold', muscles: 'Hamstrings, inner thighs', cues: ['Legs wide and straight', 'Kneecaps up', 'Fold from the hips'] },
 ];
 export const EQUIP = { none: 'Bodyweight', band: 'Band', db: 'Dumbbells', box: 'Box', mb: 'Med ball', bar: 'Pull-up bar', gym: 'Barbell' };
 export const FOCUS = { legs: 'Legs', arms: 'Arms and shoulders', core: 'Back and core', mobility: 'Flexibility and mobility' };

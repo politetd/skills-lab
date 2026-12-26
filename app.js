@@ -326,6 +326,7 @@ function render() {
   if (parent) { const t = parent.title, name = typeof t === 'function' ? t() : t; $('#backBtn').setAttribute('aria-label', 'Back to ' + name); $('#backBtn').title = 'Back to ' + name; }
   if (!info.screen.startsWith('vid')) vctx.leaveVideo();
   if (mv && !info.screen.startsWith('mv')) mv.leave();
+  if (info.premier) setTimeout(bgToggle, 0);
   if (!info.premier) premierEntered = null; // coming back to a premier sim later plays it from the top again
   if (info.screen === 'vidup' || info.screen === 'vidplay') vid.show(info);
   else if (info.screen === 'vidwait') showVideoWait(info);
@@ -1106,6 +1107,16 @@ function showDrills() {
     const play = el('a', 'btn cta', 'Play all steps'); play.href = '#premier-' + g.steps[0]; play.onclick = () => { drillAuto = true; };
     card.append(ol, play); host.append(card);
   });
+}
+// Gym / Studio: show the athlete in the Cheer Society gym or on a plain light backdrop
+function bgToggle() {
+  const slot = document.querySelector('section[data-screen]:not([hidden]) .stageslot'); if (!slot) return;
+  let t = slot.querySelector('.bgtoggle');
+  if (!t) { t = el('div', 'bgtoggle'); t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'Background');
+    for (const [v, lab] of [['gym', 'Gym'], ['studio', 'Studio']]) { const b = el('button', null, lab); b.type = 'button'; b.dataset.v = v;
+      b.onclick = () => { if (SpecScene.backdrop === v) return; SpecScene.backdrop = v; try { localStorage.setItem('cs.backdrop', v); } catch (e) {} spec.spec = null; render(); }; t.append(b); }
+    slot.append(t); }
+  t.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === SpecScene.backdrop)));
 }
 // ---------- Tumbling and Stunts by level (cheer lab) ----------
 let LVL = (() => { try { const v = +localStorage.getItem('cs.level'); return v >= 1 && v <= 6 ? v : 1; } catch (e) { return 1; } })();

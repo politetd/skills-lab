@@ -45,7 +45,7 @@ export const SPRINT_START = {
   title: 'Sprint start: first five steps', sport: 'Performance',
   summary: 'A two-point start and the first five steps of acceleration. The whole body leans forward about 45 degrees and rises a little with each step; each foot lands just under or behind the hips and pushes back and down. Steps get longer (about 1.0 m to 1.4 m) and ground contacts get shorter (0.20 s to 0.14 s) as speed builds.',
   duration: END,
-  environment: { surface: 'field', lines: [{ from: [-1.2, 0.35], to: [1.2, 0.35] }, { from: [-1.2, 9.14 + 0.35], to: [1.2, 9.14 + 0.35] }, { from: [-1.2, 0.35], to: [-1.2, 10] }, { from: [1.2, 0.35], to: [1.2, 10] }] },
+  environment: { surface: 'gym', lines: [], fixtures: [[-1, 0.35], [1, 0.35], [-1, 9.49], [1, 9.49]].map(([x, z]) => ({ type: 'cone', pos: [x, 0, z], height: 0.3, color: '#f2c418' })) }, // start and 10-yard cones on the gym turf
   figure: PERF_FIGURE,
   keyframes,
   steps,

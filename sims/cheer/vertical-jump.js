@@ -2,7 +2,7 @@
 import { K, P, STAND, squatY, arcY } from './kit.js';
 
 export const PERF_FIGURE = { shirt: '#2b2f36', pants: '#14171c', shorts: true, sleeveless: false, bow: true, hair: '#4a2f1d', bowColor: '#39ff6a' };
-export const GYM = { surface: 'wood', lines: [{ from: [-5, -5], to: [5, -5] }, { from: [-5, 5], to: [5, 5] }, { from: [-5, -5], to: [-5, 5] }, { from: [5, -5], to: [5, 5] }] };
+export const GYM = { surface: 'gym', lines: [] }; // the Cheer Society gym's weight area (lib/csgym.js)
 
 const RISE = 0.45;                                            // 45 cm: a strong jump for a trained high-school athlete
 const T_OFF = 1.0, AIR = 2 * Math.sqrt(2 * RISE / 9.81), T_LAND = +(T_OFF + AIR).toFixed(3), T_PEAK = +(T_OFF + AIR / 2).toFixed(3);
