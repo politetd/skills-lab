@@ -138,39 +138,45 @@ function walkover({ barrel = false } = {}) {
   return [
     K(0, [0, 0.95, 0], P(base, arms([178, 4, 0]))), K(0.3, [0, 0.95, 0], P(base, arms([178, 4, 0]))),
     // the right leg lifts in front as the chest lifts and the arms reach back
-    K(0.7, [0, 0.95, 0.02], P(base, { pelvis: [-6, 0, 0], chest: [-12, 0, 0], neck: [-8, 0, 0], hipR: [56, 2, 0], ankleR: [-40, 0, 0] }, arms([182, 4, 0]))),
-    K(1.1, [0, 0.9, 0.14], arch(-52, { hipL: [-28, 2, 0], kneeL: [8, 0, 0], hipR: [76, 2, 0], ankleR: [-40, 0, 0] })),
-    K(1.4, [0, 0.82, -0.12 - k], arch(-118, { hipL: [-22, 2, 0], kneeL: [16, 0, 0], hipR: [84, 2, 0], ankleR: [-40, 0, 0] })),
+    K(0.7, [0, 0.95, 0.03], P(base, { pelvis: [-6, 0, 0], chest: [-12, 0, 0], neck: [-8, 0, 0], hipR: [70, 2, 0], ankleR: [-40, 0, 0] }, arms([182, 4, 0]))),
+    // the hips push forward and the back arches in a smooth curve, head going back last, eyes finding the floor
+    K(0.95, [0, 0.94, 0.12], P(base, { pelvis: [-22, 0, 0], spine: [-14, 0, 0], chest: [-18, 0, 0], neck: [-14, 0, 0], hipL: [-18, 2, 0], hipR: [78, 2, 0], ankleR: [-40, 0, 0] }, arms([184, 4, 0]))),
+    K(1.15, [0, 0.9, 0.12], arch(-56, { hipL: [-28, 2, 0], kneeL: [8, 0, 0], hipR: [82, 2, 0], ankleR: [-40, 0, 0] })),
+    K(1.32, [0, 0.84, -0.02 - k], arch(-96, { hipL: [-24, 2, 0], kneeL: [14, 0, 0], hipR: [86, 2, 0], ankleR: [-40, 0, 0] })),
+    K(1.46, [0, 0.84, -0.16 - k], arch(-126, { hipL: [-20, 2, 0], kneeL: [16, 0, 0], hipR: [90, 2, 0], ankleR: [-40, 0, 0] })),
     // through the split handstand, shoulders over the hands
-    K(1.7, [0, 1.02, HZ + 0.1], P(base, { pelvis: [-188, 0, 0], spine: [-12, 0, 0], chest: [-12, 0, 0], neck: [-22, 0, 0] }, { hipR: [86, 2, 0], hipL: [-34, 2, 0], ankleL: [-40, 0, 0], ankleR: [-30, 0, 0] }, arms([182, 4, 0]))),
-    K(2.0, [0, 0.97, HZ - 0.24], P(base, { pelvis: [-238, 0, 0], spine: [-4, 0, 0] }, { hipR: [64, 2, 0], kneeR: [6, 0, 0], hipL: [-30, 2, 0], ankleL: [-40, 0, 0] }, arms([182, 4, 0]))),
-    K(2.18, [0, 0.93, HZ - 0.36], P(base, { pelvis: [-290, 0, 0] }, { hipR: [60, 2, 0], kneeR: [12, 0, 0], hipL: [-24, 2, 0], ankleL: [-40, 0, 0] }, arms([176, 4, 0]))),
-    K(2.36, [0, 0.9, HZ - 0.4], P(base, { pelvis: [-334, 0, 0] }, { hipR: [30, 2, 0], kneeR: [20, 0, 0], hipL: [-20, 2, 0], ankleL: [-30, 0, 0] }, arms([174, 4, 0]))),
-    K(2.65, [0, 0.9, HZ - 0.38], P(base, { pelvis: [-360, 0, 0], hipR: [-18, 2, 0], hipL: [34, 2, 0], kneeL: [20, 0, 0] }, arms([176, 4, 0]))),
+    K(1.72, [0, 1.0, HZ + 0.08], P(base, { pelvis: [-186, 0, 0], spine: [-14, 0, 0], chest: [-14, 0, 0], neck: [-22, 0, 0] }, { hipR: [92, 2, 0], hipL: [-36, 2, 0], ankleL: [-40, 0, 0], ankleR: [-30, 0, 0] }, arms([182, 4, 0]))),
+    // the lead leg reaches for the floor while the hands stay down and the back stays arched
+    K(1.96, [0, 0.95, HZ - 0.18], P(base, { pelvis: [-226, 0, 0], spine: [-16, 0, 0], chest: [-18, 0, 0], neck: [-18, 0, 0] }, { hipR: [80, 2, 0], kneeR: [4, 0, 0], hipL: [-34, 2, 0], ankleL: [-40, 0, 0], ankleR: [-20, 0, 0] }, arms([184, 4, 0]))),
+    K(2.14, [0, 0.9, HZ - 0.28], P(base, { pelvis: [-244, 0, 0], spine: [-20, 0, 0], chest: [-24, 0, 0], neck: [-20, 0, 0] }, { hipR: [72, 2, 0], kneeR: [8, 0, 0], hipL: [-26, 2, 0], ankleL: [-40, 0, 0] }, arms([184, 4, 0]))),
+    // hands push off; the chest comes up last, through the arch, as the second leg comes down in front
+    K(2.4, [0, 0.9, HZ - 0.36], P(base, { pelvis: [-282, 0, 0], spine: [-18, 0, 0], chest: [-20, 0, 0], neck: [-12, 0, 0] }, { hipR: [58, 2, 0], kneeR: [14, 0, 0], hipL: [-20, 2, 0], ankleL: [-36, 0, 0] }, arms([180, 4, 0]))),
+    K(2.66, [0, 0.9, HZ - 0.4], P(base, { pelvis: [-322, 0, 0], spine: [-8, 0, 0], chest: [-8, 0, 0] }, { hipR: [34, 2, 0], kneeR: [20, 0, 0], hipL: [-16, 2, 0], ankleL: [-30, 0, 0] }, arms([176, 4, 0]))),
+    K(2.95, [0, 0.9, HZ - 0.38], P(base, { pelvis: [-356, 0, 0], hipR: [-10, 2, 0], hipL: [30, 2, 0], kneeL: [18, 0, 0] }, arms([176, 4, 0]))),
     K(3.6, [0, 0.9, HZ - 0.38], P(base, { pelvis: [-360, 0, 0], hipR: [-18, 2, 0], hipL: [34, 2, 0], kneeL: [20, 0, 0] }, arms([176, 4, 0]))),
   ].map(x => x);
 }
 const woPlants = HZ => [{ foot: 'L', pos: [0.08, 0], from: 0, to: 1.58, yaw: 2 }, { foot: 'R', pos: [-0.08, 0], from: 0, to: 0.5, yaw: -2 },
-  { foot: 'R', pos: [-0.09, HZ - 0.62], from: 2.0, to: 3.6, yaw: -2 }, { foot: 'L', pos: [0.09, HZ - 0.02], from: 2.55, to: 3.6, yaw: 2 }];
+  { foot: 'R', pos: [-0.09, HZ - 0.62], from: 2.08, to: 3.6, yaw: -2 }, { foot: 'L', pos: [0.09, HZ - 0.1], from: 2.85, to: 3.6, yaw: 2 }];
 const woMoments = [
   { t: 0.7, label: 'Leg up', note: 'Arms by the ears, one straight leg lifts in front.' },
   { t: 1.1, label: 'Arch', note: 'Push the hips forward over the standing foot and arch through the upper back, eyes finding the floor.', key: true },
   { t: 1.45, label: 'Hands', note: 'Hands reach the floor with straight arms while the front leg keeps rising.', key: true },
   { t: 1.75, label: 'Split', note: 'Pass through a split handstand, shoulders over the hands.' },
-  { t: 2.1, label: 'Step down', note: 'The lead foot lands first; the second leg comes down in front.' },
+  { t: 2.14, label: 'Step down', note: 'The lead foot lands first while the hands are still down; push off the floor and the chest comes up last, through the arch.' },
   { t: 2.8, label: 'Lunge', note: 'Finish in a lunge with the arms by the ears.' },
 ];
 const BARREL = { type: 'barrel', pos: [0, 0, -0.5], height: 0.6, width: 1.2, color: MAT2 };
 const overBarrel = {
   title: 'Back walkover over a barrel', sport: 'Cheer drill', duration: 3.6, environment: { ...FLOOR, fixtures: [BARREL] }, figure: CHEER_FIG,
   summary: 'The full walkover with a barrel behind the back. The barrel supports the arch and shows the athlete how far back the hands go, so the shape can be learned before the strength is all there.',
-  keyframes: walkover({ barrel: true }), plants: woPlants(-1.0), contacts: hands(-1.0, 1.36, 2.08), moments: woMoments,
+  keyframes: walkover({ barrel: true }), plants: woPlants(-1.0), contacts: hands(-1.0, 1.38, 2.34), moments: woMoments,
   camera: { target: [0, 0.7, -0.6], distance: 4.6, view: 'side', best: [3.8, 1.5, 0.6], bestTarget: [0, 0.7, -0.6], follow: false },
 };
 const walkoverSpec = {
   title: 'Back walkover', sport: 'Cheer', duration: 3.6, environment: FLOOR, figure: CHEER_FIG,
   summary: 'A back walkover: one leg lifts, the hips push forward as the back arches, the hands reach the floor, and the legs pass over one at a time through a split handstand to land in a lunge. Slow and controlled the whole way.',
-  keyframes: walkover(), plants: woPlants(-0.78), contacts: hands(-0.78, 1.36, 2.08), moments: woMoments,
+  keyframes: walkover(), plants: woPlants(-0.78), contacts: hands(-0.78, 1.38, 2.34), moments: woMoments,
   camera: { target: [0, 0.7, -0.5], distance: 4.6, view: 'side', best: [3.8, 1.5, 0.6], bestTarget: [0, 0.7, -0.5], follow: false },
 };
 

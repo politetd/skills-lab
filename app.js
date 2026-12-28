@@ -38,6 +38,8 @@ const bar = new PlaybackBar($('#barSlot'), clock, {
   format: (t, m) => (between(t, m) ? between(t, m)[1] + ' · ' : m ? (m.short || m.id || m.label) + ' · ' : '') + `${t.toFixed(2)}s` // "Name · time": the bar shows the name whole, in a fixed width
 });
 let active = null; // 'golf' | 'spec'
+import { initCoach } from './lib/coach.js';
+const coach = initCoach({ stage, spec, clock, THREE });
 window.__sf = { seek: t => { clock.pause(); clock.seek(t); }, spec, golf, clock, bar, stage, THREE, mvSubject: b => mvSubject(b), hit: () => { swingEntered = null; showSwing(null); } }; // test hook (dev screenshots)
 let lastT = -1, posedT = -1, glide = 0;
 stage.onFrame(dt => {
@@ -326,7 +328,7 @@ function render() {
   if (parent) { const t = parent.title, name = typeof t === 'function' ? t() : t; $('#backBtn').setAttribute('aria-label', 'Back to ' + name); $('#backBtn').title = 'Back to ' + name; }
   if (!info.screen.startsWith('vid')) vctx.leaveVideo();
   if (mv && !info.screen.startsWith('mv')) mv.leave();
-  if (info.premier) setTimeout(bgToggle, 0);
+  if (info.premier) setTimeout(() => { bgToggle(); const sl = document.querySelector('section[data-screen]:not([hidden]) .stageslot'); if (sl && spec.spec) coach.show(sl, info.premier, spec.spec); }, 0);
   if (!info.premier) premierEntered = null; // coming back to a premier sim later plays it from the top again
   if (info.screen === 'vidup' || info.screen === 'vidplay') vid.show(info);
   else if (info.screen === 'vidwait') showVideoWait(info);
@@ -618,7 +620,7 @@ function updateSetupHud() {
 }
 
 // ---------- camera + overlay buttons ----------
-const CAM_LABEL = { tq: 'Three-quarter', auto: 'Auto', face: 'Face-on', dtl: 'Down the line', target: 'From target', overhead: 'Overhead', impact: 'Impact cam', side: 'Left side', right: 'Right side', front: 'Front', behind: 'Behind', best: 'Best angle' };
+const CAM_LABEL = { tq: 'Three-quarter', auto: 'Auto', face: 'Face-on', dtl: 'Down the line', target: 'From target', overhead: 'Overhead', impact: 'Impact cam', side: 'Left side', right: 'Right side', front: 'Front', behind: 'Behind', best: 'Best angle', stage: 'Stage front' };
 function camRow(host, names, withAuto, onChange) {
   host.textContent = '';
   const btns = [];
@@ -1069,7 +1071,7 @@ function cutTo(cam) { // a preset name, or a close-up {pos, target}
   $('#simCams')._sync && $('#simCams')._sync();
 }
 let premierEntered = null;
-const premierCam = s => stage.presets.best ? 'best' : s.camera.view; // a sim can name its own opening angle
+const premierCam = s => stage.presets.stage ? 'stage' : stage.presets.best ? 'best' : s.camera.view; // a sim can name its own opening angle
 // ---------- skill drills: progressions of short drill sims, played one step at a time or straight through ----------
 const progOf = e => PROGRESSIONS.find(g => g.id === e.prog);
 let drillAuto = false, drillTimer = 0;
@@ -1113,7 +1115,7 @@ function bgToggle() {
   const slot = document.querySelector('section[data-screen]:not([hidden]) .stageslot'); if (!slot) return;
   let t = slot.querySelector('.bgtoggle');
   if (!t) { t = el('div', 'bgtoggle'); t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'Background');
-    for (const [v, lab] of [['gym', 'Gym'], ['studio', 'Studio']]) { const b = el('button', null, lab); b.type = 'button'; b.dataset.v = v;
+    for (const [v, lab] of [['gym', 'Gym'], ['showcase', 'Showcase']]) { /* Studio is set aside for now; the engine still supports it */ const b = el('button', null, lab); b.type = 'button'; b.dataset.v = v;
       b.onclick = () => { if (SpecScene.backdrop === v) return; SpecScene.backdrop = v; try { localStorage.setItem('cs.backdrop', v); } catch (e) {} spec.spec = null; render(); }; t.append(b); }
     slot.append(t); }
   t.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === SpecScene.backdrop)));
@@ -1445,11 +1447,11 @@ function showPremier(id, pos) {
   if (spec.spec !== s) spec.load(s);
   clock.setRange(0, s.duration); bar.setWarp(spec.warp());
   bar.setMarks(premierPositions(id).map(p => ({ t: p.t, label: p.name, kind: 'major', note: p.note, key: spec.keyMoment(p.t) })));
-  camRow($('#simCams'), [...(stage.presets.best ? ['best'] : []), 'side', 'right', 'front', 'behind', 'overhead'], false);
-  if (premierEntered !== id) { // first time in: play from the top at real speed. Tabs and positions keep the clock where it is.
+  camRow($('#simCams'), [...(stage.presets.stage ? ['stage'] : []), ...(stage.presets.best ? ['best'] : []), 'side', 'right', 'front', 'behind', 'overhead'], false);
+  if (premierEntered !== id) { // first time in: play from the top at 0.5x so the shapes can be seen. Tabs and positions keep the clock where it is.
     premierEntered = id; S.ptab = 'setup';
     curCam = premierCam(s); stage.goTo(curCam, { instant: true });
-    if (pos == null) { clock.seek(0); clock.setSpeed(1); clock.play(); }
+    if (pos == null) { clock.seek(0); clock.setSpeed(0.5); clock.play(); }
   }
   $('#simCams')._sync(); stageVideoLink('premier-' + id); drillCap(id); countCap(id);
   if (pos != null) {
@@ -1491,8 +1493,8 @@ function renderPremierPanel(id) {
   } else { const c = premierChat(); c.setKey('premier-' + id); body.append(c.el); }
   const row = el('div', 'btnrow');
   const again = el('button', 'btn cta'); again.type = 'button'; again.innerHTML = icon('M12 5a7 7 0 1 1-6.6 4.7') + 'Play from the start';
-  again.onclick = () => { curCam = premierCam(s); stage.goTo(curCam); $('#simCams')._sync(); clock.seek(0); clock.setSpeed(1); clock.play(); };
-  const slow = el('button', 'btn'); slow.type = 'button'; slow.textContent = 'Watch at 0.25x'; slow.onclick = () => { clock.seek(0); clock.setSpeed(0.25); clock.play(); };
+  again.onclick = () => { curCam = premierCam(s); stage.goTo(curCam); $('#simCams')._sync(); clock.seek(0); clock.setSpeed(0.5); clock.play(); };
+  const slow = el('button', 'btn'); slow.type = 'button'; slow.textContent = 'Watch at real speed'; slow.onclick = () => { clock.seek(0); clock.setSpeed(1); clock.play(); };
   // play from the start and slow motion live in the playback bar, so the panel no longer repeats them
 }
 function renderPremierPosition(id, i) {
@@ -1513,10 +1515,10 @@ function showSim(i) {
   useScene('spec'); mountStage('sim'); $('#barSlot2').append(bar.el);
   if (spec.spec !== s) spec.load(s);
   clock.setRange(0, s.duration); bar.setWarp(spec.warp()); bar.setMarks(spec.marks());
-  const best = stage.presets.best ? ['best'] : []; // a sim can name its own opening angle
+  const best = [...(stage.presets.stage ? ['stage'] : []), ...(stage.presets.best ? ['best'] : [])]; // the Showcase stage view first, then a sim's own opening angle
   camRow($('#simCams'), [...best, 'side', 'right', 'front', 'behind', 'overhead'], false);
   curCam = best[0] || openSide(s); stage.goTo(curCam, { instant: true }); $('#simCams')._sync(); // a Claude-built side view opens on the athlete's chest side
-  clock.seek(0); clock.setSpeed(1); clock.play();
+  clock.seek(0); clock.setSpeed(0.5); clock.play();
   if (S.openView) { applyView(S.openView); S.openView = null; }
   const p = $('#simPanel'); p.textContent = '';
   const here = $('#crumbs .here'); if (here && route === 'sim-' + i) here.textContent = s.title; // a chat rebuild or its undo re-renders in place, so the breadcrumb follows the new title
