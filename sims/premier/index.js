@@ -18,6 +18,9 @@ import { SPRINT_START } from '../cheer/sprint-start.js';
 import { AGILITY_CUT } from '../cheer/agility-cut.js';
 import { EXERCISES, EQUIP } from '../perf/exercises.js';
 import { TUMBLING, STUNTS, resolveSpec } from '../cheer/levels.js';
+import { BASKETS } from '../cheer/baskets.js';
+import { JUMPS } from '../cheer/jumps.js';
+import { withMore } from '../cheer/drills-more.js';
 
 // Which lab this page is: the cheer skills lab or the sports performance lab (index.html <meta name="cs:lab">).
 export const LAB = (typeof document !== 'undefined' && document.querySelector('meta[name="cs:lab"]')?.content) === 'performance' ? 'performance' : 'cheer';
@@ -40,11 +43,12 @@ const LIST = [
 // Skill drills: progressions of short drill sims (hidden from the top bar; reached from the Drills screen).
 // The last step of a progression can be one of the full skills above.
 export const PROGRESSIONS = [
-  { id: 'bhs', title: 'Back handspring in 5 steps', blurb: 'From jumping back onto a mat stack to the full standing handspring.', drills: BHS_DRILLS, finish: 'back-handspring', finishTitle: 'Back handspring' },
-  { id: 'tuck', title: 'Standing tuck in 5 drills', blurb: 'From a tall jump to a mat stack to the full standing back tuck.', drills: TUCK_DRILLS },
-  { id: 'toe', title: 'Toe touch in 5 steps', blurb: 'Flexibility and strength on the floor, then the jump prep, then the full toe touch.', drills: TOE_DRILLS, finish: 'toe-touch', finishTitle: 'Toe touch jump' },
-  { id: 'wo', title: 'Back walkover in 5 steps', blurb: 'From bridge rocks to a back walkover on the floor.', drills: WALKOVER_DRILLS },
+  { id: 'bhs', title: 'Back handspring', blurb: 'From body shapes and bridges to jumping back onto a mat stack, then the full standing handspring.', drills: withMore('bhs', BHS_DRILLS), finish: 'back-handspring', finishTitle: 'Back handspring' },
+  { id: 'tuck', title: 'Standing tuck', blurb: 'From pogo jumps and tuck jumps to a mat stack, then the full standing back tuck.', drills: withMore('tuck', TUCK_DRILLS) },
+  { id: 'toe', title: 'Toe touch', blurb: 'Flexibility and strength on the floor, easier jumps, then the full toe touch.', drills: withMore('toe', TOE_DRILLS), finish: 'toe-touch', finishTitle: 'Toe touch jump' },
+  { id: 'wo', title: 'Back walkover', blurb: 'From shoulder stretches and bridges to a back walkover on the floor.', drills: withMore('wo', WALKOVER_DRILLS) },
 ].filter(g => g.drills.length && LAB === 'cheer');
+for (const g of PROGRESSIONS) g.title += ` in ${g.drills.length + (g.finish ? 1 : 0)} steps`;
 const drillPanel = d => ({ setup: [{ k: 'Coaching cues', v: d.cues.map((c, i) => `${i + 1}. ${c}.`).join('  ') }, { k: 'Safety', v: 'Work through the progression with a coach. Move to the next step only when this one is clean, and use mats and a spot for anything upside down.' }] });
 for (const g of PROGRESSIONS) {
   g.steps = [];
@@ -56,6 +60,8 @@ const lvlPanel = (x, kind) => ({ setup: [{ k: 'Level', v: `Level ${x.level}` + (
 if (LAB === 'cheer') {
   for (const x of TUMBLING) LIST.push({ id: 't-' + x.id, spec: resolveSpec(x.spec), group: 'lvl', parentRoute: 'tumbling', sport: 'Cheer', title: x.name, tag: `Level ${x.level}`, noVideo: true, panel: lvlPanel(x, x.kind === 'standing' ? 'standing tumbling' : 'running tumbling') });
   for (const x of STUNTS) LIST.push({ id: 's-' + x.id, spec: resolveSpec(x.spec), group: 'lvl', parentRoute: 'stunts', sport: 'Cheer', title: x.name, tag: `Level ${x.level}`, noVideo: true, panel: lvlPanel(x, 'stunt') });
+  for (const x of BASKETS) LIST.push({ id: 'b-' + x.id, spec: resolveSpec(x.spec), group: 'lvl', parentRoute: 'baskets', sport: 'Cheer', title: x.name, tag: `Level ${x.level}`, noVideo: true, panel: lvlPanel(x, 'stunt') });
+  for (const x of JUMPS) if (!x.premier) LIST.push({ id: 'j-' + x.id, spec: x.spec, group: 'lvl', parentRoute: 'jumps', sport: 'Cheer', title: x.name, tag: 'Jump', noVideo: true, panel: { setup: [{ k: 'Coaching', v: 'Every jump uses the same prep: high V, clasp, whip and dip, then jump straight up. Only the shape at the top changes. Snap the legs together before you land.' }, { k: 'Before you try it', v: 'Stretch first, and work the shape on the floor and off a panel mat before full jumps.' }] } });
 }
 // Performance exercises: hidden from the top bar, reached from the Program and Exercises screens.
 const DOSE_NOTE = { slow: 'Slow lowering: a few reps, each one lowered as slowly as you can with full effort. Rest fully between sets; muscles will be sore the first week.', reps: 'Strength: controlled reps, about 2 seconds down and 1 up. Stop a set with 1 or 2 good reps left in the tank.', power: 'Power: every rep fast and explosive with full rest between sets. Stop the set as soon as reps slow down or get sloppy.', hold: 'Hold: work up to the time in the plan, breathing the whole way. Stop when the shape breaks.' };

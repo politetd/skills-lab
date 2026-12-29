@@ -17,6 +17,8 @@ import { PREMIER, PROGRESSIONS, LAB } from './sims/premier/index.js';
 import { EXERCISES, EQUIP } from './sims/perf/exercises.js';
 import { KITS, FOCI, buildProgram, programText } from './sims/perf/program.js';
 import { TUMBLING, STUNTS, LEVELS } from './sims/cheer/levels.js';
+import { BASKETS } from './sims/cheer/baskets.js';
+import { JUMPS } from './sims/cheer/jumps.js';
 import { composePass, PASS_NAMES } from './sims/cheer/pass.js';
 import { composeRoutine, BLOCKS, BEAT } from './sims/cheer/routine.js';
 import { initUniform } from './lib/uniform.js';
@@ -186,9 +188,11 @@ const ROUTES = {
   program: { title: 'Training program', parent: null, screen: 'program' },
   tumbling: { title: 'Tumbling by level', parent: null, screen: 'levels', kind: 'tumbling' },
   stunts: { title: 'Stunts by level', parent: null, screen: 'levels', kind: 'stunts' },
+  baskets: { title: 'Baskets by level', parent: null, screen: 'levels', kind: 'baskets' },
+  jumps: { title: 'Jumps', parent: null, screen: 'levels', kind: 'jumps' },
   exercises: { title: 'Exercises', parent: null, screen: 'exercises' },
 };
-if (LAB !== 'performance') { delete ROUTES.program; delete ROUTES.exercises; } else { delete ROUTES.tumbling; delete ROUTES.stunts; }
+if (LAB !== 'performance') { delete ROUTES.program; delete ROUTES.exercises; } else { delete ROUTES.tumbling; delete ROUTES.stunts; delete ROUTES.baskets; delete ROUTES.jumps; }
 // Fix my swing loads on demand: its code is fetched the first time one of its screens is opened
 // (and the pose model later still, when a clip is analysed), so the hub and the labs start without it.
 const VID_ROUTE = /^golf-video(-play|-pos-\w+)?$/;
@@ -274,7 +278,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.
 // the app bar: one tab per sim plus the two tools, the current one marked
 function markNav(r) {
   const hit = PREMIER.find(p => r === 'premier-' + p.id || r.startsWith('premier-' + p.id + '-'));
-  const k = /^(build|sim-)/.test(r) ? 'build' : r === 'drills' || (hit && hit.prog) ? 'drills' : r === 'program' ? 'program' : r === 'team' ? 'team' : r === 'tumbling' || (hit && hit.parentRoute === 'tumbling') ? 'tumbling' : r === 'stunts' || (hit && hit.parentRoute === 'stunts') ? 'stunts' : r === 'exercises' || (hit && hit.group === 'ex') ? 'exercises' : ((hit || {}).id || '');
+  const k = /^(build|sim-)/.test(r) ? 'build' : r === 'drills' || (hit && hit.prog) ? 'drills' : r === 'program' ? 'program' : r === 'team' ? 'team' : r === 'tumbling' || (hit && hit.parentRoute === 'tumbling') ? 'tumbling' : r === 'stunts' || (hit && hit.parentRoute === 'stunts') ? 'stunts' : r === 'baskets' || (hit && hit.parentRoute === 'baskets') ? 'baskets' : r === 'jumps' || (hit && hit.parentRoute === 'jumps') || (hit && hit.id === 'toe-touch') ? 'jumps' : r === 'exercises' || (hit && hit.group === 'ex') ? 'exercises' : ((hit || {}).id || '');
   document.querySelectorAll('#appNav a').forEach(a => { if (a.dataset.k === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 // ---------- sport picker: the screen title opens a menu of every sim ----------
@@ -1125,25 +1129,34 @@ let LVL = (() => { try { const v = +localStorage.getItem('cs.level'); return v >
 function showLevels(kind) {
   clock.pause();
   const host = $('#lvlHost'); if (!host) return; host.textContent = '';
-  const tum = kind === 'tumbling', list = tum ? TUMBLING : STUNTS;
-  const head = el('div', 'drillintro'); head.append(el('h1', null, tum ? 'Tumbling by level' : 'Stunts by level'),
-    el('p', 'muted', tum ? 'Pick your level to see its tumbling skills. Tap any skill to watch it in 3D from any angle, slowed down, with coaching notes.' : 'Pick your level to see its stunts, with two bases, a back spot and a flyer. Tap any stunt to watch it in 3D from any angle, slowed down, with coaching notes.'));
+  if (kind === 'jumps') return showJumps(host);
+  const tum = kind === 'tumbling', bsk = kind === 'baskets', list = tum ? TUMBLING : bsk ? BASKETS : STUNTS;
+  if (bsk && LVL < 2) LVL = 2;
+  const head = el('div', 'drillintro'); head.append(el('h1', null, tum ? 'Tumbling by level' : bsk ? 'Baskets by level' : 'Stunts by level'),
+    el('p', 'muted', bsk ? 'Basket tosses start at Level 2. Pick your level to see its baskets, with two bases, a back spot and a flyer. Tap any basket to watch it in 3D from any angle, slowed down, with coaching notes.' : tum ? 'Pick your level to see its tumbling skills. Tap any skill to watch it in 3D from any angle, slowed down, with coaching notes.' : 'Pick your level to see its stunts, with two bases, a back spot and a flyer. Tap any stunt to watch it in 3D from any angle, slowed down, with coaching notes.'));
   host.append(head);
   const tabs = el('div', 'lvltabs'); tabs.setAttribute('role', 'tablist');
-  LEVELS.forEach(n => { const b = el('button', null); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === LVL ? 'true' : 'false'); b.append(el('small', null, 'Level'), el('b', null, String(n)));
+  LEVELS.filter(n => !bsk || n >= 2).forEach(n => { const b = el('button', null); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === LVL ? 'true' : 'false'); b.append(el('small', null, 'Level'), el('b', null, String(n)));
     b.onclick = () => { LVL = n; try { localStorage.setItem('cs.level', String(n)); } catch (e) {} showLevels(kind); }; tabs.append(b); });
   host.append(tabs);
-  const card = x => { const a = el('a', 'lvlcard'); a.href = `#premier-${tum ? 't' : 's'}-${x.id}`; a.append(el('b', null, x.name), el('span', null, 'Watch in 3D →')); return a; };
+  const card = x => { const a = el('a', 'lvlcard'); a.href = `#premier-${tum ? 't' : bsk ? 'b' : 's'}-${x.id}`; a.append(el('b', null, x.name), el('span', null, 'Watch in 3D →')); return a; };
   const mine = list.filter(x => x.level === LVL);
   const body = el('div', 'lvlbody');
   if (tum) for (const k of ['standing', 'running']) { const col = el('section', 'lvlcol'); col.append(el('h2', null, k === 'standing' ? 'Standing tumbling' : 'Running tumbling'));
     const g = el('div', 'lvlgrid'); mine.filter(x => x.kind === k).forEach(x => g.append(card(x))); col.append(g); body.append(col); }
-  else { const col = el('section', 'lvlcol wide'); col.append(el('h2', null, `Level ${LVL} stunts`)); const g = el('div', 'lvlgrid'); mine.forEach(x => g.append(card(x))); col.append(g); body.append(col); }
+  else { const col = el('section', 'lvlcol wide'); col.append(el('h2', null, `Level ${LVL} ${bsk ? 'baskets' : 'stunts'}`)); const g = el('div', 'lvlgrid'); mine.forEach(x => g.append(card(x))); col.append(g); body.append(col); }
   host.append(body);
-  if (LVL > 1) { const lower = list.filter(x => x.level < LVL), d = el('details', 'lvllower'); d.append(el('summary', null, `Also part of Level ${LVL}: every skill from Level${LVL > 2 ? 's 1 to ' + (LVL - 1) : ' 1'} (${lower.length})`));
+  if (LVL > (bsk ? 2 : 1)) { const lower = list.filter(x => x.level < LVL), d = el('details', 'lvllower'); d.append(el('summary', null, `Also part of Level ${LVL}: every skill from Level${bsk ? (LVL > 3 ? 's 2 to ' + (LVL - 1) : ' 2') : LVL > 2 ? 's 1 to ' + (LVL - 1) : ' 1'} (${lower.length})`));
     const g = el('div', 'lvlgrid small'); lower.forEach(x => { const c = card(x); c.querySelector('span').textContent = 'Level ' + x.level; g.append(c); }); d.append(g); host.append(d); }
   if (tum) { const pb = el('a', 'btn cta lvlpass', 'Build your own pass →'); pb.href = '#premier-pass'; host.append(pb); }
   host.append(el('p', 'muted lvlnote', 'Levels follow the USASF All Star level rules as a guide: each level includes every skill below it. Gyms and competitions can differ, so check the current USASF rules and your coach. Always train new skills with a coach and proper spotting.'));
+}
+function showJumps(host) {
+  const head = el('div', 'drillintro'); head.append(el('h1', null, 'Jumps'), el('p', 'muted', 'Every cheer jump from the same prep: high V, clasp, whip and dip, jump. Tap any jump to watch it in 3D from any angle, slowed down, with coaching notes.'));
+  host.append(head);
+  const g = el('div', 'lvlgrid'); JUMPS.forEach(x => { const a = el('a', 'lvlcard'); a.href = x.premier ? '#premier-' + x.id : '#premier-j-' + x.id; a.append(el('b', null, x.name), el('span', null, 'Watch in 3D →')); g.append(a); });
+  const col = el('section', 'lvlcol wide'); col.append(el('h2', null, 'All jumps'), g); const body = el('div', 'lvlbody'); body.append(col); host.append(body);
+  host.append(el('p', 'muted lvlnote', 'Stretch before jumping, and land with the feet together and knees soft. Left and right versions are named for the leg that goes straight.'));
 }
 // ---------- performance program and exercise library (Performance Lab) ----------
 const PROG_DEFAULT = { kits: [], focus: ['legs', 'arms', 'core', 'mobility'], days: 2, week: 1, coach: null };
