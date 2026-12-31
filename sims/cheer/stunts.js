@@ -42,39 +42,63 @@ const BS = {
   set: [86, bArms([40, 20, 0], 70)], loaddip: [92, bArms([36, 20, 0], 70)], load: [96, bArms([34, 22, 0], 72)], load2: [92, bArms([36, 22, 0], 76)],
   rise: [30, bArms([40, 24, 0], 110)], prep: [8, bArms([52, 26, 0], 128)], prepdip: [46, bArms([48, 26, 0], 126)], ext: [4, bArms([168, 12, 0], 4)],
   extdip: [40, bArms([150, 14, 0], 50)], toss: [2, bArms([172, 12, 0], 2)], tossdip: [64, bArms([36, 22, 0], 80)], air: [10, bArms([70, 30, 0], 20)],
-  catch: [26, bArms([50, 30, 0], 40)], catch2: [48, bArms([40, 30, 0], 50)], end: [30, bArms([42, 30, 0], 48)], low: [60, bArms([40, 24, 0], 90)],  half: [6, bArms([104, 20, 0], 92)], halfsq: [80, bArms([104, 20, 0], 92)],
+  catch: [26, bArms([50, 30, 0], 40)], catch2: [48, bArms([40, 30, 0], 50)], end: [30, bArms([42, 30, 0], 48)], low: [60, bArms([40, 24, 0], 90)],  half: [6, bArms([104, 20, 0], 92)], halfsq: [80, bArms([104, 20, 0], 92)], clean: [2, bArms([4, 8, 0], 6)],
 };
 const SS = {
   set: [20, bArms([60, 22, 0], 50)], loaddip: [40, bArms([50, 22, 0], 70)], load: [30, bArms([60, 22, 0], 60)], load2: [30, bArms([60, 22, 0], 60)],
   rise: [12, bArms([90, 18, 0], 60)], prep: [4, bArms([110, 16, 0], 50)], prepdip: [30, bArms([100, 16, 0], 60)], ext: [2, bArms([170, 10, 0], 4)],
   extdip: [26, bArms([150, 12, 0], 40)], toss: [2, bArms([168, 10, 0], 6)], tossdip: [44, bArms([70, 20, 0], 60)], air: [10, bArms([110, 20, 0], 30)],
-  catch: [24, bArms([90, 24, 0], 40)], catch2: [40, bArms([80, 24, 0], 50)], end: [26, bArms([82, 24, 0], 48)], low: [40, bArms([70, 20, 0], 60)],  half: [4, bArms([140, 14, 0], 30)], halfsq: [50, bArms([150, 14, 0], 16)],
+  catch: [24, bArms([90, 24, 0], 40)], catch2: [40, bArms([80, 24, 0], 50)], end: [26, bArms([82, 24, 0], 48)], low: [40, bArms([70, 20, 0], 60)],  half: [4, bArms([140, 14, 0], 30)], halfsq: [50, bArms([150, 14, 0], 16)], clean: [2, bArms([4, 8, 0], 6)],
 };
 
-export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down = 'cradle', title = 'Stunt', summary = '', drill = null } = {}) {
+export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down = 'cradle', title = 'Stunt', summary = '', drill = null, turn = 0, load = 'two' } = {}) {
   const FK = [], BK = [], feet = { L: [[]], R: [[]] }, held = [], moments = [];
-  let tw = 0, sup = 'L';
+  let tw = turn ? 90 : 0, sup = 'L', handsOff = 0.98;
+  const rad = () => tw * Math.PI / 180, fpos = (side, back = 0) => { const a = rad(), d = side === 'L' ? 0.1 : -0.1; return [+(d * Math.cos(a) - back * Math.sin(a)).toFixed(3), +(FZ - d * Math.sin(a) - back * Math.cos(a)).toFixed(3)]; };
   const fk = (t, y, j) => { const jj = { ...j, pelvis: [(j.pelvis || [0, 0, 0])[0], (j.pelvis || [0, 0, 0])[1] + tw, (j.pelvis || [0, 0, 0])[2]] }; FK.push(K(+t.toFixed(3), [0, +y.toFixed(3), FZ], jj)); };
   const bk = st => t => BK.push([+t.toFixed(3), st]);
-  const foot = (side, t, y, heel = 0) => { const segs = feet[side]; segs[segs.length - 1].push({ t: +t.toFixed(3), pos: [side === 'L' ? 0.1 : -0.1, +y.toFixed(3), FZ], heel }); };
+  const foot = (side, t, y, heel = 0) => { const segs = feet[side]; segs[segs.length - 1].push({ t: +t.toFixed(3), pos: [fpos(side)[0], +y.toFixed(3), fpos(side)[1]], heel }); };
   const lift = side => { if (feet[side][feet[side].length - 1].length) feet[side].push([]); }; // this foot leaves the bases' hands
   const both = (t, y) => { foot('L', t, y); foot('R', t, y); };
   const lvl = l => l === 'ext' ? EXT : PREP;
 
-  // 1. load in: the flyer jumps both feet into the bases' hands at waist height
-  fk(0, 0.95, P(tight, onShoulders)); fk(0.56, 0.95, P(tight, onShoulders));
-  fk(0.74, squatY(54), P(tight, { pelvis: [14, 0, 0], hipL: [44, 2, 0], hipR: [44, 2, 0], kneeL: [54, 0, 0], kneeR: [54, 0, 0], ankleL: [20, 0, 0], ankleR: [20, 0, 0] }, fArms([66, 34, 0], 60)));
-  fk(0.84, 1.12, P(tight, fArms([80, 32, 0], 16)));
-  fk(1.02, ROOT(LOAD) - 0.06, P(tight, { hipL: [10, 2, 0], hipR: [10, 2, 0], kneeL: [16, 0, 0], kneeR: [16, 0, 0] }, fArms([70, 34, 0], 30)));
-  fk(1.14, ROOT(LOAD), P(tight, fArms([60, 36, 0], 16)));
-  for (const s of ['L', 'R']) { const segs = feet[s]; segs[0].push({ t: 0.84, pos: [s === 'L' ? 0.1 : -0.1, 0.02, -0.16], heel: 0.16 }, { t: 0.94, pos: [s === 'L' ? 0.1 : -0.1, LOAD + 0.1, FZ - 0.04], heel: 0.02 }); }
-  both(1.02, LOAD); both(1.14, LOAD);
-  bk('set')(0); bk('set')(0.56); bk('loaddip')(0.74); bk('load')(1.02); bk('load2')(1.14);
-  let hold0 = 0.98; moments.push({ t: 1.02, label: 'Load in', note: 'Two-foot load: the flyer jumps both feet into the bases\' hands with her weight up through her arms on their shoulders. Bases catch heel and ball of each foot at waist height.' });
-  let t = 1.14, cur = LOAD;
+  // 1. load in: two feet into the bases' hands at waist height, or (switch up) one foot in with the other still on the floor
+  let hold0 = 0.98;
+  if (load === 'switch') {
+    const legUp = { hipR: [84, 2, 0], kneeR: [96, 0, 0] };
+    fk(0, 0.95, P(tight, onShoulders)); fk(0.5, 0.95, P(tight, onShoulders));
+    fk(0.98, 0.95, P(tight, legUp, onShoulders)); fk(1.3, 0.95, P(tight, legUp, onShoulders));
+    fk(1.48, 0.87, P(tight, legUp, { hipL: [30, 2, 0], kneeL: [38, 0, 0], ankleL: [14, 0, 0] }, onShoulders));
+    feet.R[0].push({ t: 0.5, pos: [-0.1, 0.02, -0.2], heel: 0 }, { t: 0.74, pos: [-0.1, 0.4, -0.12], heel: 0.04 }, { t: 0.98, pos: [-0.1, LOAD, FZ], heel: 0 }, { t: 1.3, pos: [-0.1, LOAD, FZ], heel: 0 }, { t: 1.48, pos: [-0.1, LOAD - 0.06, FZ], heel: 0 });
+    bk('set')(0); bk('set')(0.5); bk('load')(0.98); bk('load2')(1.3); bk('loaddip')(1.48);
+    moments.push({ t: 1.1, label: 'One foot in', note: 'Switch up load: the flyer puts one foot in the bases\' hands and keeps the other on the floor, weight up through her arms on their shoulders. Bases hold that foot at waist height, heel and toe.' });
+    // drive up off the loaded foot, then switch: the bases catch the other foot at prep
+    const upT = 1.8, catchT = 2.1; handsOff = 1.52;
+    fk(upT, ROOT(1.02), P(tight, { hipL: [20, 2, 0], kneeL: [30, 0, 0] }, fArms([30, 70, 0], 10))); foot('R', upT, 1.02); bk('rise')(upT);
+    held.push([0.98, upT]); lift('R'); bk('toss')(upT + 0.06);
+    fk((upT + catchT) / 2, ROOT(PREP) - 0.08, P(tight, { hipL: [40, 4, 0], kneeL: [60, 0, 0], hipR: [6, 2, 0] }, fArms([20, 110, 0], 20)));
+    feet.L[0].push({ t: catchT - 0.03, pos: [0.1, PREP + 0.02, FZ], heel: 0 });
+    fk(catchT, ROOT(PREP), flyer(pose === 'two' ? 'lib' : pose, 'L')); foot('L', catchT, PREP); bk('prep')(catchT - 0.04); hold0 = catchT - 0.04;
+    fk(catchT + 0.14, ROOT(PREP - 0.08), flyer(pose === 'two' ? 'lib' : pose, 'L')); foot('L', catchT + 0.14, PREP - 0.08); bk('prepdip')(catchT + 0.14);
+    fk(catchT + 0.4, ROOT(PREP), flyer(pose === 'two' ? 'lib' : pose, 'L')); foot('L', catchT + 0.4, PREP); bk('prep')(catchT + 0.4);
+    fk(catchT + 1.5, ROOT(PREP), flyer(pose === 'two' ? 'lib' : pose, 'L')); foot('L', catchT + 1.5, PREP); bk('prep')(catchT + 1.5);
+    moments.push({ t: catchT, label: 'Switch up', note: 'Bases dip and drive the loaded foot up; the flyer pushes off the floor, stands up tall and switches feet at the top. Bases catch the new foot at prep with both hands and she hits her body position on a locked leg.', key: true });
+    var tSwitch = catchT + 1.5;
+  } else {
+    fk(0, 0.95, P(tight, onShoulders)); fk(0.56, 0.95, P(tight, onShoulders));
+    fk(0.74, squatY(54), P(tight, { pelvis: [14, 0, 0], hipL: [44, 2, 0], hipR: [44, 2, 0], kneeL: [54, 0, 0], kneeR: [54, 0, 0], ankleL: [20, 0, 0], ankleR: [20, 0, 0] }, fArms([66, 34, 0], 60)));
+    fk(0.84, 1.12, P(tight, fArms([80, 32, 0], 16)));
+    fk(1.02, ROOT(LOAD) - 0.06, P(tight, { hipL: [10, 2, 0], hipR: [10, 2, 0], kneeL: [16, 0, 0], kneeR: [16, 0, 0] }, fArms([70, 34, 0], 30)));
+    fk(1.14, ROOT(LOAD), P(tight, fArms([60, 36, 0], 16)));
+    for (const s of ['L', 'R']) { const segs = feet[s]; const a = fpos(s, 0.14), b = fpos(s, 0.02); segs[0].push({ t: 0.84, pos: [a[0], 0.02, a[1]], heel: 0.16 }, { t: 0.94, pos: [b[0], LOAD + 0.1, b[1]], heel: 0.02 }); }
+    both(1.02, LOAD); both(1.14, LOAD);
+    bk('set')(0); bk('set')(0.56); bk('loaddip')(0.74); bk('load')(1.02); bk('load2')(1.14);
+    moments.push({ t: 1.02, label: 'Load in', note: 'Two-foot load: the flyer jumps both feet into the bases\' hands with her weight up through her arms on their shoulders. Bases catch heel and ball of each foot at waist height.' });
+  }
+  let t = load === 'switch' ? tSwitch : 1.14, cur = load === 'switch' ? PREP : LOAD;
 
   // 2. up to the stunt
-  if (up) {
+  if (load === 'switch') { /* already at prep */ } else if (up) {
     const target = lvl(level), tossT = 1.4, catchT = tossT + (level === 'ext' ? 0.62 : 0.5), apex = ROOT(target) + 0.18;
     bk('loaddip')(1.26); fk(1.26, ROOT(LOAD) - 0.08, P(tight, fArms([60, 36, 0], 16))); both(1.26, LOAD - 0.08);
     bk('toss')(tossT); fk(tossT, ROOT(LOAD) + 0.5, P(tight, IN)); both(tossT, LOAD + 0.5);
@@ -89,8 +113,14 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     hold0 = catchT - 0.02; t = catchT + 0.4; cur = target;
     moments.push({ t: (tossT + catchT) / 2, label: up === 2 ? 'Double up' : 'Full up', note: `Bases dip and toss straight up from the load; the flyer pulls her arms in and turns ${up === 2 ? 'two full twists' : 'one full twist'} as she rises, eyes spotting the front. Bases catch her feet at ${level === 'ext' ? 'extension' : 'prep'} and lock out.`, key: true });
   } else {
+    if (turn) tw = 50;
     fk(1.42, ROOT(1.04), P(tight, fArms([30, 70, 0], 10))); both(1.42, 1.04); bk('rise')(1.42);
+    if (turn) tw = 0;
     fk(1.62, ROOT(PREP), P(tight, highV)); both(1.62, PREP); bk('prep')(1.62); t = 1.62; cur = PREP;
+    // the group settles: a small give as the weight arrives, then lock
+    t += 0.13; fk(t, ROOT(PREP - 0.05), P(tight, highV)); both(t, PREP - 0.05); bk('prepdip')(t);
+    t += 0.25; fk(t, ROOT(PREP), P(tight, highV)); both(t, PREP); bk('prep')(t);
+    if (turn) moments.push({ t: 1.4, label: 'Quarter up', note: 'The flyer loads in facing the side. As everyone drives up, the bases turn her feet a quarter turn so she arrives at prep facing the front. She stays tight and lets the bases do the turning.', key: true });
     moments.push({ t: 1.62, label: 'Prep', note: 'All three drive with their legs and the flyer rides up to prep: her feet at the bases\' chest height. She hits a high V and stays tight.', key: level === 'prep' });
     if (level === 'ext') {
       t += 0.66; fk(t, ROOT(PREP), P(tight, highV)); both(t, PREP); bk('prep')(t);
@@ -147,7 +177,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     }
     at(0.5, PREP, 'prep');
   } else
-  strike(pose, NAMES[pose] || 'Hold', POSE_NOTE[pose] || '');
+  if (load !== 'switch') strike(pose, NAMES[pose] || 'Hold', POSE_NOTE[pose] || '');
 
   // 4. tick tock: pop off one leg and switch to the other, at the same level or from prep up to extended
   if (tick && pose !== 'two') {
@@ -194,7 +224,15 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     fk(catchT + 0.22, 1.02, P(pike, { pelvis: [-40, 0, 0] }, fArms([64, 76, 0], 30)));
     bk('air')(apexT + 0.2); bk('catch')(catchT); bk('catch2')(catchT + 0.22);
     moments.push({ t: popT + 0.1, label: n === 2 ? 'Double down' : n ? 'Full down' : 'Cradle', note: n ? `Bases dip and pop straight up; the flyer wraps her arms in and turns ${n === 2 ? 'two full twists' : 'one full twist'} on the way down, opening into a V for the catch.` : 'Bases dip and pop straight up together; the flyer rides it in a straight body, arms to a T, then pikes into a V for the catch.', key: true });
-    feet._cradle = catchT; t = catchT + 1.2;
+    feet._cradle = catchT;
+    // finish: hold the cradle, then the bases set her on her feet and everyone stands tall
+    const setT = catchT + 1.15;
+    fk(catchT + 0.7, 1.02, P(pike, { pelvis: [-40, 0, 0] }, fArms([64, 76, 0], 30))); bk('catch2')(catchT + 0.7);
+    fk(setT - 0.2, 1.0, P(tight, { pelvis: [-14, 0, 0], hipL: [44, 4, 0], hipR: [44, 4, 0], kneeL: [20, 0, 0], kneeR: [20, 0, 0] }, fArms([50, 50, 0], 30))); bk('catch')(setT - 0.2);
+    fk(setT, squatY(26), P(tight, { hipL: [22, 2, 0], hipR: [22, 2, 0], kneeL: [26, 0, 0], kneeR: [26, 0, 0], ankleL: [10, 0, 0], ankleR: [10, 0, 0] }, fArms([30, 30, 0], 20))); bk('end')(setT);
+    fk(setT + 0.35, 0.95, P(tight, highV)); bk('clean')(setT + 0.4);
+    moments.push({ t: setT, label: 'Set down', note: 'From the cradle the bases tip the flyer onto her feet between them, hands on her until she is balanced. Everyone finishes tall and clean.' });
+    feet._set = setT; t = setT + 1.1;
   }
   const END = +t.toFixed(2);
   fk(END, FK[FK.length - 1].root[1], FK[FK.length - 1].joints); bk('end')(END);
@@ -217,7 +255,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
       const mid = (a + b) / 2, s = supportAt(mid), foot = s === 'both' ? (side === 'L' ? 'ankleL' : 'ankleR') : 'ankle' + s, dx = s === 'both' ? 0 : (side === 'L' ? 0.03 : -0.03);
       contacts.push({ hand: back, on: 'lead', joint: foot, off: [dx, -0.11, -0.07], from: a, to: b }, { hand: front, on: 'lead', joint: foot, off: [dx, -0.11, 0.09], from: a, to: b });
     }
-    if (feet._cradle) contacts.push({ hand: back, on: 'lead', joint: 'spine', off: [side === 'L' ? 0.05 : -0.05, -0.12, -0.06], from: feet._cradle - 0.12, to: END }, { hand: front, on: 'lead', joint: side === 'L' ? 'kneeL' : 'kneeR', off: [0, -0.1, -0.14], from: feet._cradle - 0.12, to: END });
+    if (feet._cradle) contacts.push({ hand: back, on: 'lead', joint: 'spine', off: [side === 'L' ? 0.05 : -0.05, -0.12, -0.06], from: feet._cradle - 0.12, to: feet._set - 0.05 }, { hand: front, on: 'lead', joint: side === 'L' ? 'kneeL' : 'kneeR', off: [0, -0.1, -0.14], from: feet._cradle - 0.12, to: feet._set - 0.22 });
     return { role: side === 'L' ? 'Base (left)' : 'Base (right)', figure: { shirt: '#14233f', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: side === 'L' ? '#1f1510' : '#6b4527', bowColor: '#39ff6a' },
       keyframes, contacts: contacts.slice(0, 40),
       plants: [{ foot: 'L', pos: [x + (side === 'L' ? 0.04 : -0.04), side === 'L' ? 0.22 : -0.22], from: 0, to: END, yaw }, { foot: 'R', pos: [x + (side === 'L' ? 0.04 : -0.04), side === 'L' ? -0.22 : 0.22], from: 0, to: END, yaw }] };
@@ -226,14 +264,14 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
   for (const [a, b] of holds) { const s = supportAt((a + b) / 2), from = Math.max(a, 1.46); if (b <= from) continue;
     if (s === 'both') spotC.push({ hand: 'handL', on: 'lead', joint: 'ankleL', off: [0.02, -0.02, -0.08], from, to: b }, { hand: 'handR', on: 'lead', joint: 'ankleR', off: [-0.02, -0.02, -0.08], from, to: b });
     else spotC.push({ hand: 'handL', on: 'lead', joint: 'ankle' + s, off: [0.04, 0, -0.07], from, to: b }, { hand: 'handR', on: 'lead', joint: 'ankle' + s, off: [-0.04, 0, -0.07], from, to: b }); }
-  if (feet._cradle) spotC.push({ hand: 'handL', on: 'lead', joint: 'shoulderL', off: [0.02, -0.08, -0.06], from: feet._cradle - 0.12, to: END }, { hand: 'handR', on: 'lead', joint: 'shoulderR', off: [-0.02, -0.08, -0.06], from: feet._cradle - 0.12, to: END });
+  if (feet._cradle) spotC.push({ hand: 'handL', on: 'lead', joint: 'shoulderL', off: [0.02, -0.08, -0.06], from: feet._cradle - 0.12, to: feet._set + 0.1 }, { hand: 'handR', on: 'lead', joint: 'shoulderR', off: [-0.02, -0.08, -0.06], from: feet._cradle - 0.12, to: feet._set + 0.1 });
   if (feet._land) spotC.push({ hand: 'handL', on: 'lead', joint: 'pelvis', off: [0.13, 0.02, -0.1], from: feet._land - 0.6, to: END }, { hand: 'handR', on: 'lead', joint: 'pelvis', off: [-0.13, 0.02, -0.1], from: feet._land - 0.6, to: END });
   const spot = { role: 'Back spot', figure: { shirt: '#39ff6a', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: '#2a1d14', bowColor: '#14233f' },
     keyframes: BK.map(([tt, st]) => { const [knee, arms] = SS[st]; return K(tt, [0, squatY(knee) + 0.02, -0.56], P(STAND, { pelvis: [6, 0, 0], hipL: [knee * 0.8, 6, 0], hipR: [knee * 0.8, 6, 0], kneeL: [knee, 0, 0], kneeR: [knee, 0, 0] }, arms, { neck: [-16, 0, 0] })); }),
     plants: [{ foot: 'L', pos: [0.17, -0.58], from: 0, to: END, yaw: 6 }, { foot: 'R', pos: [-0.17, -0.58], from: 0, to: END, yaw: -6 }], contacts: spotC.slice(0, 40) };
 
   // the flyer's own hands: on the bases' shoulders at the load, holding her foot in a body position
-  const contacts = [{ hand: 'handL', at: [0.36, 1.2, -0.02], from: 0, to: 0.98 }, { hand: 'handR', at: [-0.36, 1.2, -0.02], from: 0, to: 0.98 }];
+  const contacts = turn ? [{ hand: 'handL', at: [0.4, 1.2, -0.17], from: 0, to: 0.98 }, { hand: 'handR', at: [0.4, 1.2, 0.15], from: 0, to: 0.98 }] : [{ hand: 'handL', at: [0.36, 1.2, -0.02], from: 0, to: handsOff }, { hand: 'handR', at: [-0.36, 1.2, -0.02], from: 0, to: handsOff }];
   const p = POSES[pose]; if (p && p.hold.length) {
     // every stretch of time she holds this pose on either leg
     const ivs = []; let s0 = null, sp = null;
@@ -242,8 +280,11 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     for (const [a, b, s] of ivs) for (const [hs, j, off] of p.hold) { const F = s === 'L' ? 'R' : 'L', hand = 'hand' + (hs === 'F' ? F : s); contacts.push({ hand, on: 'self', joint: j.replace(/F$/, F), off: s === 'R' ? [-off[0], off[1], off[2]] : off, from: Math.max(0, a - 0.05), to: b }); }
   }
   if (feet._land) contacts.push({ hand: 'handL', at: [0.36, 1.2, -0.02], from: feet._land - 0.55, to: feet._land }, { hand: 'handR', at: [-0.36, 1.2, -0.02], from: feet._land - 0.55, to: feet._land });
-  const plants = [{ foot: 'L', pos: [0.1, -0.2], from: 0, to: 0.62, yaw: 0 }, { foot: 'R', pos: [-0.1, -0.2], from: 0, to: 0.62, yaw: 0 },
-    { foot: 'L', pos: [0.1, -0.2], from: 0.62, to: 0.8, yaw: 0, heel: 0, heelTo: 0.12 }, { foot: 'R', pos: [-0.1, -0.2], from: 0.62, to: 0.8, yaw: 0, heel: 0, heelTo: 0.12 }];
+  const y0 = turn ? 90 : 0, pp = side => { const a = y0 * Math.PI / 180, d = side === 'L' ? 0.1 : -0.1, back = turn ? 0.14 : 0.18; return [+(d * Math.cos(a) - back * Math.sin(a)).toFixed(3), +(FZ - d * Math.sin(a) - back * Math.cos(a)).toFixed(3)]; };
+  const plants = load === 'switch' ? [{ foot: 'L', pos: [0.1, -0.2], from: 0, to: 1.5, yaw: 0 }, { foot: 'L', pos: [0.1, -0.2], from: 1.5, to: 1.66, yaw: 0, heel: 0, heelTo: 0.12 }, { foot: 'R', pos: [-0.1, -0.2], from: 0, to: 0.5, yaw: 0 }]
+    : [{ foot: 'L', pos: pp('L'), from: 0, to: 0.62, yaw: y0 }, { foot: 'R', pos: pp('R'), from: 0, to: 0.62, yaw: y0 },
+    { foot: 'L', pos: pp('L'), from: 0.62, to: 0.8, yaw: y0, heel: 0, heelTo: 0.12 }, { foot: 'R', pos: pp('R'), from: 0.62, to: 0.8, yaw: y0, heel: 0, heelTo: 0.12 }];
+  if (feet._set) plants.push({ foot: 'L', pos: [0.1, 0.1], from: feet._set, to: END, yaw: 0 }, { foot: 'R', pos: [-0.1, 0.1], from: feet._set, to: END, yaw: 0 });
   if (feet._land) plants.push({ foot: 'L', pos: [0.1, FZ], from: feet._land, to: END, yaw: 0 }, { foot: 'R', pos: [-0.1, FZ], from: feet._land, to: END, yaw: 0 });
   moments.unshift({ t: 0.3, label: 'Set', note: 'Bases squat with backs straight, hands cupped at waist height; the back spot holds the flyer\'s waist. Everything goes on counts.' });
 
