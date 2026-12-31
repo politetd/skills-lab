@@ -2,6 +2,7 @@
 // side panel (lib/panel.js). Premier specs are read-only: chat answers questions, nothing is rebuilt.
 // `video` plugs the sim into the shared "Check my skill" screen (motion-video.js); `noVideo` leaves it out
 // (a stunt is several people, so one tracked athlete cannot be checked against it).
+import { BACK_HANDSPRING_FLOW } from '../cheer/back-handspring-flow.js';
 import { PANELS } from './panels.js';
 import { BHS_DRILLS } from '../cheer/drills-bhs.js';
 import { TUCK_DRILLS } from '../cheer/drills-tuck.js';
@@ -26,7 +27,7 @@ import { HOME_SETS } from '../cheer/drills-home.js';
 // Which lab this page is: the cheer skills lab or the sports performance lab (index.html <meta name="cs:lab">).
 export const LAB = (typeof document !== 'undefined' && document.querySelector('meta[name="cs:lab"]')?.content) === 'performance' ? 'performance' : 'cheer';
 const LIST = [
-  { id: 'back-handspring', spec: BACK_HANDSPRING, group: 'cheer', nav: 'Tumbling', sport: 'Cheer', title: 'Standing back handspring', tag: 'Cheer', video: { name: 'back handspring' } },
+  { id: 'back-handspring', spec: BACK_HANDSPRING_FLOW, group: 'cheer', nav: 'Tumbling', sport: 'Cheer', title: 'Standing back handspring', tag: 'Cheer', video: { name: 'back handspring' } },
   { id: 'toe-touch', spec: TOE_TOUCH, group: 'cheer', nav: 'Jumps', sport: 'Cheer', title: 'Toe touch jump', tag: 'Cheer', video: { name: 'toe touch' } },
   { id: 'extension', spec: EXTENSION, group: 'cheer', nav: 'Stunts', sport: 'Cheer', title: 'Extension to cradle', tag: 'Cheer', noVideo: true },
   { id: 'pass', spec: composePass(['ro', 'bhs', 'bhs', 'tuck']), group: 'cheer', nav: 'Passes', sport: 'Cheer', title: 'Tumbling pass builder', tag: 'Cheer', noVideo: true, builder: 'pass',

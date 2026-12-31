@@ -1,5 +1,6 @@
 // Skills by level, 1 to 6, for the Tumbling and Stunts screens. A guide based on USASF All Star level rules:
 // each level includes every skill from the levels below it. Edit this list to match the gym's own skills chart.
+import { BACK_HANDSPRING_FLOW } from './back-handspring-flow.js';
 import { composePass } from './pass.js';
 import { BACK_HANDSPRING } from './back-handspring.js';
 import { WALKOVER_DRILLS } from './drills-jump-walkover.js';
@@ -20,7 +21,7 @@ export const TUMBLING = [
   { level: 1, kind: 'running', id: 'round-off', name: 'Round-off', spec: () => pass(['ro'], 'Round-off', 'A cartwheel with a quarter turn on each hand: the feet come together over the top and snap down to land facing back where you came from. It turns running speed into the backward power every pass needs.') },
   { level: 1, kind: 'running', id: 'front-walkover', name: 'Front walkover', spec: FRONT_WALKOVER },
 
-  { level: 2, kind: 'standing', id: 'standing-bhs', name: 'Standing back handspring', spec: BACK_HANDSPRING },
+  { level: 2, kind: 'standing', id: 'standing-bhs', name: 'Standing back handspring', spec: BACK_HANDSPRING_FLOW },
   { level: 2, kind: 'running', id: 'front-handspring', name: 'Front handspring', spec: FRONT_HANDSPRING },
   { level: 2, kind: 'running', id: 'ro-bhs', name: 'Round-off back handspring', spec: () => pass(['ro', 'bhs'], 'Round-off back handspring') },
   { level: 2, kind: 'running', id: 'ro-bhs-bhs', name: 'Round-off back handspring series', spec: () => pass(['ro', 'bhs', 'bhs'], 'Round-off back handspring series') },
