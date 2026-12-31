@@ -13,7 +13,7 @@ import { GolfScene } from './sims/golf/scene.js';
 import { CLUBS, TERRAINS, SLOPES, SEVERITY, PLAYERS, POSITIONS, CLUB_SETUP, SLOPE_SETUP, SHAPES, SWINGS, PART_TERRAINS, SOURCES, swingFor, trajFor, shapingAllowed, carryFor, carryRange, clubById, terrainById, YD, IN } from './sims/golf/data.js';
 import { baseLaunch, expected, layout, reference } from './sims/golf/physics.js';
 import { EXAMPLE, EXAMPLE_REQUEST } from './sims/custom/examples.js';
-import { PREMIER, PROGRESSIONS, LAB } from './sims/premier/index.js';
+import { PREMIER, PROGRESSIONS, HOME_PROGRESSIONS, HOME_NEED, LAB } from './sims/premier/index.js';
 import { EXERCISES, EQUIP } from './sims/perf/exercises.js';
 import { KITS, FOCI, buildProgram, programText } from './sims/perf/program.js';
 import { TUMBLING, STUNTS, LEVELS } from './sims/cheer/levels.js';
@@ -185,6 +185,7 @@ const ROUTES = {
   hub: { title: 'Cheer Society', parent: null, screen: 'hub' },
   build: { title: 'Build a sim with Claude', parent: null, screen: 'build' },
   drills: { title: 'Skill drills', parent: null, screen: 'drills' },
+  'drills-home': { title: 'At-home drills', parent: null, screen: 'drills', home: true },
   program: { title: 'Training program', parent: null, screen: 'program' },
   tumbling: { title: 'Tumbling by level', parent: null, screen: 'levels', kind: 'tumbling' },
   stunts: { title: 'Stunts by level', parent: null, screen: 'levels', kind: 'stunts' },
@@ -257,7 +258,7 @@ function routeInfo(r) {
   const pp = /^premier-([\w-]+)-pos-(\d+)$/.exec(r);
   if (pp && PREMIER_SPECS[pp[1]] && premierPositions(pp[1])[+pp[2] - 1]) return { title: premierPositions(pp[1])[+pp[2] - 1].name, parent: 'premier-' + pp[1], screen: 'sim', premier: pp[1], pos: +pp[2] - 1 };
   const pr = /^premier-([\w-]+)$/.exec(r);
-  if (pr && PREMIER_SPECS[pr[1]]) { const e = premierEntry(pr[1]); return { title: e.prog ? `Step ${e.step}: ${e.stepTitle}` : PREMIER_SPECS[pr[1]].title, parent: e.prog ? 'drills' : e.group === 'ex' ? 'exercises' : e.parentRoute || null, screen: 'sim', premier: pr[1] }; }
+  if (pr && PREMIER_SPECS[pr[1]]) { const e = premierEntry(pr[1]); return { title: e.home ? e.stepTitle : e.prog ? `Step ${e.step}: ${e.stepTitle}` : PREMIER_SPECS[pr[1]].title, parent: e.home ? 'drills-home' : e.prog ? 'drills' : e.group === 'ex' ? 'exercises' : e.parentRoute || null, screen: 'sim', premier: pr[1] }; }
   if (LAB === 'performance') {
     if (r === 'team' && TEAM) return { title: 'Team', parent: null, screen: 'team' };
     const wo = /^workout-([1-4])-([1-3])$/.exec(r); if (wo) return { title: `Week ${wo[1]}, day ${wo[2]}`, parent: 'program', screen: 'workout', w: +wo[1], d: +wo[2] };
@@ -278,7 +279,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.
 // the app bar: one tab per sim plus the two tools, the current one marked
 function markNav(r) {
   const hit = PREMIER.find(p => r === 'premier-' + p.id || r.startsWith('premier-' + p.id + '-'));
-  const k = /^(build|sim-)/.test(r) ? 'build' : r === 'drills' || (hit && hit.prog) ? 'drills' : r === 'program' ? 'program' : r === 'team' ? 'team' : r === 'tumbling' || (hit && hit.parentRoute === 'tumbling') ? 'tumbling' : r === 'stunts' || (hit && hit.parentRoute === 'stunts') ? 'stunts' : r === 'baskets' || (hit && hit.parentRoute === 'baskets') ? 'baskets' : r === 'jumps' || (hit && hit.parentRoute === 'jumps') || (hit && hit.id === 'toe-touch') ? 'jumps' : r === 'exercises' || (hit && hit.group === 'ex') ? 'exercises' : ((hit || {}).id || '');
+  const k = /^(build|sim-)/.test(r) ? 'build' : r === 'drills' || r === 'drills-home' || (hit && hit.prog) ? 'drills' : r === 'program' ? 'program' : r === 'team' ? 'team' : r === 'tumbling' || (hit && hit.parentRoute === 'tumbling') ? 'tumbling' : r === 'stunts' || (hit && hit.parentRoute === 'stunts') ? 'stunts' : r === 'baskets' || (hit && hit.parentRoute === 'baskets') ? 'baskets' : r === 'jumps' || (hit && hit.parentRoute === 'jumps') || (hit && hit.id === 'toe-touch') ? 'jumps' : r === 'exercises' || (hit && hit.group === 'ex') ? 'exercises' : ((hit || {}).id || '');
   document.querySelectorAll('#appNav a').forEach(a => { if (a.dataset.k === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 // ---------- sport picker: the screen title opens a menu of every sim ----------
@@ -340,7 +341,7 @@ function render() {
   else if (info.screen === 'golf') showSetup();
   else if (info.screen === 'swing') showSwing(info.pos);
   else if (info.screen === 'build') showBuild();
-  else if (info.screen === 'drills') showDrills();
+  else if (info.screen === 'drills') showDrills(!!info.home);
   else if (info.screen === 'levels') showLevels(info.kind);
   else if (info.screen === 'program') showProgram();
   else if (info.screen === 'workout') showWorkout(info.w, info.d);
@@ -1077,7 +1078,11 @@ function cutTo(cam) { // a preset name, or a close-up {pos, target}
 let premierEntered = null;
 const premierCam = s => stage.presets.stage ? 'stage' : stage.presets.best ? 'best' : s.camera.view; // a sim can name its own opening angle
 // ---------- skill drills: progressions of short drill sims, played one step at a time or straight through ----------
-const progOf = e => PROGRESSIONS.find(g => g.id === e.prog);
+// At home the steps depend on what the family has: { mat, track }. No-equipment drills always show.
+const HOMEKIT = (() => { try { return { mat: false, track: false, ...JSON.parse(localStorage.getItem('cs.homekit') || '{}') }; } catch (e) { return { mat: false, track: false }; } })();
+const homeSteps = g => g.steps.filter(sid => { const n = premierEntry(sid).need; return n === 'none' || HOMEKIT[n]; });
+const progOf = e => { if (!e.home) return PROGRESSIONS.find(g => g.id === e.prog); const g = HOME_PROGRESSIONS.find(x => x.id === e.prog), steps = homeSteps(g); return { ...g, steps: steps.includes(e.id) ? steps : g.steps }; };
+const needTag = e => el('em', 'needtag need-' + e.need, HOME_NEED[e.need]);
 let drillAuto = false, drillTimer = 0;
 function drillSteps(e) {
   const g = progOf(e), ol = el('ol', 'drillsteps');
@@ -1093,7 +1098,7 @@ function drillCap(id) {
   const txt = el('div', 'dctext'); txt.append(el('span', 'dcstep', `Step ${i + 1} of ${n}`), el('span', 'dctitle', e.stepTitle)); cap.append(txt);
   const nav = el('div', 'dcnav');
   const btn = (label, href, cls) => { const a = el('a', 'dcbtn' + (cls ? ' ' + cls : ''), label); if (href) a.href = href; else a.setAttribute('aria-disabled', 'true'); return a; };
-  nav.append(btn('‹ Back', i ? '#premier-' + g.steps[i - 1] : null), btn(i < n - 1 ? 'Next ›' : 'Done', i < n - 1 ? '#premier-' + g.steps[i + 1] : '#drills'));
+  nav.append(btn('‹ Back', i ? '#premier-' + g.steps[i - 1] : null), btn(i < n - 1 ? 'Next ›' : 'Done', i < n - 1 ? '#premier-' + g.steps[i + 1] : g.home ? '#drills-home' : '#drills'));
   const auto = el('button', 'dcbtn dcauto' + (drillAuto ? ' on' : '')); auto.type = 'button'; auto.textContent = drillAuto ? 'Playing all steps' : 'Play all steps';
   auto.onclick = () => { drillAuto = !drillAuto; drillCap(id); if (drillAuto) { clock.seek(0); clock.play(); } };
   nav.append(auto); cap.append(nav);
@@ -1104,20 +1109,35 @@ clock.on(() => { // in play-all, the end of a step moves on to the next one
   drillTimer = setTimeout(() => { drillTimer = 0; const r2 = routeInfo(route), e2 = r2 && r2.premier && premierEntry(r2.premier); if (!drillAuto || !e2 || e2.id !== e.id) return;
     const g = progOf(e), i = g.steps.indexOf(e.id); if (i < g.steps.length - 1) go('premier-' + g.steps[i + 1]); else { drillAuto = false; drillCap(e.id); } }, 1100);
 });
-function showDrills() {
-  clock.pause(); drillAuto = false; const host = $('#drillList'); if (host.childElementCount) return;
-  PROGRESSIONS.forEach(g => {
-    const card = el('article', 'drillcard'), h = el('div', 'dchead');
-    h.append(el('span', 'eyebrow', `${g.steps.length} steps`), el('h2', null, g.title)); card.append(h, el('p', 'muted', g.blurb));
-    const ol = el('ol', 'drillsteps'); g.steps.forEach((sid, i) => { const li = el('li'), a = el('a'); a.href = '#premier-' + sid; a.append(el('b', null, String(i + 1)), el('span', null, premierEntry(sid).stepTitle)); li.append(a); ol.append(li); });
-    const play = el('a', 'btn cta', 'Play all steps'); play.href = '#premier-' + g.steps[0]; play.onclick = () => { drillAuto = true; };
-    card.append(ol, play); host.append(card);
-  });
+function drillCard(host, g, steps, title) {
+  const card = el('article', 'drillcard'), h = el('div', 'dchead');
+  h.append(el('span', 'eyebrow', `${steps.length} ${g.home ? 'drills' : 'steps'}`), el('h2', null, title)); card.append(h, el('p', 'muted', g.blurb));
+  const ol = el('ol', 'drillsteps'); steps.forEach((sid, i) => { const e = premierEntry(sid), li = el('li'), a = el('a'); a.href = '#premier-' + sid; const tx = el('span', null, e.stepTitle); if (e.home && (e.need !== 'none' || e.ok)) { const tg = el('small', 'dtags'); if (e.need !== 'none') tg.append(needTag(e)); if (e.ok) tg.append(el('em', 'needtag need-ok', 'Ask your coach first')); tx.append(tg); } a.append(el('b', null, String(i + 1)), tx); li.append(a); ol.append(li); });
+  card.append(ol); if (g.gym) { const n = el('p', 'savegym'); n.append(el('b', null, 'Save for the gym: '), document.createTextNode(g.gym + '.')); card.append(n); }
+  const play = el('a', 'btn cta', g.home ? 'Play all drills' : 'Play all steps'); play.href = '#premier-' + steps[0]; play.onclick = () => { drillAuto = true; };
+  card.append(play); host.append(card);
+}
+function showDrills(home) {
+  clock.pause(); drillAuto = false; const host = $('#drillList'), pick = $('#drillWhere'); host.textContent = ''; pick.textContent = '';
+  $('#drillsTitle').textContent = home ? 'At-home drills' : 'Skill drills';
+  $('#drillsSub').textContent = home ? 'Drills families can do at home. Tell us what you have, and we show only the drills that fit.' : 'Step-by-step progressions in 3D. Work through each drill in order; move on only when the step before is clean and safe. Learn new skills with a coach and a spot.';
+  const seg = el('div', 'whereseg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Where are you training?');
+  [['drills', 'At the gym', 'Full equipment', !home], ['drills-home', 'At home', 'Little or no equipment', home]].forEach(([r, t, sub, on]) => { const a = el('a', on ? 'on' : null); a.href = '#' + r; if (on) a.setAttribute('aria-current', 'true'); a.append(el('b', null, t), el('small', null, sub)); seg.append(a); });
+  pick.append(seg);
+  if (!home) { PROGRESSIONS.forEach(g => drillCard(host, g, g.steps, g.title)); return; }
+  const kit = el('div', 'homekit'); kit.append(el('h2', null, 'What do you have at home?'), el('p', 'muted', 'Tap everything you have. Drills with no equipment always show.'));
+  const row = el('div', 'kitrow');
+  [['mat', 'Folding mat', 'A panel mat, folded or flat'], ['track', 'Air track', 'Any blow-up tumbling track']].forEach(([k, t, sub]) => { const b = el('button', 'kitbtn'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(!!HOMEKIT[k])); b.append(el('i', 'kitbox'), el('span')); b.lastChild.append(el('b', null, t), el('small', null, sub));
+    b.onclick = () => { HOMEKIT[k] = !HOMEKIT[k]; try { localStorage.setItem('cs.homekit', JSON.stringify(HOMEKIT)); } catch (e) {} const y = scrollY; showDrills(true); scrollTo(0, y); $(`.kitbtn[data-k="${k}"]`).focus({ preventScroll: true }); }; row.append(b); });
+  const safe = el('p', 'homesafe'); safe.append(el('b', null, 'For parents: '), document.createTextNode('keep an adult watching, clear the space, and use a soft, non-slip floor. An air track or mat does not replace a coach, so save flips and handsprings for the gym.'));
+  kit.append(row, safe); pick.append(kit);
+  HOME_PROGRESSIONS.forEach(g => drillCard(host, g, homeSteps(g), g.title));
 }
 // Gym / Studio: show the athlete in the Cheer Society gym or on a plain light backdrop
 function bgToggle() {
   const slot = document.querySelector('section[data-screen]:not([hidden]) .stageslot'); if (!slot) return;
   let t = slot.querySelector('.bgtoggle');
+  const inf = routeInfo(route), atHome = !!(inf && inf.premier && premierEntry(inf.premier).home); if (atHome) { if (t) t.remove(); return; } // at-home drills have their own setting
   if (!t) { t = el('div', 'bgtoggle'); t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'Background');
     for (const [v, lab] of [['gym', 'Gym'], ['showcase', 'Showcase']]) { /* Studio is set aside for now; the engine still supports it */ const b = el('button', null, lab); b.type = 'button'; b.dataset.v = v;
       b.onclick = () => { if (SpecScene.backdrop === v) return; SpecScene.backdrop = v; try { localStorage.setItem('cs.backdrop', v); } catch (e) {} spec.spec = null; render(); }; t.append(b); }

@@ -218,8 +218,8 @@ const bridgeSpec = spec({ title: 'Bridge hold', duration: 6.0, keyframes: [K(0, 
   moments: [{ t: 3, label: 'Hold', note: 'Straight arms, shoulders pushed over the hands, hips high, breathing. Hold 15 to 30 seconds.', key: true }],
   camera: { target: [0, 0.4, 0], distance: 3.8, view: 'side', best: [3.0, 1.4, 1.6], bestTarget: [0, 0.35, 0] } });
 
-const pikeSit = P(base, { pelvis: [8, 0, 0], spine: [4, 0, 0] }, legs(82, 0, -40, 2), arms([150, 8, 0], 4));
-const pikeFold = P(base, { pelvis: [52, 0, 0], spine: [14, 0, 0], chest: [10, 0, 0], neck: [10, 0, 0] }, legs(38, 0, -40, 2), arms([116, 8, 0], 4));
+const pikeSit = P(base, { pelvis: [8, 0, 0], spine: [4, 0, 0] }, legs(99, 0, -40, 2), arms([150, 8, 0], 4));
+const pikeFold = P(base, { pelvis: [52, 0, 0], spine: [14, 0, 0], chest: [10, 0, 0], neck: [10, 0, 0] }, legs(143, 0, -40, 2), arms([116, 8, 0], 4));
 const pike = spec({ title: 'Pike stretch', duration: 6.0, keyframes: [K(0, [0, 0.12, 0], pikeSit), K(0.6, [0, 0.12, 0], pikeSit), K(1.8, [0, 0.12, 0.02], pikeFold), K(5.0, [0, 0.12, 0.02], pikeFold), K(6.0, [0, 0.12, 0], pikeSit)],
   summary: 'Sit with the legs straight together, reach up tall, then fold forward from the hips reaching for the toes. Hamstring flexibility for toe touches, pikes and kicks.',
   moments: [{ t: 3, label: 'Fold', note: 'Fold from the hips with a long back, knees straight, toes pointed or flexed. Breathe and sink a little more each breath; hold 30 seconds.', key: true }],

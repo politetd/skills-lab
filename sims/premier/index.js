@@ -21,6 +21,7 @@ import { TUMBLING, STUNTS, resolveSpec } from '../cheer/levels.js';
 import { BASKETS } from '../cheer/baskets.js';
 import { JUMPS } from '../cheer/jumps.js';
 import { withMore } from '../cheer/drills-more.js';
+import { HOME_SETS } from '../cheer/drills-home.js';
 
 // Which lab this page is: the cheer skills lab or the sports performance lab (index.html <meta name="cs:lab">).
 export const LAB = (typeof document !== 'undefined' && document.querySelector('meta[name="cs:lab"]')?.content) === 'performance' ? 'performance' : 'cheer';
@@ -55,6 +56,17 @@ for (const g of PROGRESSIONS) {
   g.drills.forEach((d, i) => { LIST.push({ id: d.id, spec: d.spec, group: 'drill', prog: g.id, step: i + 1, stepTitle: d.stepTitle, sport: 'Cheer drill', title: d.stepTitle, noVideo: true, panel: drillPanel(d) }); g.steps.push(d.id); });
   if (g.finish) { const f = LIST.find(x => x.id === g.finish), id = g.id + '-skill'; LIST.push({ ...f, id, prog: g.id, step: g.drills.length + 1, stepTitle: g.finishTitle, noVideo: true, panel: PANELS[g.finish] }); g.steps.push(id); }
 }
+// At-home drills: the same screens, filtered by what the family has (nothing, a folding mat, an air track).
+export const HOME_NEED = { none: 'No equipment', mat: 'Folding mat', track: 'Air track' };
+export const HOME_PROGRESSIONS = LAB === 'cheer' ? HOME_SETS.map(g => ({ ...g, home: true, steps: [] })) : [];
+for (const g of HOME_PROGRESSIONS) g.drills.forEach((d, i) => {
+  const id = `${g.id}-${i + 1}`; g.steps.push(id);
+  LIST.push({ id, spec: d.spec, group: 'drill', prog: g.id, home: true, need: d.need, ok: d.ok, step: i + 1, stepTitle: d.stepTitle, sport: 'At-home drill', title: d.stepTitle, noVideo: true, panel: { setup: [
+    ...(d.ok ? [{ k: 'Ask your coach first', v: 'Do this one at home only after your coach has seen you do it safely at the gym.' }] : []),
+    { k: 'What you need', v: { none: 'No equipment. Carpet, a rug or a yoga mat is plenty.', mat: 'A folding panel mat, on a flat floor that is not slippery.', track: 'An air track, fully pumped up, on flat ground with clear space all the way around it.' }[d.need] },
+    { k: 'How much', v: d.dose }, { k: 'Coaching cues', v: d.cues.map((c, j) => `${j + 1}. ${c}.`).join('  ') },
+    { k: 'At-home safety', v: 'An adult should be watching. Clear the space, warm up first and stop if anything hurts. Save flips and handsprings for the gym.' }] } });
+});
 // Skills by level (cheer lab): reached from the Tumbling and Stunts screens.
 const lvlPanel = (x, kind) => ({ setup: [{ k: 'Level', v: `Level ${x.level}` + (kind ? ` · ${kind}` : '') }, { k: 'Before you try it', v: 'Every skill in a level assumes the skills below it are solid. Learn it with a coach, on the right mats, with spotting.' }, ...(kind === 'stunt' ? [{ k: 'Safety', v: 'Stunts need a trained back spot at prep level and above. Follow your gym\'s and USASF\'s rules for your level and age.' }] : [])] });
 if (LAB === 'cheer') {

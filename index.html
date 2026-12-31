@@ -23,6 +23,7 @@
 @media (max-width:640px){.coachname{font-size:22px}.coachsay{font-size:14px}}
 </style></head><body>
 <script>/* Hosted outside claude.ai: hide the features that need Claude */if(!(window.claude&&window.claude.use))document.documentElement.classList.add('no-claude');</script>
+<style>html.no-claude #appNav a[data-k="build"],html.no-claude body:has(section) #appNav a[data-k="build"]{display:none!important}</style>
 <style>html.no-claude #goBuild,html.no-claude .appnav a[data-k="build"],html.no-claude #claudeSet,html.no-claude [data-screen="build"],html.no-claude [data-tab="chat"],html.no-claude [data-k="chat"]{display:none!important}</style>
 <title>Cheer Society Skills Lab</title>
 <meta name="cs:lab" content="cheer">
@@ -1416,6 +1417,43 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .lvllower summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 .lvlpass{align-self:flex-start;text-decoration:none}
 .lvlnote{font-size:13px;max-width:60em}
+
+.drillwhere{display:grid;gap:16px;margin:0 0 20px}
+.whereseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:520px;padding:5px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.whereseg a{display:grid;justify-items:center;gap:1px;padding:10px 8px;border-radius:14px;color:var(--ink);text-decoration:none;text-align:center}
+.whereseg b{font-size:17px}.whereseg small{font-size:12.5px;color:var(--muted)}
+.whereseg a.on{background:var(--acc);color:var(--acc-ink)}.whereseg a.on small{color:inherit}
+.homekit{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.homekit h2{font-family:Anton,var(--f-display),sans-serif;font-weight:400;text-transform:uppercase;font-size:24px;line-height:1.1;margin:0}.homekit p{margin:0}
+.kitrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;max-width:640px}
+.kitbtn{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.kitbtn span{display:grid}.kitbtn b{font-size:16px}.kitbtn small{color:var(--muted);font-size:13px}
+.kitbox{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center}
+.kitbtn[aria-pressed="true"]{border-color:var(--cs-green);background:rgba(57,255,106,.1)}
+.kitbtn[aria-pressed="true"] .kitbox{background:var(--cs-green);border-color:var(--cs-green)}
+.kitbtn[aria-pressed="true"] .kitbox::after{content:"";width:6px;height:12px;border:solid #08120b;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.homesafe{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;background:rgba(255,190,60,.1);border:1px solid rgba(255,190,60,.35)}
+.savegym{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}.savegym b{color:var(--ink)}
+.dtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.needtag{font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:rgba(47,107,255,.22);color:#a9c3ff}
+.needtag.need-track{background:rgba(57,255,106,.14);color:#7dffa0}.needtag.need-ok{background:rgba(255,190,60,.16);color:#ffd27a}
+@media (max-width:560px){.drillcap{top:auto!important;bottom:10px;gap:6px}.drillcap .dctext{display:none}}
+.stageslot:not(:has(.bgtoggle)) .coachbtn{top:12px}
+/* PHONE TABS: every tab on screen at once as a button grid (4 + 4), and they stay at the top while the page scrolls. Computers keep the single row. */
+@media (max-width:999px){
+  .appnav,body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;flex:0 0 100%!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box}
+  .appnav a,body:has(section[data-screen]:not([hidden]) .stageslot) .appnav a{display:grid!important;place-items:center;min-height:44px;box-sizing:border-box;padding:0 4px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.06)!important;color:var(--ink)!important;font-size:14px!important;font-weight:600!important;text-align:center}
+  .appnav a[aria-current="page"],body:has(section[data-screen]:not([hidden]) .stageslot) .appnav a[aria-current="page"]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important}
+  #appNav a[data-k="build"]{width:auto!important;height:auto!important;font-size:14px!important}
+  body:not(:has(section[data-screen]:not([hidden]) .stageslot)) .appbar{position:sticky!important;top:calc(-50px + env(safe-area-inset-top,0px))!important;z-index:20}
+  .lvltabs{gap:5px!important;width:100%;box-sizing:border-box}.lvltabs button{min-width:0!important;padding-inline:0!important}
+  .appnav a[data-k="build"]::before{display:none!important}
+  .navsep{display:none!important}
+}
+@media (max-width:365px){#appNav a[data-k]{font-size:12.5px!important;padding:0 1px!important}#appNav{gap:5px!important}}
+@media (min-width:600px) and (max-width:999px){
+  .appnav,body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
 </style>
 <div class="wrap">
   <div class="appbar">
@@ -1590,7 +1628,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <div id="lvlHost" class="lvlhost"></div>
   </section>
   <section data-screen="drills" hidden>
-    <div class="drillintro"><h1>Skill drills</h1><p class="muted">Step-by-step progressions in 3D. Work through each drill in order; move on only when the step before is clean and safe. Learn new skills with a coach and a spot.</p></div>
+    <div class="drillintro"><h1 id="drillsTitle">Skill drills</h1><p class="muted" id="drillsSub">Step-by-step progressions in 3D. Work through each drill in order; move on only when the step before is clean and safe. Learn new skills with a coach and a spot.</p></div>
+    <div class="drillwhere" id="drillWhere"></div>
     <div class="drillgrid" id="drillList"></div>
   </section>
   <section data-screen="build" hidden>
