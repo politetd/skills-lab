@@ -61,8 +61,8 @@ var VIEWS=[
   t:['Front desk facing the lobby, with our green neon logo on the wall behind it','Black counter with a green glow under the edge','Pro shop wall with hats, bows and Society gear','Metallic green and blue epoxy floor','Open to the parent viewing room']},
  {id:'spring',name:'Spring floor and chalk wall',pos:[39,7,26],at:[39,6,76],
   t:['Full spring floor for tumbling, stunting and routines','Chalk signature wall with a green light line above it','Coaches\u2019 whiteboard and wall-mounted speakers']},
- {id:'strength',name:'Turf strength row',pos:[22,7,17],at:[3,4,62],
-  t:['Turf strength row with machines and a power rack','Blue tumble strip running the full length beside it','Stronger Together wall graphic above the machines','Plate tree and shelving keep the turf clear']},
+ {id:'strength',name:'Turf strength row',pos:[18,8,19],at:[2,2,47],
+  t:['Turf strength row with our real machines lined up, back to front, and a power rack','Blue tumble strip running one continuous line beside it','Stronger Together wall graphic and logo above the machines','Plates on a rack so the turf stays clear']},
  {id:'tumble',name:'Tumble zone and banners',pos:[50,8,24],at:[80,7,36],
   t:['Blue carpet tumble zone, wall to wall','Air tracks lined up for drills','Champions banner wall','Mirrors and heavy bags in the back corner','Aerial silks and a lyra ring in the front corner']},
  {id:'ceiling',name:'Ceiling and steel',pos:[40,4,20],at:[44,18,56],
@@ -141,8 +141,8 @@ box(-1,W+1,-0.4,0,-1,D+1,slab);
 const ep=new THREE.Mesh(new THREE.PlaneGeometry(32,16),new THREE.MeshStandardMaterial({map:epoxyT,roughness:.15,metalness:.2}));ep.rotation.x=-Math.PI/2;ep.position.set(28,0.03,8);scene.add(ep);
 box(0,12,0,0.15,18,66,turfM);
 // tumble track from the front-left bay door into the gym, landing mat where the turf starts
-box(0,11.5,0,0.15,0.1,18,turfM);box(7.5,10.5,0.15,2.35,1.5,14,M(0x2a2d31));box(7.6,10.4,2.35,2.65,1.6,13.9,M(0x2257c9,{roughness:.8}));box(5.5,10.5,0.15,2.15,14,18,M(0x2257c9,{roughness:.8}));box(5.5,10.5,0.15,0.55,14,18,M(0x6f7276));
-B(box(0,12,0.15,0.6,34,35.5,turfM));B(box(0,12,0.15,0.5,46,47,turfM));
+box(0,11.5,0,0.15,0.1,18,turfM);box(7.5,10.5,0.15,2.35,1.5,14,M(0x2a2d31));box(7.4,10.6,2.35,2.65,1.4,13.95,M(0x8a8d90,{roughness:.8}));box(7.4,10.6,0.15,2.15,14,20,M(0x8a8d90,{roughness:.8}));box(7.39,10.61,0.15,0.55,14,20.01,M(0x6f7276));
+[34,46].forEach(z=>B(box(0,12,0.15,0.17,z,z+0.12,M(0x24501f,{roughness:1}))));
 box(18,60,0,0.35,20,74,[darkM,darkM,new THREE.MeshStandardMaterial({map:springT,roughness:1}),darkM,darkM,darkM]);
 // tumble strip
 A(box(12,16,0,0.3,18,66,blueM));
@@ -238,21 +238,68 @@ box(W-0.62,W-0.5,1,7,58,74,M(0xaec3cc,{metalness:.9,roughness:.08}),wR);
 [[77.5,62],[77.5,67]].forEach(([x,z])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,3.6,16),M(0x5d6b78));b.position.set(x,3.6,z);scene.add(b)});
 [[77.5,71]].forEach(([x,z])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.75,5,12),M(0xc9a27a));b.position.set(x,2.5,z);scene.add(b)});
 const heat=M(0x2a2a2a,{emissive:0xff3b1a,emissiveIntensity:.9});[[74,0,63],[69,0,73]].forEach(([x,y,z])=>B(box(x,x+1.4,0,2.2,z,z+0.8,heat)));A(box(W-1.2,W-0.8,11,12,60,64,M(0x2a2a2a,{emissive:0xff3b1a,emissiveIntensity:.6}),wR));
-// strength row
-const machine=(z,c)=>{box(1,4.5,0,6,z,z+3.2,M(c,{metalness:.3,roughness:.5}));box(4.5,6,1.5,3,z+0.7,z+2.5,M(0x2a55b8))};
-[[20,0xbfc3c6],[25,0x2b2e31],[30,0xbfc3c6],[35,0x2b2e31],[40,0xd9dcdf],[45,0xbfc3c6]].forEach(m=>machine(...m));
-const rigM=M(0x2457d6,{metalness:.4,roughness:.4});
-[[2,51],[2,61],[9,51],[9,61]].forEach(([x,z])=>box(x,x+0.4,0,9,z,z+0.4,rigM));
-box(2,9.4,8.6,9,51,51.4,rigM);box(2,9.4,8.6,9,61,61.4,rigM);box(2,2.4,8.6,9,51,61.4,rigM);box(9,9.4,8.6,9,51,61.4,rigM);
-// tool and vacuum shed beside the restrooms, same length as the restroom block
+// strength row, modeled from the Dec 30 photo and videos. Listed back (rig) to front (bay door).
+// Each machine is a group: local x runs out from the wall, local z along the wall.
+const silver=M(0xb9bdc1,{metalness:.35,roughness:.4}),frameK=M(0x17191b,{roughness:.6}),shroudK=M(0x25282b,{roughness:.5}),
+ padBlue=M(0x1c5fb0,{roughness:.6}),redM=M(0xb3202a,{roughness:.4}),rubber=M(0x1b1c1e,{roughness:1}),signW=M(0xd9dde0),signB=M(0x3346c8),plyM=M(0xc08a4a);
+const unit=(x,z)=>{const g=new THREE.Group();g.position.set(x,0.15,z);scene.add(g);return g};
+const rod=(g,a,b,r,m)=>{const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),d=q.clone().sub(p);const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),m);t.position.copy(p).addScaledVector(d,.5);t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(t);return t};
+const path=(g,pts,r,m)=>{for(let i=1;i<pts.length;i++)rod(g,pts[i-1],pts[i],r,m)};
+const disc=(g,x,y,z,r,w,m,axis='z')=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,28),m);d.position.set(x,y,z);if(axis==='z')d.rotation.x=Math.PI/2;if(axis==='x')d.rotation.z=Math.PI/2;g.add(d);return d};
+// arched weight-stack cover: silver rim, dark face, sign plate and instruction card on both sides
+const arch=(w,h,r)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-r);s.quadraticCurveTo(-w/2,h,-w/2+r,h);s.lineTo(w/2-r,h);s.quadraticCurveTo(w/2,h,w/2,h-r);s.lineTo(w/2,0);return s};
+const stack=(g,x,z)=>{[[2.3,4.7,.6,.5,silver],[1.8,4.4,.45,.56,shroudK]].forEach(([w,h,r,t,m])=>{const e=new THREE.Mesh(new THREE.ExtrudeGeometry(arch(w,h,r),{depth:t,bevelEnabled:false,curveSegments:8}),m);e.position.set(x,0,z-t/2);g.add(e)});
+ box(x-.5,x+.5,3.75,4.1,z-.3,z+.3,silver,g);box(x-.3,x+.3,2.6,3.4,z-.3,z+.3,signW,g);box(x-.35,x+.35,1.6,2.5,z-.31,z+.31,signB,g)};
+// seat with its back to the wall, facing out into the gym (+x)
+const seat=(g,x,z)=>{box(x-.6,x+.9,1.5,1.8,z-.7,z+.7,padBlue,g);const b=box(x-.95,x-.65,1.8,4.2,z-.6,z+.6,padBlue,g);b.rotation.z=.1;rod(g,[x+.1,0,z],[x+.1,1.5,z],.12,silver);rod(g,[x-1.3,.12,z],[x+1.7,.12,z],.12,silver);rod(g,[x-1.3,.12,z],[x-1,4.4,z],.12,silver);rod(g,[x+1.7,.12,z-.7],[x+1.7,.12,z+.7],.12,silver)}
+
+// 1. seated machine frame with a standing platform
+{const g=unit(0,48.4);stack(g,2.6,1);box(2.2,4.6,.1,.4,-2.2,.2,rubber,g);
+ path(g,[[1.4,0,-2.2],[1.4,2.6,-2.2],[1.6,3.6,-1.6],[1.6,3.6,-.5],[1.4,2.6,.1],[1.4,0,.1]],.11,silver);rod(g,[1.5,.4,-1],[1.3,3.6,-1],.13,silver);rod(g,[1.4,1.2,-2.2],[1.4,1.2,.8],.1,silver);
+ rod(g,[1.6,3.6,-1.6],[3,2.7,-2.2],.09,silver);rod(g,[1.6,3.6,-.5],[3,2.7,.1],.09,silver)}
+// 2. red fan rower
+{const g=unit(0,43.6);disc(g,4,1.35,0,1.15,.35,frameK);disc(g,4,1.35,0,.95,.5,redM);rod(g,[4,.15,-.8],[4,.15,.8],.14,redM);rod(g,[1,.15,-.6],[1,.15,.6],.12,redM);rod(g,[4,.4,0],[1,.7,0],.13,redM);rod(g,[1,.15,0],[1,.7,0],.12,redM);box(1.1,1.9,.8,1.05,-.45,.45,frameK,g);rod(g,[3,1.6,-.6],[3,1.6,.6],.06,frameK)}
+// 3. press machine
+{const g=unit(0,40.2);stack(g,2.6,1);seat(g,2.7,-1);rod(g,[1.6,.12,.9],[1.6,.12,-1],.12,silver);rod(g,[3.4,.12,.9],[3.4,.12,-1],.12,silver);rod(g,[1.6,4.8,.9],[1.6,4.8,-2.1],.12,silver);[.1,-2.1].forEach(z=>path(g,[[1.6,4.8,z],[4.3,4.8,z],[4.6,4,z]],.12,silver))}
+// 4. treadmill, deck pointing out from the wall
+{const g=unit(0,35.6);box(1,7,.15,.65,-1.4,1.4,frameK,g);box(1.6,6.9,.65,.7,-1,1,rubber,g);[-1.25,1.25].forEach(z=>{box(1.2,6.9,.65,.75,z-.12,z+.12,silver,g);rod(g,[1.5,.6,z],[1.1,4.2,z],.12,frameK);rod(g,[1.2,3.5,z],[2.7,3.3,z],.08,frameK)});const c=box(.7,1.6,4.1,4.3,-1.4,1.4,frameK,g);c.rotation.z=-.5;const s=box(.85,1.5,4.32,4.36,-.8,.8,signB,g);s.rotation.z=-.5}
+// 5. black spin bike with a screen
+{const g=unit(.6,29.6);disc(g,4,1.35,0,1,.3,M(0x27384a,{metalness:.3,roughness:.4}));disc(g,4,1.35,0,.3,.4,silver);[1,4.7].forEach(x=>rod(g,[x,.12,-.9],[x,.12,.9],.13,frameK));path(g,[[1,.15,0],[2.7,1.5,0],[4.7,.15,0]],.16,frameK);rod(g,[2.7,1.3,0],[1.7,3.2,0],.14,frameK);box(1.2,2.2,3.2,3.4,-.35,.35,frameK,g);rod(g,[2.7,1.4,0],[3.8,3.6,0],.16,frameK);rod(g,[4,3.7,-.7],[4,3.7,.7],.09,frameK);rod(g,[3.8,3.6,0],[4.3,4.4,0],.08,frameK);const s=box(4.25,4.4,4.1,5.2,-.9,.9,M(0x3d5a6b,{roughness:.3}),g);s.rotation.z=.2}
+// 6. upright fan bike with tall moving arms
+{const g=unit(.6,26.2);disc(g,3.7,1.35,0,1.25,.45,frameK);disc(g,3.5,1.35,0,.45,.6,silver);[1,4.4].forEach(x=>rod(g,[x,.12,-.8],[x,.12,.8],.12,silver));rod(g,[1,.15,0],[4.4,.15,0],.12,silver);rod(g,[2,.2,0],[1.6,2.9,0],.12,silver);box(1.1,2.1,2.9,3.15,-.4,.4,frameK,g);rod(g,[3.5,1.35,0],[2,1.2,0],.11,silver);[-.5,.5].forEach(z=>path(g,[[3.3,.9,z],[3.5,3.6,z],[3.3,4.4,z],[2.7,4.6,z]],.08,silver))}
+// 7. row and ride squat trainer
+{const g=unit(.6,22.9);rod(g,[4.6,.12,-.9],[4.6,.12,.9],.12,silver);rod(g,[.8,.12,-.6],[.8,.12,.6],.12,silver);rod(g,[4.6,.15,0],[3,1.8,0],.13,silver);rod(g,[.8,.15,0],[3.4,1.9,0],.12,silver);rod(g,[1.2,2.1,0],[3.2,1.6,0],.1,silver);box(.7,1.7,2.1,2.35,-.4,.4,frameK,g);rod(g,[3.2,1.7,0],[4.1,3.5,0],.1,silver);path(g,[[3.3,3.6,-.7],[4.1,3.5,-.5],[4.1,3.5,.5],[3.3,3.6,.7]],.07,frameK)}
+// 8. second blue-seat machine
+{const g=unit(0,19.6);stack(g,2.6,1);seat(g,2.7,-1);rod(g,[1.6,.12,.9],[1.6,.12,-1],.12,silver);rod(g,[3.4,.12,.9],[3.4,.12,-1],.12,silver);[.05,-2.05].forEach(z=>path(g,[[1.8,3,z],[2.3,2.3,z],[3.6,2.5,z],[3.8,3.1,z]],.09,silver));rod(g,[1.6,3,.9],[1.6,3,-2.05],.1,silver)}
+// 9. lat pulldown with long raised arms
+{const g=unit(0,14.6);stack(g,2.4,1);box(3.9,5.3,1.6,1.9,-1.6,-.4,padBlue,g);rod(g,[4.2,0,-1],[4.2,1.6,-1],.12,silver);rod(g,[3.6,2.5,-1.9],[3.6,2.5,-.1],.3,padBlue);rod(g,[1.2,.12,-1],[4.9,.12,-1],.12,silver);rod(g,[4.9,.12,-1.7],[4.9,.12,-.3],.12,silver);rod(g,[1.6,.12,.9],[1.6,.12,-1],.12,silver);path(g,[[1.4,.1,-1],[1.5,4.7,-1],[2.7,4.2,-1],[3.5,2.5,-1],[3.6,.1,-1]],.12,silver);rod(g,[1.5,4.7,.8],[1.5,4.7,-2.1],.12,silver);[.1,-2.1].forEach(z=>{path(g,[[1.2,4.4,z],[2.2,5.6,z],[4.2,7,z]],.13,silver);rod(g,[4.2,7,z],[4.4,7.1,z<-1?z+.8:z-.8],.09,silver)});rod(g,[2.6,5.9,.1],[2.6,5.9,-2.1],.1,silver)}
+// 10. cable trainer tower on a black platform
+{const g=unit(.3,9);box(1.2,4.8,.05,.3,-1.4,1.4,rubber,g);box(4.8,5.1,.05,.25,-1,1,silver,g);box(.3,.9,0,6.4,-.7,.7,frameK,g);box(.9,1.05,3.6,5.1,-.5,.5,redM,g);box(1.05,1.1,3.75,4.95,-.38,.38,shroudK,g);disc(g,1,1.1,0,.55,.15,redM,'x');disc(g,1.05,1.1,0,.42,.2,frameK,'x');rod(g,[.7,6.4,-1.1],[.7,6.4,1.1],.2,frameK);[-1,1].forEach(z=>{path(g,[[2.9,.3,z*1.2],[1.1,3.5,z*.75],[.8,3.5,z*.5]],.11,silver);path(g,[[.8,5.2,z*.6],[1.3,4.7,z*1.05],[1.1,3.9,z*.8]],.08,silver);rod(g,[.9,6.3,z],[1.1,5.6,z],.03,frameK);rod(g,[1.1,5.6,z-.2],[1.1,5.6,z+.2],.07,redM)})}
+// 11. stair stepper
+{const g=unit(.3,4.6);box(.4,2,.1,1.9,-.8,.8,frameK,g);[-1,1].forEach(z=>path(g,[[.3,.1,z],[.7,4.3,z],[2.2,3.9,z],[3.7,3,z],[3.9,.1,z]],.08,frameK));rod(g,[3.9,.12,-1],[3.9,.12,1],.09,frameK);[-.4,.4].forEach((z,i)=>{const s=box(1.9,3.3,1+i*.4,1.15+i*.4,z-.3,z+.3,rubber,g);s.rotation.z=-.1});const c=box(.5,1.3,4.3,4.5,-.8,.8,frameK,g);c.rotation.z=-.5;box(.7,1.1,4.52,4.56,-.4,.4,signW,g).rotation.z=-.5}
+// 12. push sled with red posts
+{const g=unit(5.8,2.4);[-.9,.9].forEach(x=>{box(x-.12,x+.12,.05,.3,-1.4,2,frameK,g);rod(g,[x,.3,-1],[x,2.4,-1],.12,redM);rod(g,[x,2.4,-1],[x,3.5,-1],.13,frameK)});box(-.9,.9,.2,.4,.4,.8,frameK,g);rod(g,[0,.3,.6],[0,1.7,.6],.13,M(0x5a4030))}
+
+// 13. pull-up rig: blue front posts, black bars back to the wall, two loaded barbells on a black rubber floor
+const rigM=M(0x1f4fd0,{metalness:.3,roughness:.4}),plateG=M(0x3c7a5c,{roughness:.7}),plateY=M(0xd9a51e,{roughness:.6}),plateB=M(0x2a5f86,{roughness:.7});
+{const g=unit(0,0);box(.3,9,0,.06,50.4,63,rubber,g);
+ const posts=[51.4,54.8,58.6,62];posts.forEach(z=>{box(8.4,8.7,.05,9.2,z-.15,z+.15,rigM,g);box(8,9.1,.05,.12,z-.35,z+.35,rigM,g);rod(g,[8.5,9.1,z],[.4,9.1,z],.08,frameK);rod(g,[8.5,7.2,z],[.4,7.2,z],.06,frameK);for(let y=1.2;y<8.8;y+=.5)box(8.7,8.72,y,y+.12,z-.05,z+.05,frameK,g)});
+ rod(g,[8.5,9.1,51.2],[8.5,9.1,62.2],.09,frameK);rod(g,[8.5,8.2,51.4],[8.5,8.2,54.8],.07,frameK);rod(g,[8.5,8.2,58.6],[8.5,8.2,62],.07,frameK);
+ [[51.4,54.8,plateY],[58.6,62,plateG]].forEach(([a,b,m])=>{const c=(a+b)/2;rod(g,[8.95,4,c-3.3],[8.95,4,c+3.3],.06,silver);[-1,1].forEach(s=>{disc(g,8.95,4,c+s*2.15,.74,.25,m);disc(g,8.95,4,c+s*2.15,.22,.3,frameK)})})}
+// plates: leaning along the wall today, on a rack in the upgrade
+[[55.2,plateY],[55.6,plateY],[56,plateB],[56.4,plateB],[56.8,plateB],[57.2,plateB],[59.4,plateG],[59.8,plateG]].forEach(([z,m])=>{const g=unit(0,0);B(g);disc(g,1.4,.85,z,.74,.25,m)});
+{const g=unit(1.6,57);A(g);box(-.6,.6,0,.2,-2,2,frameK,g);rod(g,[0,.2,-1.9],[0,4.4,-1.9],.12,frameK);rod(g,[0,.2,1.9],[0,4.4,1.9],.12,frameK);[1.1,3.2].forEach((y,i)=>{rod(g,[0,y,-1.9],[0,y,1.9],.1,frameK);[-1.4,-1,-.6,-.2,.2,.6,1,1.4].forEach((z,k)=>disc(g,0,y,z,.74,.24,[plateG,plateB,plateY,plateB][(i*2+(k>>2))%4]))})}
+// loose pieces seen in the videos: rolling cart, balance board, balance dome, wedges, leaning boards, foam block
+{const g=unit(0,0);B(g);[.3,1.5,2.7].forEach(y=>box(1,2,y,y+.35,32.3,33.7,signW,g));[[1.05,32.35],[1.95,32.35],[1.05,33.65],[1.95,33.65]].forEach(([x,z])=>rod(g,[x,0,z],[x,3,z],.05,signW));
+ disc(g,9.6,.2,47.6,.7,.12,plyM,'y');disc(g,9.6,.27,47.6,.2,.04,signW,'y');disc(g,9.6,.35,43.6,1,.45,rubber,'y');
+ [56,60].forEach(z=>{box(9.6,10.6,0,.45,z,z+1,M(0x37b9a8),g);box(9.8,10.4,.45,.6,z+.1,z+.9,M(0x7d8083),g)});
+ [[27.8,29],[50.1,51.2]].forEach(([a,b])=>{const p=box(.7,.85,0,3,a,b,plyM,g);p.rotation.z=.18});box(5.2,5.6,0,.35,11.4,11.9,plateY,g)}
+// block beside the restrooms, same length as the restroom block
 box(14,18,0,9,66,D,blackM);box(14,18,9,9.3,66,D,M(0x39e75f,{roughness:.5}));box(18,18.1,0,7,68,71,M(0x2a2d30));box(18.1,18.25,3.3,3.5,70.4,70.7,M(0x999999,{metalness:.8}));
 A(decal(wordT,30,5.3,0.35,11,33,'+x',wL));
 A(decal(logoT,5,5,0.35,11,56,'+x',wL));
-for(let i=0;i<4;i++)B(box(5+i*1.4,6+i*1.4,0,1.1,49,50.1,M(0x111111)));
-[[6,47,0xb98a52],[8,48.5,0xb98a52],[3,63,0xb98a52]].forEach(([x,z,c])=>B(box(x,x+2,0,1.8,z,z+2,M(c))));
-const tarp=new THREE.Mesh(new THREE.SphereGeometry(2.6,10,6,0,Math.PI*2,0,Math.PI/2),M(0x7a4a2a,{roughness:.6}));tarp.scale.set(1,0.45,1.4);tarp.position.set(6,0.15,42);B(tarp);scene.add(tarp);
 const ladder=(x,z,r)=>{const g=new THREE.Group();const o=M(0xe0592a);[[-1,0],[1,0]].forEach(([dx])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.25,11,0.25),o);m.position.set(dx,5.5,0);g.add(m)});for(let y=1;y<11;y+=1.4){const m=new THREE.Mesh(new THREE.BoxGeometry(2,0.15,0.2),o);m.position.set(0,y,0);g.add(m)}g.position.set(x,0,z);g.rotation.y=r;g.rotation.x=-0.12;B(g);scene.add(g)};
-ladder(10,63,0.3);ladder(47,17,0);ladder(58,18,1);
+ladder(47,17,0);ladder(58,18,1);
 // tumble zone: banners, silks, chairs
 const bans=[['EMERALD NATIONALS','2ND','#ff5fa2','#ffb347'],['2026','1ST','#14234a','#3a78ff'],['GLOW TOUR','GOLD','#5a1a8a','#e0559b'],['DEEP SOUTH SPIRIT','GOLD','#103b2a','#35c46a'],['WSA','1ST','#0d2a6b','#3a78ff']];
 bans.forEach((b,i)=>{const t=banner(b[0],b[1],b[2],b[3]);const z=19+i*6.6;
@@ -314,7 +361,7 @@ var ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,0.12,10,40),M(0xc0c4c8,{meta
 // upgraded look only: drop the "today" pieces
 duals.forEach(x=>x.color.copy(x.userData.a));onlyB.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o)});onlyA.forEach(o=>o.visible=true);
 
-var LBL=[['Lobby and front desk',33,11,8],['Pro shop wall',37,10.6,14.5],['Bay door',6,1,3],['Tumble track',8.5,5,11],['Office',53,12,8],['Turf strength row',6,3,30],['Spring floor',39,2,47],['Tumble zone',71,2,34],['Banner wall',W,15,32],['Parent viewing room',17,11,8],['Restrooms',5,11,74],['Aerial silks and lyra',72,14,20]];
+var LBL=[['Lobby and front desk',33,11,8],['Pro shop wall',37,10.6,14.5],['Bay door',6,1,3],['Tumble track and landing mat',8.5,5,11],['Office',53,12,8],['Turf strength row',6,3,30],['Spring floor',39,2,47],['Tumble zone',71,2,34],['Banner wall',W,15,32],['Parent viewing room',17,11,8],['Restrooms',5,11,74]];
 var lbl=document.getElementById('c3labels');
 var els=LBL.map(function(l){var e=document.createElement('div');e.className='lb';e.textContent=l[0];lbl.appendChild(e);return e});
 
