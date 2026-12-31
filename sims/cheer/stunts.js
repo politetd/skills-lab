@@ -42,16 +42,16 @@ const BS = {
   set: [86, bArms([40, 20, 0], 70)], loaddip: [92, bArms([36, 20, 0], 70)], load: [96, bArms([34, 22, 0], 72)], load2: [92, bArms([36, 22, 0], 76)],
   rise: [30, bArms([40, 24, 0], 110)], prep: [8, bArms([52, 26, 0], 128)], prepdip: [46, bArms([48, 26, 0], 126)], ext: [4, bArms([168, 12, 0], 4)],
   extdip: [40, bArms([150, 14, 0], 50)], toss: [2, bArms([172, 12, 0], 2)], tossdip: [64, bArms([36, 22, 0], 80)], air: [10, bArms([70, 30, 0], 20)],
-  catch: [26, bArms([50, 30, 0], 40)], catch2: [48, bArms([40, 30, 0], 50)], end: [30, bArms([42, 30, 0], 48)], low: [60, bArms([40, 24, 0], 90)],
+  catch: [26, bArms([50, 30, 0], 40)], catch2: [48, bArms([40, 30, 0], 50)], end: [30, bArms([42, 30, 0], 48)], low: [60, bArms([40, 24, 0], 90)],  half: [6, bArms([104, 20, 0], 92)], halfsq: [80, bArms([104, 20, 0], 92)],
 };
 const SS = {
   set: [20, bArms([60, 22, 0], 50)], loaddip: [40, bArms([50, 22, 0], 70)], load: [30, bArms([60, 22, 0], 60)], load2: [30, bArms([60, 22, 0], 60)],
   rise: [12, bArms([90, 18, 0], 60)], prep: [4, bArms([110, 16, 0], 50)], prepdip: [30, bArms([100, 16, 0], 60)], ext: [2, bArms([170, 10, 0], 4)],
   extdip: [26, bArms([150, 12, 0], 40)], toss: [2, bArms([168, 10, 0], 6)], tossdip: [44, bArms([70, 20, 0], 60)], air: [10, bArms([110, 20, 0], 30)],
-  catch: [24, bArms([90, 24, 0], 40)], catch2: [40, bArms([80, 24, 0], 50)], end: [26, bArms([82, 24, 0], 48)], low: [40, bArms([70, 20, 0], 60)],
+  catch: [24, bArms([90, 24, 0], 40)], catch2: [40, bArms([80, 24, 0], 50)], end: [26, bArms([82, 24, 0], 48)], low: [40, bArms([70, 20, 0], 60)],  half: [4, bArms([140, 14, 0], 30)], halfsq: [50, bArms([150, 14, 0], 16)],
 };
 
-export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down = 'cradle', title = 'Stunt', summary = '' } = {}) {
+export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down = 'cradle', title = 'Stunt', summary = '', drill = null } = {}) {
   const FK = [], BK = [], feet = { L: [[]], R: [[]] }, held = [], moments = [];
   let tw = 0, sup = 'L';
   const fk = (t, y, j) => { const jj = { ...j, pelvis: [(j.pelvis || [0, 0, 0])[0], (j.pelvis || [0, 0, 0])[1] + tw, (j.pelvis || [0, 0, 0])[2]] }; FK.push(K(+t.toFixed(3), [0, +y.toFixed(3), FZ], jj)); };
@@ -118,6 +118,35 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     bow: 'Bow and arrow: the free leg straight up to the side, held with the opposite hand; the other arm draws the bow across the chest.',
   };
   const NAMES = { lib: 'Liberty', heel: 'Heel stretch', arab: 'Arabesque', scorp: 'Scorpion', bow: 'Bow and arrow' };
+  // stunt basics drills (two feet, at prep): the group repeats one piece of timing instead of hitting a body position
+  const HALF = 1.68; // soles at the height where the bases' elbows are bent 90 degrees
+  const at = (dt, sole, st) => { t += dt; fk(t, ROOT(sole), P(tight, highV)); both(t, sole); bk(st)(t); };
+  if (drill === 'tension') {
+    for (let i = 0; i < 2; i++) {
+      at(0.5, PREP, 'prep'); at(0.55, HALF, 'half');
+      if (!i) moments.push({ t, label: '90 degree press', note: 'Bases press from prep until their elbows are bent 90 degrees: all upper body, wrist to wrist, flyer\'s feet level. This is the tension. Hold it still.', key: true });
+      at(0.45, HALF, 'half'); at(0.7, HALF - 0.36, 'halfsq');
+      if (!i) moments.push({ t, label: 'Tension squat', note: 'Keeping the arms locked at 90 degrees, bases squat: bottom back, heels down, core tight. The flyer rides down without her feet tipping.', key: true });
+      at(0.35, HALF - 0.36, 'halfsq'); at(0.65, HALF, 'half');
+      if (!i) moments.push({ t, label: 'Stand it up', note: 'Stand with the legs only. The arms have not moved, so all the power for a real stunt will come from the dip.' });
+      at(0.3, HALF, 'half'); at(0.5, PREP, 'prep');
+    }
+    at(0.5, PREP, 'prep');
+  } else if (drill === 'pop') {
+    for (let i = 0; i < 3; i++) {
+      at(0.55, PREP, 'prep'); at(0.2, PREP - 0.14, 'prepdip');
+      if (!i) moments.push({ t, label: 'Count dip', note: 'Everyone dips on the same count: bases bend their legs, the flyer stays locked and tall. The group moves as one.' });
+      const popT = t + 0.16, catchT = popT + 0.42, y = arcY(popT, ROOT(PREP) + 0.1, catchT, ROOT(PREP));
+      fk(popT, ROOT(PREP) + 0.1, P(tight, highV)); both(popT, PREP + 0.1); bk('toss')(popT); held.push([hold0, popT]); lift('L'); lift('R');
+      if (!i) moments.push({ t: popT, label: 'Pop', note: 'Bases drive up and release at the top, arms straight, eyes on her feet. The flyer rides straight up, squeezing everything, and does not jump.', key: true });
+      fk((popT + catchT) / 2, y((popT + catchT) / 2), P(tight, highV)); bk('air')((popT + catchT) / 2);
+      fk(catchT, ROOT(PREP), P(tight, highV)); both(catchT - 0.02, PREP + 0.02); bk('prep')(catchT - 0.04); hold0 = catchT - 0.04;
+      t = catchT; at(0.1, PREP - 0.08, 'prepdip');
+      if (!i) moments.push({ t, label: 'Catch', note: 'Bases catch her feet back at prep and absorb with their legs, then lock. Same spot, same height, every rep.' });
+      at(0.24, PREP, 'prep');
+    }
+    at(0.5, PREP, 'prep');
+  } else
   strike(pose, NAMES[pose] || 'Hold', POSE_NOTE[pose] || '');
 
   // 4. tick tock: pop off one leg and switch to the other, at the same level or from prep up to extended

@@ -2,6 +2,7 @@
 // side panel (lib/panel.js). Premier specs are read-only: chat answers questions, nothing is rebuilt.
 // `video` plugs the sim into the shared "Check my skill" screen (motion-video.js); `noVideo` leaves it out
 // (a stunt is several people, so one tracked athlete cannot be checked against it).
+import { STUNT_DRILLS } from '../cheer/drills-stunt.js';
 import { BACK_HANDSPRING_FLOW } from '../cheer/back-handspring-flow.js';
 import { PANELS } from './panels.js';
 import { BHS_DRILLS } from '../cheer/drills-bhs.js';
@@ -50,6 +51,7 @@ export const PROGRESSIONS = [
   { id: 'tuck', title: 'Standing tuck', blurb: 'From pogo jumps and tuck jumps to a mat stack, then the full standing back tuck.', drills: withMore('tuck', TUCK_DRILLS) },
   { id: 'toe', title: 'Toe touch', blurb: 'Flexibility and strength on the floor, easier jumps, then the full toe touch.', drills: withMore('toe', TOE_DRILLS), finish: 'toe-touch', finishTitle: 'Toe touch jump' },
   { id: 'wo', title: 'Back walkover', blurb: 'From shoulder stretches and bridges to a back walkover on the floor.', drills: withMore('wo', WALKOVER_DRILLS) },
+  { id: 'stunt', title: 'Stunting basics', blurb: 'The timing every stunt group needs first: load in and hold a prep, pop-tarts, tension squats, then the full extension.', drills: STUNT_DRILLS, finish: 'extension', finishTitle: 'Extension to cradle' },
 ].filter(g => g.drills.length && LAB === 'cheer');
 for (const g of PROGRESSIONS) g.title += ` in ${g.drills.length + (g.finish ? 1 : 0)} steps`;
 const drillPanel = d => ({ setup: [{ k: 'Coaching cues', v: d.cues.map((c, i) => `${i + 1}. ${c}.`).join('  ') }, { k: 'Safety', v: 'Work through the progression with a coach. Move to the next step only when this one is clean, and use mats and a spot for anything upside down.' }] });
