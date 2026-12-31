@@ -9,6 +9,6 @@ export const CAPTURE_BHS_FULL = {
   duration: 2.63, environment: FLOOR,
   figure: { shirt: '#6d3fc4', pants: '#0f1a2e', shorts: true, cap: false, hair: '#1a120c', skin: '#6b4429' },
   keyframes: [K(0, [0, 0.95, 0], STAND), K(2.63, [0, 0.95, 0], STAND)], overlap: false,
-  capture: CAPTURE, moments: [],
+  capture: CAPTURE, moments: [{ t: 0.2, label: 'Arm swing', note: 'Tracked from the video of a real Cheer Society pass.' }, { t: 0.5, label: 'Sit and jump', note: 'Tracked from the video of a real Cheer Society pass.' }, { t: 0.85, label: 'Back handspring', note: 'Tracked from the video of a real Cheer Society pass.' }, { t: 1.25, label: 'Punch', note: 'Tracked from the video of a real Cheer Society pass.' }, { t: 1.65, label: 'Full', note: 'Tracked from the video of a real Cheer Society pass.' }, { t: 2.15, label: 'Landing', note: 'Tracked from the video of a real Cheer Society pass.' }],
   camera: { target: [0, 1.3, 0], distance: 7.5, view: 'front', follow: true },
 };
