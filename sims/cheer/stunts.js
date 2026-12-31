@@ -51,7 +51,7 @@ const SS = {
   catch: [24, bArms([90, 24, 0], 40)], catch2: [40, bArms([80, 24, 0], 50)], end: [26, bArms([82, 24, 0], 48)], low: [40, bArms([70, 20, 0], 60)],  half: [4, bArms([140, 14, 0], 30)], halfsq: [50, bArms([150, 14, 0], 16)], clean: [2, bArms([4, 8, 0], 6)],
 };
 
-export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down = 'cradle', title = 'Stunt', summary = '', drill = null, turn = 0, load = 'two' } = {}) {
+export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down = 'cradle', title = 'Stunt', summary = '', drill = null, turn = 0, load = 'two', pro = false } = {}) {
   const FK = [], BK = [], feet = { L: [[]], R: [[]] }, held = [], moments = [];
   let tw = turn ? 90 : 0, sup = 'L', handsOff = 0.98;
   const rad = () => tw * Math.PI / 180, fpos = (side, back = 0) => { const a = rad(), d = side === 'L' ? 0.1 : -0.1; return [+(d * Math.cos(a) - back * Math.sin(a)).toFixed(3), +(FZ - d * Math.sin(a) - back * Math.cos(a)).toFixed(3)]; };
@@ -134,6 +134,12 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
   // 3. the body position
   const strike = (p, label, note) => {
     t += 0.3; fk(t, ROOT(cur), P(tight, highV)); both(t, cur); bk(atLevel())(t);
+    if (p === 'two' && pro) { // show it off: sharp motions on counts while the bases hold
+      const TD = fArms([176, 6, 0]), hit = (dt, arms, extra = {}) => { t += dt; fk(t, ROOT(cur), P(tight, arms, extra)); both(t, cur); bk(atLevel())(t); };
+      hit(0.5, highV); hit(0.16, IN, { neck: [6, 0, 0] }); hit(0.34, IN, { neck: [6, 0, 0] }); hit(0.16, TD, { chest: [-4, 0, 0], neck: [-8, 0, 0] }); hit(0.5, TD, { chest: [-4, 0, 0], neck: [-8, 0, 0] });
+      hit(0.16, highV, { neck: [-4, 14, 0] }); hit(0.5, highV, { neck: [-4, 14, 0] });
+      moments.push({ t: t - 0.9, label: 'Motions', note: 'With the stunt locked, the flyer hits sharp motions on counts: high V, clasp, touchdown, high V. Her legs and core stay squeezed so nothing moves under her.' });
+      return; }
     if (p === 'two') { t += 0.8; fk(t, ROOT(cur), P(tight, highV)); both(t, cur); bk(atLevel())(t); return; }
     const freeSide = sup === 'L' ? 'R' : 'L'; held.push([hold0, t]); lift(freeSide); hold0 = t;
     t += 0.45; fk(t, ROOT(cur), flyer(p, sup)); foot(sup, t, cur); bk(atLevel())(t);
@@ -256,7 +262,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
       contacts.push({ hand: back, on: 'lead', joint: foot, off: [dx, -0.11, -0.07], from: a, to: b }, { hand: front, on: 'lead', joint: foot, off: [dx, -0.11, 0.09], from: a, to: b });
     }
     if (feet._cradle) contacts.push({ hand: back, on: 'lead', joint: 'spine', off: [side === 'L' ? 0.05 : -0.05, -0.12, -0.06], from: feet._cradle - 0.12, to: feet._set - 0.05 }, { hand: front, on: 'lead', joint: side === 'L' ? 'kneeL' : 'kneeR', off: [0, -0.1, -0.14], from: feet._cradle - 0.12, to: feet._set - 0.22 });
-    return { role: side === 'L' ? 'Base (left)' : 'Base (right)', figure: { shirt: '#14233f', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: side === 'L' ? '#1f1510' : '#6b4527', bowColor: '#39ff6a' },
+    return { role: side === 'L' ? 'Base (left)' : 'Base (right)', figure: { pro, skin: side === 'L' ? '#8d5a3b' : '#e0b18c', shirt: '#14233f', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: side === 'L' ? '#1f1510' : '#6b4527', bowColor: '#39ff6a' },
       keyframes, contacts: contacts.slice(0, 40),
       plants: [{ foot: 'L', pos: [x + (side === 'L' ? 0.04 : -0.04), side === 'L' ? 0.22 : -0.22], from: 0, to: END, yaw }, { foot: 'R', pos: [x + (side === 'L' ? 0.04 : -0.04), side === 'L' ? -0.22 : 0.22], from: 0, to: END, yaw }] };
   };
@@ -266,7 +272,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     else spotC.push({ hand: 'handL', on: 'lead', joint: 'ankle' + s, off: [0.04, 0, -0.07], from, to: b }, { hand: 'handR', on: 'lead', joint: 'ankle' + s, off: [-0.04, 0, -0.07], from, to: b }); }
   if (feet._cradle) spotC.push({ hand: 'handL', on: 'lead', joint: 'shoulderL', off: [0.02, -0.08, -0.06], from: feet._cradle - 0.12, to: feet._set + 0.1 }, { hand: 'handR', on: 'lead', joint: 'shoulderR', off: [-0.02, -0.08, -0.06], from: feet._cradle - 0.12, to: feet._set + 0.1 });
   if (feet._land) spotC.push({ hand: 'handL', on: 'lead', joint: 'pelvis', off: [0.13, 0.02, -0.1], from: feet._land - 0.6, to: END }, { hand: 'handR', on: 'lead', joint: 'pelvis', off: [-0.13, 0.02, -0.1], from: feet._land - 0.6, to: END });
-  const spot = { role: 'Back spot', figure: { shirt: '#39ff6a', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: '#2a1d14', bowColor: '#14233f' },
+  const spot = { role: 'Back spot', figure: { pro, skin: '#b98360', shirt: '#39ff6a', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: '#2a1d14', bowColor: '#14233f' },
     keyframes: BK.map(([tt, st]) => { const [knee, arms] = SS[st]; return K(tt, [0, squatY(knee) + 0.02, -0.56], P(STAND, { pelvis: [6, 0, 0], hipL: [knee * 0.8, 6, 0], hipR: [knee * 0.8, 6, 0], kneeL: [knee, 0, 0], kneeR: [knee, 0, 0] }, arms, { neck: [-16, 0, 0] })); }),
     plants: [{ foot: 'L', pos: [0.17, -0.58], from: 0, to: END, yaw: 6 }, { foot: 'R', pos: [-0.17, -0.58], from: 0, to: END, yaw: -6 }], contacts: spotC.slice(0, 40) };
 
@@ -290,7 +296,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
 
   return {
     title, sport: 'Cheer', summary, duration: END, environment: FLOOR,
-    figure: { shirt: '#f4f4f0', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: '#c79a5b', bowColor: '#39ff6a', fists: false },
+    figure: { pro, shirt: '#f4f4f0', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: '#c79a5b', bowColor: '#39ff6a', fists: false },
     keyframes: FK, plants, steps: steps.slice(0, 8), contacts: contacts.slice(0, 40), partners: [base('L'), base('R'), spot],
     moments: moments.sort((a, b) => a.t - b.t).slice(0, 12),
     camera: { target: [0, 1.9, 0], distance: 7.4, view: 'front', best: [4.6, 2.5, 5.6], bestTarget: [0, 1.85, 0], follow: false },

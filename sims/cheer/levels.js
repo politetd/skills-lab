@@ -6,6 +6,7 @@ import { BACK_HANDSPRING } from './back-handspring.js';
 import { WALKOVER_DRILLS } from './drills-jump-walkover.js';
 import { FORWARD_ROLL, BACKWARD_ROLL, HANDSTAND, CARTWHEEL, AERIAL, FRONT_WALKOVER, FRONT_HANDSPRING, PUNCH_FRONT } from './tumbling.js';
 import { stunt } from './stunts.js';
+import { proStunt } from './stunt-pro.js';
 
 const pass = (ids, title, summary) => { const s = composePass(ids); return { ...s, title, summary: summary || s.summary }; };
 const wo = id => WALKOVER_DRILLS.find(d => d.id === id).spec;
@@ -53,7 +54,7 @@ export const TUMBLING = [
 const S = (o, title, summary) => () => stunt({ ...o, title, summary });
 export const STUNTS = [
   { level: 1, id: 'prep', name: 'Prep (elevator)', spec: S({ level: 'prep', down: 'step' }, 'Prep', 'The first stunt: a two-foot load, a drive up to prep with the flyer\'s feet at the bases\' chest height, a hold, and a controlled step down to the floor.') },
-  { level: 1, id: 'prep-cradle', name: 'Prep to cradle', spec: S({ level: 'prep', down: 'cradle' }, 'Prep to cradle', 'Load to prep, hold, then a straight cradle: the bases pop together, the flyer stays straight, then pikes into a V and is caught.') },
+  { level: 1, id: 'prep-cradle', name: 'Prep to cradle', spec: () => proStunt({ level: 'prep', down: 'cradle', title: 'Prep to cradle', summary: 'Load to prep, hold, then a straight cradle: the bases pop together, the flyer stays straight, then pikes into a V and is caught.' }) },
   { level: 1, id: 'quarter-up', name: 'Quarter up to prep', spec: S({ level: 'prep', turn: 0.25, down: 'cradle' }, 'Quarter up to prep', 'A two-foot load facing the side. The group drives up and the bases turn the flyer a quarter turn so she hits prep facing the front, then a straight cradle.') },
   { level: 1, id: 'switch-up', name: 'Switch up to liberty', spec: S({ level: 'prep', pose: 'lib', load: 'switch', down: 'cradle' }, 'Switch up to prep liberty', 'One foot loads in with the other on the floor. The bases drive up, the flyer switches feet at the top and hits a liberty at prep on the other leg.') },
   { level: 1, id: 'prep-tic', name: 'Prep to prep tic', spec: S({ level: 'prep', pose: 'heel', tick: 'same', down: 'cradle' }, 'Prep to prep tic (heel stretch)', 'A heel stretch at prep, then the bases dip and pop and the flyer switches legs, caught in a heel stretch on the other foot at the same height.') },
