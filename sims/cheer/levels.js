@@ -7,6 +7,7 @@ import { WALKOVER_DRILLS } from './drills-jump-walkover.js';
 import { FORWARD_ROLL, BACKWARD_ROLL, HANDSTAND, CARTWHEEL, AERIAL, FRONT_WALKOVER, FRONT_HANDSPRING, PUNCH_FRONT } from './tumbling.js';
 import { stunt } from './stunts.js';
 import { proStunt } from './stunt-pro.js';
+import { CAPTURE_C0102 } from './capture-c0102.js';
 
 const pass = (ids, title, summary) => { const s = composePass(ids); return { ...s, title, summary: summary || s.summary }; };
 const wo = id => WALKOVER_DRILLS.find(d => d.id === id).spec;
@@ -49,6 +50,7 @@ export const TUMBLING = [
   { level: 6, kind: 'standing', id: 'bhs-double', name: 'Back handspring double full', spec: () => pass(['bhs', 'dfull'], 'Standing back handspring double full') },
   { level: 6, kind: 'running', id: 'ro-bhs-double', name: 'Round-off back handspring double full', spec: () => pass(['ro', 'bhs', 'dfull'], 'Round-off back handspring double full') },
   { level: 6, kind: 'running', id: 'ro-whip-bhs-double', name: 'Round-off whip back handspring double full', spec: () => pass(['ro', 'whip', 'bhs', 'dfull'], 'Round-off whip back handspring double full') },
+  { level: 6, kind: 'running', id: 'video-ro-arabian-double', name: 'Round off arabian round off back handspring double full (from video)', spec: CAPTURE_C0102 },
 ];
 
 const S = (o, title, summary) => () => proStunt({ ...o, title, summary });
