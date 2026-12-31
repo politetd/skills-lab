@@ -61,7 +61,7 @@ var VIEWS=[
   t:['Front desk facing the lobby, with our green neon logo on the wall behind it','Black counter with a green glow under the edge','Pro shop wall with hats, bows and Society gear','Metallic green and blue epoxy floor','Open to the parent viewing room']},
  {id:'spring',name:'Spring floor and chalk wall',pos:[39,7,26],at:[39,6,76],
   t:['Full spring floor for tumbling, stunting and routines','Chalk signature wall with a green light line above it','Coaches\u2019 whiteboard and wall-mounted speakers']},
- {id:'strength',name:'Turf strength row',pos:[18,8,19],at:[2,2,47],
+ {id:'strength',name:'Turf strength row',pos:[24,8,26],at:[0,4,52],
   t:['Turf strength row with our real machines lined up, back to front, and a power rack','Blue tumble strip running one continuous line beside it','Stronger Together wall graphic and logo above the machines','Plates on a rack so the turf stays clear']},
  {id:'tumble',name:'Tumble zone and banners',pos:[50,8,24],at:[80,7,36],
   t:['Blue carpet tumble zone, wall to wall','Air tracks lined up for drills','Champions banner wall','Mirrors and heavy bags in the back corner','Aerial silks and a lyra ring in the front corner']},
@@ -361,7 +361,7 @@ var ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,0.12,10,40),M(0xc0c4c8,{meta
 // upgraded look only: drop the "today" pieces
 duals.forEach(x=>x.color.copy(x.userData.a));onlyB.forEach(o=>{o.visible=false;if(o.parent)o.parent.remove(o)});onlyA.forEach(o=>o.visible=true);
 
-var LBL=[['Lobby and front desk',33,11,8],['Pro shop wall',37,10.6,14.5],['Bay door',6,1,3],['Tumble track and landing mat',8.5,5,11],['Office',53,12,8],['Turf strength row',6,3,30],['Spring floor',39,2,47],['Tumble zone',71,2,34],['Banner wall',W,15,32],['Parent viewing room',17,11,8],['Restrooms',5,11,74]];
+var LBL=[['Lobby and front desk',33,11,8],['Pro shop wall',37,10.6,14.5],['Bay door',6,1,3],['Tumble track and landing mat',8.5,5,11],['Office',53,12,8],['Turf strength row',6,3,30],['Spring floor',39,2,47],['Tumble zone',71,2,34],['Banner wall',W,15,32],['Parent viewing room',17,11,8],['Restrooms',5,11,74],['Aerial silks and lyra',72,14,20]];
 var lbl=document.getElementById('c3labels');
 var els=LBL.map(function(l){var e=document.createElement('div');e.className='lb';e.textContent=l[0];lbl.appendChild(e);return e});
 
