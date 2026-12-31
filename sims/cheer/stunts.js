@@ -9,7 +9,7 @@
 import { K, P, STAND, squatY, arcY } from './kit.js';
 import { FLOOR } from './toe-touch.js';
 
-const FZ = -0.02, LOAD = 0.62, PREP = 1.32, EXT = 2.06, ROOT = s => s + 0.94;
+const FZ = -0.02, LOAD = 0.62, PREP = 1.4, EXT = 2.06, ROOT = s => s + 0.94;
 const tight = P(STAND, { hipL: [0, 2, 0], hipR: [0, 2, 0], ankleL: [-6, 0, 0], ankleR: [-6, 0, 0] });
 const fArms = (sh, el = 0, shR = sh, elR = el) => ({ shoulderL: sh, shoulderR: shR, elbowL: [el, 0, 0], elbowR: [elR, 0, 0] });
 const onShoulders = fArms([76, 30, 0], 34), highV = fArms([18, 138, 0]), TARMS = fArms([6, 92, 0]), IN = fArms([40, 8, 0], 132);
@@ -121,7 +121,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     t += 0.13; fk(t, ROOT(PREP - 0.05), P(tight, highV)); both(t, PREP - 0.05); bk('prepdip')(t);
     t += 0.25; fk(t, ROOT(PREP), P(tight, highV)); both(t, PREP); bk('prep')(t);
     if (turn) moments.push({ t: 1.4, label: 'Quarter up', note: 'The flyer loads in facing the side. As everyone drives up, the bases turn her feet a quarter turn so she arrives at prep facing the front. She stays tight and lets the bases do the turning.', key: true });
-    moments.push({ t: 1.62, label: 'Prep', note: 'All three drive with their legs and the flyer rides up to prep: her feet at the bases\' chest height. She hits a high V and stays tight.', key: level === 'prep' });
+    moments.push({ t: 1.62, label: 'Prep', note: 'All three drive with their legs and the flyer rides up to prep: her feet at the bases\' chests, shoulder width apart. The bases step in close under her, elbows tucked to their ribs and hands right at the collarbone, so her weight sits over their legs and not out on their arms. She hits a high V and stays tight.', key: level === 'prep' });
     if (level === 'ext') {
       t += 0.66; fk(t, ROOT(PREP), P(tight, highV)); both(t, PREP); bk('prep')(t);
       t += 0.14; fk(t, ROOT(1.18), P(tight, highV)); both(t, 1.18); bk('prepdip')(t);
@@ -254,8 +254,10 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     const segs = steps.filter(st => st.keys[0].t <= tm + 1e-3 && st.keys[st.keys.length - 1].t >= tm - 1e-3); const f = [...new Set(segs.map(s => s.foot))]; return f.length === 2 ? 'both' : f[0] || 'both'; };
 
   const base = side => {
-    const x = side === 'L' ? 0.45 : -0.45, yaw = side === 'L' ? -90 : 90;
-    const keyframes = BK.map(([tt, st]) => { const [knee, arms] = BS[st]; return K(tt, [x + (side === 'L' ? 0.06 : -0.06) * Math.sin(knee * Math.PI / 360), squatY(knee) + 0.02, 0], P(STAND, { pelvis: [8, 0, 0], hipL: [knee * 0.8, 6, 0], hipR: [knee * 0.8, 6, 0], kneeL: [knee, 0, 0], kneeR: [knee, 0, 0] }, arms, { neck: [-10, 0, 0] }), { yaw }); });
+    // the bases start a step apart for the load, then step in under the flyer as they drive: at prep her feet sit at their chests, elbows tucked
+    const sg = side === 'L' ? 1 : -1, drive = (BK.find(b => b[1] === 'rise' || b[1] === 'toss') || [1.42])[0], xAt = tt => sg * (tt >= drive + 0.15 ? 0.33 : 0.45);
+    const x = sg * 0.45, yaw = side === 'L' ? -90 : 90;
+    const keyframes = BK.map(([tt, st]) => { const [knee, arms] = BS[st]; return K(tt, [xAt(tt) + (side === 'L' ? 0.06 : -0.06) * Math.sin(knee * Math.PI / 360), squatY(knee) + 0.02, 0], P(STAND, { pelvis: [8, 0, 0], hipL: [knee * 0.8, 6, 0], hipR: [knee * 0.8, 6, 0], kneeL: [knee, 0, 0], kneeR: [knee, 0, 0] }, arms, { neck: [-10, 0, 0] }), { yaw }); });
     const front = side === 'L' ? 'handL' : 'handR', back = side === 'L' ? 'handR' : 'handL', contacts = [];
     for (const [a, b] of holds) {
       const mid = (a + b) / 2, s = supportAt(mid), foot = s === 'both' ? (side === 'L' ? 'ankleL' : 'ankleR') : 'ankle' + s, dx = s === 'both' ? 0 : (side === 'L' ? 0.03 : -0.03);
@@ -264,7 +266,8 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     if (feet._cradle) contacts.push({ hand: back, on: 'lead', joint: 'spine', off: [side === 'L' ? 0.05 : -0.05, -0.12, -0.06], from: feet._cradle - 0.12, to: feet._set - 0.05 }, { hand: front, on: 'lead', joint: side === 'L' ? 'kneeL' : 'kneeR', off: [0, -0.1, -0.14], from: feet._cradle - 0.12, to: feet._set - 0.22 });
     return { role: side === 'L' ? 'Base (left)' : 'Base (right)', figure: { pro, skin: side === 'L' ? '#8d5a3b' : '#e0b18c', shirt: '#14233f', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: side === 'L' ? '#1f1510' : '#6b4527', bowColor: '#39ff6a' },
       keyframes, contacts: contacts.slice(0, 40),
-      plants: [{ foot: 'L', pos: [x + (side === 'L' ? 0.04 : -0.04), side === 'L' ? 0.22 : -0.22], from: 0, to: END, yaw }, { foot: 'R', pos: [x + (side === 'L' ? 0.04 : -0.04), side === 'L' ? -0.22 : 0.22], from: 0, to: END, yaw }] };
+      plants: [0, 1].flatMap(n => { const xx = (n ? sg * 0.33 : x) + sg * 0.04, a = n ? drive + (side === 'L' ? 0.2 : 0.26) : 0, b = n ? END : drive + (side === 'L' ? 0.02 : 0.08);
+        return [{ foot: 'L', pos: [xx, side === 'L' ? 0.22 : -0.22], from: a, to: b, yaw }, { foot: 'R', pos: [xx, side === 'L' ? -0.2 : 0.2], from: a + 0.04, to: b + 0.04, yaw }]; }) };
   };
   const spotC = [{ hand: 'handL', on: 'lead', joint: 'pelvis', off: [0.13, 0.02, -0.1], from: 0, to: 1.36 }, { hand: 'handR', on: 'lead', joint: 'pelvis', off: [-0.13, 0.02, -0.1], from: 0, to: 1.36 }];
   for (const [a, b] of holds) { const s = supportAt((a + b) / 2), from = Math.max(a, 1.46); if (b <= from) continue;
