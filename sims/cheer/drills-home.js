@@ -22,6 +22,7 @@ const up3 = (p, h) => p && [p[0], p[1] + h, p[2]];
 const raise = (s, h) => ({ ...s,
   keyframes: s.keyframes.map(k => k.root ? { ...k, root: up3(k.root, h) } : k),
   plants: (s.plants || []).map(p => ({ ...p, y: (p.y || 0) + h })),
+  steps: (s.steps || []).map(q => ({ ...q, keys: q.keys.map(k => ({ ...k, pos: up3(k.pos, h) })) })),
   contacts: (s.contacts || []).map(c => Array.isArray(c.at) ? { ...c, at: up3(c.at, h) } : c),
   camera: { ...s.camera, target: up3(s.camera.target, h), ...(s.camera.best ? { best: up3(s.camera.best, h) } : {}), ...(s.camera.bestTarget ? { bestTarget: up3(s.camera.bestTarget, h) } : {}) } });
 const floor = s => ({ ...s, environment: HOME });

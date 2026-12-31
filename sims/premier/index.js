@@ -9,6 +9,7 @@ import { BHS_DRILLS } from '../cheer/drills-bhs.js';
 import { TUCK_DRILLS } from '../cheer/drills-tuck.js';
 import { TOE_DRILLS, WALKOVER_DRILLS } from '../cheer/drills-jump-walkover.js';
 import { composePass } from '../cheer/pass.js';
+import { flowSolo } from '../cheer/solo-flow.js';
 import { composeRoutine } from '../cheer/routine.js';
 import { CHEER_MOTIONS } from '../cheer/motions.js';
 import { BASIC_MOTIONS, TRANSITIONS, composeCombo } from '../cheer/motions-more.js';
@@ -30,9 +31,9 @@ import { HOME_SETS } from '../cheer/drills-home.js';
 export const LAB = (typeof document !== 'undefined' && document.querySelector('meta[name="cs:lab"]')?.content) === 'performance' ? 'performance' : 'cheer';
 const LIST = [
   { id: 'back-handspring', spec: BACK_HANDSPRING_FLOW, group: 'cheer', nav: 'Tumbling', sport: 'Cheer', title: 'Standing back handspring', tag: 'Cheer', video: { name: 'back handspring' } },
-  { id: 'toe-touch', spec: TOE_TOUCH, group: 'cheer', nav: 'Jumps', sport: 'Cheer', title: 'Toe touch jump', tag: 'Cheer', video: { name: 'toe touch' } },
+  { id: 'toe-touch', spec: flowSolo(TOE_TOUCH), group: 'cheer', nav: 'Jumps', sport: 'Cheer', title: 'Toe touch jump', tag: 'Cheer', video: { name: 'toe touch' } },
   { id: 'extension', spec: EXTENSION, group: 'cheer', nav: 'Stunts', sport: 'Cheer', title: 'Extension to cradle', tag: 'Cheer', noVideo: true },
-  { id: 'pass', spec: composePass(['ro', 'bhs', 'bhs', 'tuck']), group: 'cheer', nav: 'Passes', sport: 'Cheer', title: 'Tumbling pass builder', tag: 'Cheer', noVideo: true, builder: 'pass',
+  { id: 'pass', spec: flowSolo(composePass(['ro', 'bhs', 'bhs', 'tuck'])), group: 'cheer', nav: 'Passes', sport: 'Cheer', title: 'Tumbling pass builder', tag: 'Cheer', noVideo: true, builder: 'pass',
     panel: { setup: [{ k: 'How it works', v: 'Pick a start (standing or a step-in round-off), then add back handsprings, a tuck or a layout. Each landing turns straight into the next takeoff.' }, { k: 'Safety', v: 'A pass is only as safe as its weakest connection. Build it skill by skill with a coach and a spot, on a spring floor or tumble track.' }] } },
   { id: 'routine', draft: true, spec: composeRoutine(['motions', 'toetouch', 'bhs'], ['ro', 'bhs', 'tuck']).spec, group: 'cheer', nav: 'Routine', sport: 'Cheer', title: 'Routine builder', tag: 'Cheer', noVideo: true, builder: 'routine',
     panel: { setup: [{ k: 'How it works', v: 'Add blocks in order: motions, jumps, standing tumbling or your saved tumbling pass. Each block starts on count 1 of a new 8-count at 120 beats a minute, and the count runs along the top of the 3D view.' }, { k: 'Coaching', v: 'Use it to walk athletes through the order and the counts before they learn it full out. Spacing, formations and partner work are not modelled.' }] } },

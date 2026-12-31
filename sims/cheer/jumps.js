@@ -3,6 +3,7 @@
 // takes the leg behind. "Left" jumps lift the left leg (+X, the athlete's left).
 import { K, P, STAND, squatY, arcY } from './kit.js';
 import { FLOOR, TOE_TOUCH } from './toe-touch.js';
+import { flowSolo } from './solo-flow.js';
 
 const RISE = 0.42, T_OFF = 1.42, AIR = 2 * Math.sqrt(2 * RISE / 9.81), T_LAND = +(T_OFF + AIR).toFixed(3), T_PEAK = +(T_OFF + AIR / 2).toFixed(3);
 const Y_OFF = 1.0, y = arcY(T_OFF, Y_OFF, T_LAND, Y_OFF - 0.02);
@@ -42,13 +43,13 @@ function jump(title, shape, summary, hitNote) {
   const put = (t, j) => { const i = at(+t.toFixed(3)); if (i >= 0) k[i] = K(k[i].t, k[i].root, j); };
   put(T_OFF + 0.12, P(mid, ...Object.entries(hit).filter(([n]) => /^(hip|knee)/.test(n)).map(([n, v]) => ({ [n]: v.map(x => x * 0.6) }))));
   put(T_PEAK, hit); put(T_PEAK + 0.05, hit);
-  return { ...TOE_TOUCH, title, summary, keyframes: k,
+  return flowSolo({ ...TOE_TOUCH, title, summary, keyframes: k,
     moments: TOE_TOUCH.moments.map(m => m.label === 'Hit' ? { ...m, note: hitNote } : m),
-    sources: ['USASF jump terminology', 'Cheer coaching convention for jump prep and technique'] };
+    sources: ['USASF jump terminology', 'Cheer coaching convention for jump prep and technique'] });
 }
 
 export const JUMPS = [
-  { id: 'toe-touch', name: 'Toe touch', spec: TOE_TOUCH, premier: true },
+  { id: 'toe-touch', name: 'Toe touch', spec: flowSolo(TOE_TOUCH), premier: true },
   { id: 'pike', name: 'Pike', spec: jump('Pike jump', SHAPES.pike(), 'Both legs lift straight up in front together, toes pointed, as the arms reach forward toward the toes. Fold at the hips, not the back.', 'At the top both legs are straight and together in front, level with the hips, and the chest lifts toward the knees with the arms reaching forward.') },
   { id: 'hurdler-l', name: 'Left front hurdler', spec: jump('Left front hurdler', SHAPES.hurdler('L'), 'The left leg lifts straight up in front while the right leg bends underneath with the knee pointing down, arms in a touchdown.', 'Left leg straight up in front, toe pointed; the right knee points at the floor with the foot behind. Chest up, arms in a touchdown.') },
   { id: 'hurdler-r', name: 'Right front hurdler', spec: jump('Right front hurdler', SHAPES.hurdler('R'), 'The right leg lifts straight up in front while the left leg bends underneath with the knee pointing down, arms in a touchdown.', 'Right leg straight up in front, toe pointed; the left knee points at the floor with the foot behind. Chest up, arms in a touchdown.') },

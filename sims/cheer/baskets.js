@@ -6,6 +6,7 @@
 import { K, P, STAND, squatY, arcY } from './kit.js';
 import { FLOOR } from './toe-touch.js';
 import { JUMP_SHAPES } from './jumps.js';
+import { flowBasket } from './basket-flow.js';
 
 const FZ = -0.02, LOAD = 0.5, ROOT = s => s + 0.94;
 const tight = P(STAND, { hipL: [0, 2, 0], hipR: [0, 2, 0], ankleL: [-6, 0, 0], ankleR: [-6, 0, 0] });
@@ -106,7 +107,7 @@ export function basket({ skill = 'ride', twists = 0, pre = null, title = 'Basket
   };
 }
 
-const B = (o, title, summary) => () => basket({ ...o, title, summary });
+const B = (o, title, summary) => () => flowBasket({ ...o, title, summary });
 // Baskets by level, a guide based on USASF All Star rules (no tosses at Level 1). Each level includes the ones below it.
 export const BASKETS = [
   { level: 2, id: 'straight-ride', name: 'Straight ride', spec: B({ skill: 'ride' }, 'Straight ride basket', 'The first basket: load, dip, toss, ride straight up in a high V and back down to a cradle. No skill at the top.') },

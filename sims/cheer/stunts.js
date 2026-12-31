@@ -106,6 +106,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
     const y = arcY(tossT, ROOT(LOAD) + 0.5, catchT, ROOT(target));
     // the twist runs through the air, arms pulled in tight
     const steps = 6; for (let i = 1; i < steps; i++) { const ti = tossT + (catchT - 0.06 - tossT) * i / steps; tw += 360 * up / steps; fk(ti, Math.min(apex, y(ti)), P(tight, IN)); }
+    tw = Math.round(tw / 360 + 0.2) * 360; // whole turns: she is caught facing the front
     bk('air')(tossT + 0.2); bk(level === 'ext' ? 'ext' : 'prep')(catchT - 0.04);
     fk(catchT, ROOT(target), P(tight, highV)); both(catchT, target);
     bk(level === 'ext' ? 'extdip' : 'prepdip')(catchT + 0.14); fk(catchT + 0.14, ROOT(target - 0.1), P(tight, highV)); both(catchT + 0.14, target - 0.1);
@@ -298,7 +299,7 @@ export function stunt({ level = 'prep', pose = 'two', up = 0, tick = null, down 
   moments.unshift({ t: 0.3, label: 'Set', note: 'Bases squat with backs straight, hands cupped at waist height; the back spot holds the flyer\'s waist. Everything goes on counts.' });
 
   return {
-    title, sport: 'Cheer', summary, duration: END, environment: FLOOR,
+    states: BK, events: { held, cradle: feet._cradle, set: feet._set, land: feet._land }, title, sport: 'Cheer', summary, duration: END, environment: FLOOR,
     figure: { pro, shirt: '#f4f4f0', pants: '#0f1a2e', shorts: true, sleeveless: true, bow: true, hair: '#c79a5b', bowColor: '#39ff6a', fists: false },
     keyframes: FK, plants, steps: steps.slice(0, 8), contacts: contacts.slice(0, 40), partners: [base('L'), base('R'), spot],
     moments: moments.sort((a, b) => a.t - b.t).slice(0, 12),

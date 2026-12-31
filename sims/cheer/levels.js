@@ -6,9 +6,10 @@ import { BACK_HANDSPRING } from './back-handspring.js';
 import { WALKOVER_DRILLS } from './drills-jump-walkover.js';
 import { FORWARD_ROLL, BACKWARD_ROLL, HANDSTAND, CARTWHEEL, AERIAL, FRONT_WALKOVER, FRONT_HANDSPRING, PUNCH_FRONT } from './tumbling.js';
 import { stunt } from './stunts.js';
-import { proStunt } from './stunt-pro.js';
+import { flowStunt } from './stunt-flow-all.js';
 import { prepCradleFlow } from './stunt-flow.js';
 import { BHS_FULL_FLOW } from './bhs-full-flow.js';
+import { flowSolo } from './solo-flow.js';
 import { CAPTURE_C0102 } from './capture-c0102.js';
 import { CAPTURE_BHS_FULL } from './capture-bhs-full.js';
 
@@ -57,7 +58,7 @@ export const TUMBLING = [
   { level: 6, kind: 'running', id: 'video-ro-arabian-double', name: 'Round off arabian round off back handspring double full (from video)', spec: CAPTURE_C0102 },
 ];
 
-const S = (o, title, summary) => () => proStunt({ ...o, title, summary });
+const S = (o, title, summary) => () => flowStunt({ ...o, title, summary });
 export const STUNTS = [
   { level: 1, id: 'prep', name: 'Prep (elevator)', spec: S({ level: 'prep', down: 'step' }, 'Prep', 'The first stunt: a two-foot load, a drive up to prep with the flyer\'s feet at the bases\' chest height, a hold, and a controlled step down to the floor.') },
   { level: 1, id: 'prep-cradle', name: 'Prep to cradle', spec: () => prepCradleFlow() },
@@ -90,3 +91,5 @@ export const STUNTS = [
 ];
 export const LEVELS = [1, 2, 3, 4, 5, 6];
 export const resolveSpec = s => typeof s === 'function' ? s() : s;
+// the tumbling list moves continuously too, except the skills already written that way and the ones tracked from video
+for (const s of TUMBLING) if (!['standing-bhs', 'bhs-full'].includes(s.id) && !s.id.startsWith('video-')) { const raw = s.spec; s.spec = () => flowSolo(raw); }

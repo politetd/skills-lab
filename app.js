@@ -21,6 +21,7 @@ import { BASKETS } from './sims/cheer/baskets.js';
 import { JUMPS } from './sims/cheer/jumps.js';
 import { BASIC_MOTIONS, TRANSITIONS, COMBO_MOTIONS, COMBO_FEET, composeCombo, validCombo, comboTime } from './sims/cheer/motions-more.js';
 import { composePass, PASS_NAMES } from './sims/cheer/pass.js';
+import { flowSolo } from './sims/cheer/solo-flow.js';
 import { composeRoutine, BLOCKS, BEAT } from './sims/cheer/routine.js';
 import { initUniform } from './lib/uniform.js';
 
@@ -105,7 +106,7 @@ for (const p of PREMIER) if (p.spec) { try { PREMIER_SPECS[p.id] = sanitizeSpec(
 // ---------- tumbling pass builder: the "pass" sim is rebuilt from the viewer's list of skills (kept in this browser) ----------
 const PASS_KEY = 'cs.pass', PASS_MAX = 5;
 let PASS = (() => { try { const v = JSON.parse(localStorage.getItem(PASS_KEY) || 'null'); if (Array.isArray(v) && v.length && v.every(x => PASS_NAMES[x])) return v.slice(0, PASS_MAX); } catch { } return ['ro', 'bhs', 'bhs', 'tuck']; })();
-const rebuildPass = () => { try { PREMIER_SPECS.pass = sanitizeSpec(composePass(PASS)); } catch (e) { console.warn('pass', e.message); } };
+const rebuildPass = () => { try { PREMIER_SPECS.pass = sanitizeSpec(flowSolo(composePass(PASS))); } catch (e) { console.warn('pass', e.message); } };
 rebuildPass();
 function setPass(list) { PASS = list.slice(0, PASS_MAX); try { localStorage.setItem(PASS_KEY, JSON.stringify(PASS)); } catch { } rebuildPass(); rebuildRoutine(); premierEntered = null; render(); }
 // ---------- motion builder: the viewer's own 8-count, one [motion, feet] or null (hold) per count (kept in this browser) ----------
