@@ -124,7 +124,7 @@ function setCombo(list, at, play) {
   const y = scrollY; render(); scrollTo(0, y);
   if (play) playCombo(); else { clock.pause(); clock.seek(comboTime(at + 1) + 0.2); }
 }
-function playCombo() { clock.pause(); clock.seek(0); clock.setSpeed(0.5); clock.play(); }
+function playCombo() { clock.pause(); clock.seek(0); clock.setSpeed(1); clock.play(); }
 function comboBuilder() {
   const box = el('div', 'passb combob'), filled = COMBO.filter(Boolean).length;
   const top = el('div', 'combotop'); top.append(el('h3', null, 'Your 8-count'), el('span', 'passct', `${filled} of 8 counts filled`)); box.append(top);
@@ -1541,7 +1541,7 @@ function showPremier(id, pos) {
   if (premierEntered !== id) { // first time in: play from the top at 0.5x so the shapes can be seen. Tabs and positions keep the clock where it is.
     premierEntered = id; S.ptab = 'setup';
     curCam = premierCam(s); stage.goTo(curCam, { instant: true });
-    if (pos == null) { clock.seek(0); clock.setSpeed(0.5); clock.play(); }
+    if (pos == null) { clock.seek(0); clock.setSpeed(1); clock.play(); }
   }
   $('#simCams')._sync(); stageVideoLink('premier-' + id); drillCap(id); countCap(id);
   if (pos != null) {
@@ -1585,7 +1585,7 @@ function renderPremierPanel(id) {
   } else { const c = premierChat(); c.setKey('premier-' + id); body.append(c.el); }
   const row = el('div', 'btnrow');
   const again = el('button', 'btn cta'); again.type = 'button'; again.innerHTML = icon('M12 5a7 7 0 1 1-6.6 4.7') + 'Play from the start';
-  again.onclick = () => { curCam = premierCam(s); stage.goTo(curCam); $('#simCams')._sync(); clock.seek(0); clock.setSpeed(0.5); clock.play(); };
+  again.onclick = () => { curCam = premierCam(s); stage.goTo(curCam); $('#simCams')._sync(); clock.seek(0); clock.setSpeed(1); clock.play(); };
   const slow = el('button', 'btn'); slow.type = 'button'; slow.textContent = 'Watch at real speed'; slow.onclick = () => { clock.seek(0); clock.setSpeed(1); clock.play(); };
   // play from the start and slow motion live in the playback bar, so the panel no longer repeats them
 }
@@ -1610,7 +1610,7 @@ function showSim(i) {
   const best = [...(stage.presets.stage ? ['stage'] : []), ...(stage.presets.best ? ['best'] : [])]; // the Showcase stage view first, then a sim's own opening angle
   camRow($('#simCams'), [...best, 'side', 'right', 'front', 'behind', 'overhead'], false);
   curCam = best[0] || openSide(s); stage.goTo(curCam, { instant: true }); $('#simCams')._sync(); // a Claude-built side view opens on the athlete's chest side
-  clock.seek(0); clock.setSpeed(0.5); clock.play();
+  clock.seek(0); clock.setSpeed(1); clock.play();
   if (S.openView) { applyView(S.openView); S.openView = null; }
   const p = $('#simPanel'); p.textContent = '';
   const here = $('#crumbs .here'); if (here && route === 'sim-' + i) here.textContent = s.title; // a chat rebuild or its undo re-renders in place, so the breadcrumb follows the new title

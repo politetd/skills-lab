@@ -51,7 +51,7 @@ export const TUMBLING = [
   { level: 6, kind: 'running', id: 'ro-whip-bhs-double', name: 'Round-off whip back handspring double full', spec: () => pass(['ro', 'whip', 'bhs', 'dfull'], 'Round-off whip back handspring double full') },
 ];
 
-const S = (o, title, summary) => () => stunt({ ...o, title, summary });
+const S = (o, title, summary) => () => proStunt({ ...o, title, summary });
 export const STUNTS = [
   { level: 1, id: 'prep', name: 'Prep (elevator)', spec: S({ level: 'prep', down: 'step' }, 'Prep', 'The first stunt: a two-foot load, a drive up to prep with the flyer\'s feet at the bases\' chest height, a hold, and a controlled step down to the floor.') },
   { level: 1, id: 'prep-cradle', name: 'Prep to cradle', spec: () => proStunt({ level: 'prep', down: 'cradle', title: 'Prep to cradle', summary: 'Load to prep, hold, then a straight cradle: the bases pop together, the flyer stays straight, then pikes into a V and is caught.' }) },
