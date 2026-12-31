@@ -53,7 +53,7 @@ export function composeRoutine(list, pass) {
     moments.push({ t: +(T + 0.02).toFixed(3), label: `${i + 1}. ${b.name}`.slice(0, 18), note: `8-count ${at.length ? at[at.length - 1].n + 1 : 1}: ${b.name.toLowerCase()}${counts > 1 ? `, ${counts} eight-counts` : ''}.`, key: true });
     at.push({ id, name: b.name, start: T, counts, n: (at.length ? at[at.length - 1].n : 0) + counts });
     const [ex, ez] = rot(last.root[0], last.root[2]);
-    F = { x: ex, z: ez, yaw: F.yaw + (last.yaw || 0) }; spin = (last.joints.pelvis || [0])[0] + off; T += len;
+    F = { x: ex, z: ez, yaw: F.yaw + (last.yaw || 0) + (last.roll || 0) }; spin = (last.joints.pelvis || [0])[0] + off; T += len;
   });
   return {
     spec: {

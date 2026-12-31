@@ -1412,6 +1412,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .lvlcard:hover{border-color:var(--cs-green)}
 .lvlcard b{font-size:16px;line-height:1.25}
 .lvlcard span{font-size:13px;color:var(--cs-green);font-weight:700}
+.mnote{margin:-4px 0 10px}
 .lvlgrid.small .lvlcard{min-height:0;padding:10px 12px}
 .lvlgrid.small .lvlcard span{color:var(--muted);font-weight:600}
 .lvllower summary{cursor:pointer;font-weight:700;margin-bottom:10px}
@@ -1439,6 +1440,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .needtag.need-track{background:rgba(57,255,106,.14);color:#7dffa0}.needtag.need-ok{background:rgba(255,190,60,.16);color:#ffd27a}
 @media (max-width:560px){.drillcap{top:auto!important;bottom:10px;gap:6px}.drillcap .dctext{display:none}}
 .stageslot:not(:has(.bgtoggle)) .coachbtn{top:12px}
+.combocta{grid-column:1/-1;border-color:var(--cs-green);background:rgba(57,255,106,.08)}.combocta b{font-family:Anton,var(--f-display),sans-serif;font-weight:400;text-transform:uppercase;font-size:24px}
+.combotop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.combocounts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.combocounts li{display:grid}
+.cc{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:76px;padding:8px 3px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 12.5px/1.15 var(--f-body);text-align:center;cursor:pointer}
+.cc b{font-family:Anton,var(--f-display),sans-serif;font-weight:400;font-size:18px;line-height:1;color:var(--cs-green)}
+.cc small{font-size:11px;font-weight:500;color:var(--muted)}
+.cc.empty{border-style:dashed}.cc.empty span,.cc.empty b{color:var(--muted)}
+.cc[aria-pressed="true"]{border-color:var(--cs-green);border-style:solid;background:rgba(57,255,106,.1)}
+.cc.lit{background:var(--cs-green);border-color:var(--cs-green)}.cc.lit b,.cc.lit span,.cc.lit small{color:#08120b!important}
+.comboacts{display:flex;flex-wrap:wrap;gap:8px}
+/* building on a phone: the 3D view stays in sight while you pick */
+.combostick{display:grid;gap:10px}
+@media (max-width:999px){section.building .leftcol{display:contents}section.building .stageslot{position:sticky;top:6px;z-index:6}}
+@media (max-width:640px){section.building .stageslot{height:236px!important;min-height:0!important;aspect-ratio:auto!important}.combostick{position:sticky;top:242px;z-index:5;margin:0 -14px;padding:8px 14px 10px;background:var(--panel2);border-bottom:1px solid var(--line)}.combostick .cc{min-height:50px;min-width:0;padding:5px 0;font-size:10.5px;gap:2px;letter-spacing:-.01em}.combostick .cc b{font-size:15px}.combostick .cc small{font-size:10px}.comboacts{flex-wrap:nowrap}.comboacts .btn{min-height:42px;padding:0 14px;font-size:15px;white-space:nowrap}.comboacts .cta{flex:1}}
 /* PHONE TABS: every tab on screen at once as a button grid (4 + 4), and they stay at the top while the page scrolls. Computers keep the single row. */
 @media (max-width:999px){
   .appnav,body:has(section[data-screen]:not([hidden]) .stageslot) .appnav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;flex:0 0 100%!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box}
@@ -1459,7 +1475,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <div class="appbar">
     <a class="brand" href="#tumbling">Cheer Society</a>
     <nav class="appnav" id="appNav" aria-label="Skills and tools">
-      <a href="#tumbling" data-k="tumbling">Tumbling</a><a href="#stunts" data-k="stunts">Stunts</a><a href="#baskets" data-k="baskets">Baskets</a><a href="#premier-pass" data-k="pass">Passes</a><a href="#drills" data-k="drills">Drills</a><a href="#premier-motions" data-k="motions">Motions</a><a href="#jumps" data-k="jumps">Jumps</a><a href="#build" data-k="build" title="Build a sim with Claude" aria-label="Build a sim with Claude">Build</a>
+      <a href="#tumbling" data-k="tumbling">Tumbling</a><a href="#stunts" data-k="stunts">Stunts</a><a href="#baskets" data-k="baskets">Baskets</a><a href="#premier-pass" data-k="pass">Passes</a><a href="#drills" data-k="drills">Drills</a><a href="#motions" data-k="motions">Motions</a><a href="#jumps" data-k="jumps">Jumps</a><a href="#build" data-k="build" title="Build a sim with Claude" aria-label="Build a sim with Claude">Build</a>
     </nav>
   </div>
   <header class="top">
@@ -1698,7 +1714,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .lvltabs button small{font-size:9px!important;letter-spacing:.04em!important}
 }
 </style>
-<script>/* Cheer Society: fresh copy. When the build stamp changes, refetch every script past the browser cache once, then reload. */(function(){var V='2026-12-31c';try{if(localStorage.getItem('cs.build')===V)return;var L=[].map.call(document.querySelectorAll('link[rel=modulepreload]'),function(l){return l.href});Promise.all(L.map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){localStorage.setItem('cs.build',V);location.reload()})}catch(e){}})();</script>
+<script>/* Cheer Society: fresh copy. When the build stamp changes, refetch every script past the browser cache once, then reload. */(function(){var V='2026-12-31d';try{if(localStorage.getItem('cs.build')===V)return;var L=[].map.call(document.querySelectorAll('link[rel=modulepreload]'),function(l){return l.href});Promise.all(L.map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){localStorage.setItem('cs.build',V);location.reload()})}catch(e){}})();</script>
 <script type="module" src="app.js" onerror="document.documentElement.dataset.boot='fail'"></script>
 
 </body></html>

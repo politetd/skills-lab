@@ -35,12 +35,22 @@ const LAYOUT_ENDING = [
   { t: 1.9, name: 'Over the top', say: 'Eyes find the floor; keep the body *tight and stretched* all the way round.', arrows: ['ankleL'], bones: BODY },
   { t: 2.12, name: 'Landing', say: 'Feet snap down, *knees and hips bend together* to stick it.', bones: LEG, label: { joint: 'kneeL', text: 'KNEE FLEXION' } },
 ];
-const RO_LAYOUT = [
-  { t: 0.0, name: 'Approach', say: 'Arms by the ears, step into a *long lunge*.', bones: BODY },
-  { t: 0.55, name: 'Round-off', say: 'Hands go down one after the other, the legs *snap together* over the top and the body turns to face back.', arrows: ['ankleL'], bones: BODY, label: { joint: 'shoulderL', text: 'BLOCK' } },
-  { t: 1.08, name: 'Snap down', say: 'Push off the hands and *snap the feet down* close to the hands.', arrows: ['ankleL'], bones: LEG, label: { joint: 'hipL', text: 'SNAP' } },
-  ...LAYOUT_ENDING,
+// times follow pass.js: round-off hands 0.99, feet down 1.6; first handspring hands 2.02, feet down 2.42; second hands 2.84, feet down 3.24
+const RO_OPENING = [
+  { t: 0.0, name: 'Hurdle', say: 'Arms by the ears, a *quick, low hurdle* forward: build speed, not height.', arrows: ['pelvis'], bones: BODY },
+  { t: 0.68, name: 'Lunge', say: 'Reach *long* over a bent front knee and keep the arms by the ears.', arrows: ['wristL'], bones: BODY, label: { joint: 'kneeL', text: 'LONG LUNGE' } },
+  { t: 0.96, name: 'Round-off', say: 'Hands go down *one after the other* and the back leg kicks hard over the top.', arrows: ['ankleL', 'ankleR'], bones: BODY, label: { joint: 'shoulderL', text: 'PUSH TALL' } },
+  { t: 1.32, name: 'Snap down', say: 'Legs *snap together* past the top, then whip down as the shoulders push off the floor.', arrows: ['ankleL'], bones: LEG, label: { joint: 'hipL', text: 'SNAP' } },
 ];
+const RO_LAYOUT = [...RO_OPENING, ...shift(LAYOUT_ENDING, 0.3)];
+const link = (t, n) => [
+  { t, name: 'Arms up, sit back', say: 'Out of the landing, *swing the arms straight up* as the hips sit back. Do not let the arms drop behind you.', arrows: ['wristL', 'pelvis'], bones: ['wristL', 'shoulderL', 'hipL', 'kneeL', 'ankleL'], label: { joint: 'wristL', text: 'ARMS UP' } },
+  { t: t + 0.24, name: `Handspring ${n}`, say: 'Jump *long and low* through straight legs, and reach back for the floor.', arrows: ['wristL', 'ankleL'], bones: BODY, label: { joint: 'ankleL', text: 'PUSH-OFF' } },
+  { t: t + 0.56, name: 'Snap down', say: 'Push through the shoulders and *whip the feet down*. Land folded, arms in front, ready to go again.', arrows: ['ankleL'], bones: LEG, label: { joint: 'hipL', text: 'SNAP' } },
+];
+const rebound = t => ({ t, name: 'Rebound', say: 'Lift the chest, drive the arms up and *bounce straight up*. Power left over means you are ready to add a skill.', arrows: ['wristL', 'pelvis'], bones: BODY, label: { joint: 'ankleL', text: 'REBOUND' } });
+const RO_BHS = [...RO_OPENING, ...link(1.62, 1), rebound(2.44)].map(p => ({ ...p, t: +p.t.toFixed(2) }));
+const RO_BHS2 = [...RO_OPENING, ...link(1.62, 1), ...link(2.44, 2), rebound(3.26)].map(p => ({ ...p, t: +p.t.toFixed(2) }));
 const PUNCH = [
   { t: 0.0, name: 'Set', say: 'Tall, *arms up*, eyes forward.', bones: BODY },
   { t: 0.4, name: 'Punch', say: 'Feet hit together *slightly ahead of the hips*, legs nearly straight, and the arms swing up behind the ears.', arrows: ['wristL'], bones: LEG, label: { joint: 'ankleL', text: 'PUNCH' } },
@@ -70,7 +80,7 @@ const FWO = [
 // by sim id (the part of the route after "premier-")
 export const COACH = {
   'back-handspring': BHS, 't-standing-bhs': BHS,
-  't-standing-tuck': TUCK, 'ro-layout': RO_LAYOUT, 't-ro-layout': RO_LAYOUT,
+  't-standing-tuck': TUCK, 'ro-layout': RO_LAYOUT, 't-ro-layout': RO_LAYOUT, 't-ro-bhs': RO_BHS, 't-ro-bhs-bhs': RO_BHS2,
   't-punch-front': PUNCH, 't-back-walkover': BWO, 'wo-5': BWO, 't-front-walkover': FWO,
 };
 

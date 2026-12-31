@@ -19,6 +19,7 @@ import { KITS, FOCI, buildProgram, programText } from './sims/perf/program.js';
 import { TUMBLING, STUNTS, LEVELS } from './sims/cheer/levels.js';
 import { BASKETS } from './sims/cheer/baskets.js';
 import { JUMPS } from './sims/cheer/jumps.js';
+import { BASIC_MOTIONS, TRANSITIONS, COMBO_MOTIONS, COMBO_FEET, composeCombo, validCombo, comboTime } from './sims/cheer/motions-more.js';
 import { composePass, PASS_NAMES } from './sims/cheer/pass.js';
 import { composeRoutine, BLOCKS, BEAT } from './sims/cheer/routine.js';
 import { initUniform } from './lib/uniform.js';
@@ -107,6 +108,51 @@ let PASS = (() => { try { const v = JSON.parse(localStorage.getItem(PASS_KEY) ||
 const rebuildPass = () => { try { PREMIER_SPECS.pass = sanitizeSpec(composePass(PASS)); } catch (e) { console.warn('pass', e.message); } };
 rebuildPass();
 function setPass(list) { PASS = list.slice(0, PASS_MAX); try { localStorage.setItem(PASS_KEY, JSON.stringify(PASS)); } catch { } rebuildPass(); rebuildRoutine(); premierEntered = null; render(); }
+// ---------- motion builder: the viewer's own 8-count, one [motion, feet] or null (hold) per count (kept in this browser) ----------
+const COMBO_KEY = 'cs.combo', H = null;
+const COMBO_IDEAS = [
+  ['Classic', [['high-v', 'stand'], H, ['low-v', 'stand'], H, ['t', 'stand'], ['daggers', 'stand'], ['touchdown', 'stand'], ['clean', 'stand']]],
+  ['Side to side', [['left-diagonal', 'lungeL'], H, ['daggers', 'wide'], ['right-diagonal', 'lungeR'], H, ['broken-t', 'wide'], ['t', 'wide'], ['clean', 'stand']]],
+  ['Big finish', [['clasp', 'stand'], ['hips', 'wide'], H, ['punch-right', 'wide'], ['daggers', 'squat'], ['touchdown', 'squat'], H, ['high-v', 'stand']]]];
+let COMBO = (() => { try { const v = JSON.parse(localStorage.getItem(COMBO_KEY) || 'null'); if (validCombo(v)) return v; } catch { } return COMBO_IDEAS[0][1].slice(); })(), comboSel = 0, comboFeet = 'stand';
+const rebuildCombo = () => { try { PREMIER_SPECS.combo = sanitizeSpec(composeCombo(COMBO)); } catch (e) { console.warn('combo', e.message); } };
+if (PREMIER_SPECS.combo) rebuildCombo();
+const comboName = id => COMBO_MOTIONS.find(m => m.id === id).name;
+/** Save, rebuild and show the edited count frozen on its hit; play = start the whole 8-count instead. */
+function setCombo(list, at, play) {
+  COMBO = list; try { localStorage.setItem(COMBO_KEY, JSON.stringify(COMBO)); } catch { } rebuildCombo();
+  const y = scrollY; render(); scrollTo(0, y);
+  if (play) playCombo(); else { clock.pause(); clock.seek(comboTime(at + 1) + 0.2); }
+}
+function playCombo() { clock.pause(); clock.seek(0); clock.setSpeed(0.5); clock.play(); }
+function comboBuilder() {
+  const box = el('div', 'passb combob'), filled = COMBO.filter(Boolean).length;
+  const top = el('div', 'combotop'); top.append(el('h3', null, 'Your 8-count'), el('span', 'passct', `${filled} of 8 counts filled`)); box.append(top);
+  const row = el('ol', 'combocounts');
+  COMBO.forEach((p, i) => { const li = el('li'), b = el('button', 'cc' + (p ? '' : ' empty')), ft = p && p[1] !== 'stand' ? COMBO_FEET.find(f => f.id === p[1]).name : ''; b.type = 'button'; b.dataset.n = i; b.setAttribute('aria-pressed', String(i === comboSel));
+    b.append(el('b', null, String(i + 1)), el('span', null, p ? comboName(p[0]) : COMBO.slice(0, i).some(Boolean) ? 'Hold' : 'Empty')); if (ft) b.append(el('small', null, ft));
+    b.onclick = () => { comboSel = i; if (p) comboFeet = p[1]; const y = scrollY; renderPremierPanel('combo'); scrollTo(0, y); clock.pause(); clock.seek(comboTime(i + 1) + 0.2); }; li.append(b); row.append(li); });
+  const stick = el('div', 'combostick'); stick.append(row); box.append(stick);
+  const acts = el('div', 'comboacts'), go1 = el('button', 'btn cta', 'Play my 8-count'); go1.type = 'button'; go1.disabled = !filled; go1.onclick = playCombo;
+  const clr = el('button', 'btn', 'Clear all'); clr.type = 'button'; clr.disabled = !filled; clr.onclick = () => { comboSel = 0; comboFeet = 'stand'; setCombo(Array(8).fill(null), 0); }; acts.append(go1, clr); stick.append(acts);
+  const cur = COMBO[comboSel], feet = el('div', 'passadd'), fc = el('div', 'chips'); feet.append(el('span', 'eyebrow', `Count ${comboSel + 1}: feet`));
+  for (const f of COMBO_FEET) { const b = el('button', 'chip', f.name); b.type = 'button'; b.setAttribute('aria-pressed', String(f.id === comboFeet)); b.onclick = () => { comboFeet = f.id; if (cur) setCombo(COMBO.map((x, j) => j === comboSel ? [x[0], f.id] : x), comboSel); else { const y = scrollY; renderPremierPanel('combo'); scrollTo(0, y); } }; fc.append(b); }
+  feet.append(fc); box.append(feet);
+  const add = el('div', 'passadd'), mc = el('div', 'chips'); add.append(el('span', 'eyebrow', `Count ${comboSel + 1}: motion`));
+  const put = v => { const at = comboSel, n = COMBO.map((x, j) => j === at ? v : x); comboSel = Math.min(7, at + 1); if (n[comboSel] && comboSel !== at) comboFeet = n[comboSel][1]; setCombo(n, at); };
+  const hold = el('button', 'chip', 'Hold (leave empty)'); hold.type = 'button'; hold.setAttribute('aria-pressed', String(!cur)); hold.onclick = () => put(null); mc.append(hold);
+  for (const m of COMBO_MOTIONS) { const b = el('button', 'chip', m.name); b.type = 'button'; b.setAttribute('aria-pressed', String(!!cur && cur[0] === m.id)); b.onclick = () => put([m.id, comboFeet]); mc.append(b); }
+  add.append(mc); box.append(add);
+  const pre = el('div', 'passadd'), pc = el('div', 'chips'); pre.append(el('span', 'eyebrow', 'Start from an idea'));
+  for (const [label, list] of COMBO_IDEAS) { const b = el('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(JSON.stringify(list) === JSON.stringify(COMBO))); b.onclick = () => { comboSel = 0; comboFeet = list[0][1]; setCombo(list.slice(), 0, true); }; pc.append(b); }
+  pre.append(pc); box.append(pre);
+  return box;
+}
+let comboLit = -1;
+clock.on(() => { // light up the count being played
+  const row = document.querySelector('.combocounts'); if (!row) return; const n = clock.running ? Math.min(7, Math.floor((clock.t - comboTime(1) + 0.1) / 0.5)) : -1;
+  if (n === comboLit && row._lit === n) return; comboLit = row._lit = n; row.querySelectorAll('.cc').forEach((b, i) => b.classList.toggle('lit', i === n));
+});
 // ---------- routine builder: blocks on the count; a "pass" block uses the pass from the pass builder ----------
 const ROUTINE_KEY = 'cs.routine', ROUTINE_MAX = 8;
 let ROUTINE = (() => { try { const v = JSON.parse(localStorage.getItem(ROUTINE_KEY) || 'null'); if (Array.isArray(v) && v.length && v.every(x => BLOCKS[x])) return v.slice(0, ROUTINE_MAX); } catch { } return ['motions', 'toetouch', 'bhs']; })();
@@ -191,9 +237,10 @@ const ROUTES = {
   stunts: { title: 'Stunts by level', parent: null, screen: 'levels', kind: 'stunts' },
   baskets: { title: 'Baskets by level', parent: null, screen: 'levels', kind: 'baskets' },
   jumps: { title: 'Jumps', parent: null, screen: 'levels', kind: 'jumps' },
+  motions: { title: 'Motions', parent: null, screen: 'levels', kind: 'motions' },
   exercises: { title: 'Exercises', parent: null, screen: 'exercises' },
 };
-if (LAB !== 'performance') { delete ROUTES.program; delete ROUTES.exercises; } else { delete ROUTES.tumbling; delete ROUTES.stunts; delete ROUTES.baskets; delete ROUTES.jumps; }
+if (LAB !== 'performance') { delete ROUTES.program; delete ROUTES.exercises; } else { delete ROUTES.tumbling; delete ROUTES.stunts; delete ROUTES.baskets; delete ROUTES.jumps; delete ROUTES.motions; }
 // Fix my swing loads on demand: its code is fetched the first time one of its screens is opened
 // (and the pose model later still, when a clip is analysed), so the hub and the labs start without it.
 const VID_ROUTE = /^golf-video(-play|-pos-\w+)?$/;
@@ -279,7 +326,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.
 // the app bar: one tab per sim plus the two tools, the current one marked
 function markNav(r) {
   const hit = PREMIER.find(p => r === 'premier-' + p.id || r.startsWith('premier-' + p.id + '-'));
-  const k = /^(build|sim-)/.test(r) ? 'build' : r === 'drills' || r === 'drills-home' || (hit && hit.prog) ? 'drills' : r === 'program' ? 'program' : r === 'team' ? 'team' : r === 'tumbling' || (hit && hit.parentRoute === 'tumbling') ? 'tumbling' : r === 'stunts' || (hit && hit.parentRoute === 'stunts') ? 'stunts' : r === 'baskets' || (hit && hit.parentRoute === 'baskets') ? 'baskets' : r === 'jumps' || (hit && hit.parentRoute === 'jumps') || (hit && hit.id === 'toe-touch') ? 'jumps' : r === 'exercises' || (hit && hit.group === 'ex') ? 'exercises' : ((hit || {}).id || '');
+  const k = /^(build|sim-)/.test(r) ? 'build' : r === 'drills' || r === 'drills-home' || (hit && hit.prog) ? 'drills' : r === 'program' ? 'program' : r === 'team' ? 'team' : r === 'tumbling' || (hit && hit.parentRoute === 'tumbling') ? 'tumbling' : r === 'stunts' || (hit && hit.parentRoute === 'stunts') ? 'stunts' : r === 'baskets' || (hit && hit.parentRoute === 'baskets') ? 'baskets' : r === 'motions' || (hit && hit.parentRoute === 'motions') ? 'motions' : r === 'jumps' || (hit && hit.parentRoute === 'jumps') || (hit && hit.id === 'toe-touch') ? 'jumps' : r === 'exercises' || (hit && hit.group === 'ex') ? 'exercises' : ((hit || {}).id || '');
   document.querySelectorAll('#appNav a').forEach(a => { if (a.dataset.k === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 // ---------- sport picker: the screen title opens a menu of every sim ----------
@@ -1150,6 +1197,7 @@ function showLevels(kind) {
   clock.pause();
   const host = $('#lvlHost'); if (!host) return; host.textContent = '';
   if (kind === 'jumps') return showJumps(host);
+  if (kind === 'motions') return showMotions(host);
   const tum = kind === 'tumbling', bsk = kind === 'baskets', list = tum ? TUMBLING : bsk ? BASKETS : STUNTS;
   if (bsk && LVL < 2) LVL = 2;
   const head = el('div', 'drillintro'); head.append(el('h1', null, tum ? 'Tumbling by level' : bsk ? 'Baskets by level' : 'Stunts by level'),
@@ -1177,6 +1225,15 @@ function showJumps(host) {
   const g = el('div', 'lvlgrid'); JUMPS.forEach(x => { const a = el('a', 'lvlcard'); a.href = x.premier ? '#premier-' + x.id : '#premier-j-' + x.id; a.append(el('b', null, x.name), el('span', null, 'Watch in 3D →')); g.append(a); });
   const col = el('section', 'lvlcol wide'); col.append(el('h2', null, 'All jumps'), g); const body = el('div', 'lvlbody'); body.append(col); host.append(body);
   host.append(el('p', 'muted lvlnote', 'Stretch before jumping, and land with the feet together and knees soft. Left and right versions are named for the leg that goes straight.'));
+}
+function showMotions(host) {
+  const head = el('div', 'drillintro'); head.append(el('h1', null, 'Motions'), el('p', 'muted', 'Every basic cheer motion on its own, and transition combos to fill the dead time in a routine. Tap one to watch it in 3D from any angle, slowed down, with coaching notes.'));
+  const body = el('div', 'lvlbody'), sec = (title, note, cards) => { const c = el('section', 'lvlcol wide'), g = el('div', 'lvlgrid'); c.append(el('h2', null, title)); if (note) c.append(el('p', 'muted mnote', note)); cards.forEach(([href, name, sub]) => { const a = el('a', 'lvlcard'); a.href = href; a.append(el('b', null, name), el('span', null, sub)); g.append(a); }); c.append(g); body.append(c); };
+  const mine = el('a', 'lvlcard combocta'); mine.href = '#premier-combo'; mine.append(el('b', null, 'Build your own 8-count'), el('span', null, 'Pick a motion for each count and watch it play \u2192')); body.append(mine);
+  sec('Transition combos', 'Short full-body hits for when the team is moving between sections.', TRANSITIONS.map(x => ['#premier-m-' + x.id, x.name, x.use]));
+  sec('Put them together', null, [['#premier-motions', 'Motions 8-count', 'Eight motions, one on every count']]);
+  sec('Basic motions', null, BASIC_MOTIONS.map(x => ['#premier-m-' + x.id, x.name, 'Watch in 3D \u2192']));
+  host.append(head, body, el('p', 'muted lvlnote', 'Left and right are the athlete\u2019s own left and right. From the front they look flipped, like facing your coach.'));
 }
 // ---------- performance program and exercise library (Performance Lab) ----------
 const PROG_DEFAULT = { kits: [], focus: ['legs', 'arms', 'core', 'mobility'], days: 2, week: 1, coach: null };
@@ -1499,6 +1556,8 @@ function renderPremierPanel(id) {
   const head = el('div'); head.append(el('span', 'eyebrow', e.prog ? `${progOf(e).title} · step ${e.step} of ${progOf(e).steps.length}` : `${s.sport} · Cheer Society`), el('h2', null, e.prog ? e.stepTitle : s.title)); p.append(head);
   if (e.prog) p.append(drillSteps(e));
   if (e.builder === 'pass') p.append(passBuilder());
+  if (e.builder === 'combo') p.append(comboBuilder());
+  document.querySelector('section[data-screen="sim"]').classList.toggle('building', e.builder === 'combo');
   if (e.builder === 'routine') p.append(routineBuilder());
   const tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
   const body = el('div'); body.id = 'ptabBody';

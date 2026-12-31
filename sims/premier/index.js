@@ -10,6 +10,7 @@ import { TOE_DRILLS, WALKOVER_DRILLS } from '../cheer/drills-jump-walkover.js';
 import { composePass } from '../cheer/pass.js';
 import { composeRoutine } from '../cheer/routine.js';
 import { CHEER_MOTIONS } from '../cheer/motions.js';
+import { BASIC_MOTIONS, TRANSITIONS, composeCombo } from '../cheer/motions-more.js';
 import { BACK_HANDSPRING } from '../cheer/back-handspring.js';
 import { EXTENSION } from '../cheer/extension.js';
 import { TOE_TOUCH } from '../cheer/toe-touch.js';
@@ -34,7 +35,7 @@ const LIST = [
     panel: { setup: [{ k: 'How it works', v: 'Pick a start (standing or a step-in round-off), then add back handsprings, a tuck or a layout. Each landing turns straight into the next takeoff.' }, { k: 'Safety', v: 'A pass is only as safe as its weakest connection. Build it skill by skill with a coach and a spot, on a spring floor or tumble track.' }] } },
   { id: 'routine', draft: true, spec: composeRoutine(['motions', 'toetouch', 'bhs'], ['ro', 'bhs', 'tuck']).spec, group: 'cheer', nav: 'Routine', sport: 'Cheer', title: 'Routine builder', tag: 'Cheer', noVideo: true, builder: 'routine',
     panel: { setup: [{ k: 'How it works', v: 'Add blocks in order: motions, jumps, standing tumbling or your saved tumbling pass. Each block starts on count 1 of a new 8-count at 120 beats a minute, and the count runs along the top of the 3D view.' }, { k: 'Coaching', v: 'Use it to walk athletes through the order and the counts before they learn it full out. Spacing, formations and partner work are not modelled.' }] } },
-  { id: 'motions', spec: CHEER_MOTIONS, group: 'cheer', nav: 'Motions', sport: 'Cheer', title: 'Cheer motions', tag: 'Cheer',
+  { id: 'motions', parentRoute: 'motions', spec: CHEER_MOTIONS, group: 'cheer', nav: 'Motions', sport: 'Cheer', title: 'Cheer motions', tag: 'Cheer',
     video: { name: 'motions', sides: { arm: { R: 'Right', L: 'Left' } } } },
   { id: 'vertical-jump', spec: VERTICAL_JUMP, group: 'perf', nav: 'Vertical', sport: 'Performance', title: 'Vertical jump', tag: 'Performance', video: { name: 'vertical jump' } },
   { id: 'landing', spec: LANDING, group: 'perf', nav: 'Landing', sport: 'Performance', title: 'Landing mechanics', tag: 'Performance', video: { name: 'landing' } },
@@ -71,6 +72,10 @@ for (const g of HOME_PROGRESSIONS) g.drills.forEach((d, i) => {
 // Skills by level (cheer lab): reached from the Tumbling and Stunts screens.
 const lvlPanel = (x, kind) => ({ setup: [{ k: 'Level', v: `Level ${x.level}` + (kind ? ` · ${kind}` : '') }, { k: 'Before you try it', v: 'Every skill in a level assumes the skills below it are solid. Learn it with a coach, on the right mats, with spotting.' }, ...(kind === 'stunt' ? [{ k: 'Safety', v: 'Stunts need a trained back spot at prep level and above. Follow your gym\'s and USASF\'s rules for your level and age.' }] : [])] });
 if (LAB === 'cheer') {
+  const mList = c => c.map((x, i) => `${i + 1}. ${x}.`).join('  ');
+  LIST.push({ id: 'combo', spec: composeCombo(Array(8).fill(null)), group: 'lvl', parentRoute: 'motions', sport: 'Cheer', title: 'Build your own 8-count', tag: 'Motions', noVideo: true, builder: 'combo', panel: { setup: [{ k: 'How it works', v: 'Tap a count, then tap a motion. It fills that count and moves to the next one. Leave a count empty and the athlete holds the motion before it.' }, { k: 'Make it look good', v: 'Mix high and low, change the feet once or twice, and leave a count or two empty so the big hits have time to be seen.' }] } });
+  for (const x of BASIC_MOTIONS) LIST.push({ id: 'm-' + x.id, spec: x.spec, group: 'lvl', parentRoute: 'motions', sport: 'Cheer', title: x.name, tag: 'Motion', noVideo: true, panel: { setup: [{ k: 'Coaching cues', v: mList(x.cues) }, { k: 'How to practise it', v: 'Face a mirror. Hit it, freeze for two counts, snap back to clean, and hit it again. Then speed it up.' }] } });
+  for (const x of TRANSITIONS) LIST.push({ id: 'm-' + x.id, spec: x.spec, group: 'lvl', parentRoute: 'motions', sport: 'Cheer', title: x.name, tag: 'Transition', noVideo: true, panel: { setup: [{ k: 'Counts', v: x.use }, { k: 'Coaching cues', v: mList(x.cues) }, { k: 'Where to use it', v: 'In the dead time between sections, while part of the team is moving to a new formation. Clean it standing still before you add the walking.' }] } });
   for (const x of TUMBLING) LIST.push({ id: 't-' + x.id, spec: resolveSpec(x.spec), group: 'lvl', parentRoute: 'tumbling', sport: 'Cheer', title: x.name, tag: `Level ${x.level}`, noVideo: true, panel: lvlPanel(x, x.kind === 'standing' ? 'standing tumbling' : 'running tumbling') });
   for (const x of STUNTS) LIST.push({ id: 's-' + x.id, spec: resolveSpec(x.spec), group: 'lvl', parentRoute: 'stunts', sport: 'Cheer', title: x.name, tag: `Level ${x.level}`, noVideo: true, panel: lvlPanel(x, 'stunt') });
   for (const x of BASKETS) LIST.push({ id: 'b-' + x.id, spec: resolveSpec(x.spec), group: 'lvl', parentRoute: 'baskets', sport: 'Cheer', title: x.name, tag: `Level ${x.level}`, noVideo: true, panel: lvlPanel(x, 'stunt') });
