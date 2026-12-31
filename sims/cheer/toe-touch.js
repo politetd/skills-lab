@@ -32,8 +32,8 @@ const keyframes = [
   // legs lift straight up into the straddle while the arms drop to a T
   K(T_OFF + 0.12, [0, y(T_OFF + 0.12), Z - 0.01], P(base, { pelvis: [-6, 0, 0], chest: [-4, 0, 0], hipL: [28, 50, 40], hipR: [28, 50, 40] }, toes(-50), arms([10, 112, 0]))),
   // the hit: legs straddled level with the hips, knees and toes up to the ceiling, chest up, arms in a T
-  K(T_PEAK, [0, y(T_PEAK), Z - 0.02], P(base, { pelvis: [-10, 0, 0], spine: [0, 0, 0], chest: [-4, 0, 0], neck: [-6, 0, 0], head: [-4, 0, 0], hipL: [40, 84, 70], hipR: [40, 84, 70], kneeL: [2, 0, 0], kneeR: [2, 0, 0] }, toes(-55), T)),
-  K(T_PEAK + 0.05, [0, y(T_PEAK + 0.05), Z - 0.02], P(base, { pelvis: [-10, 0, 0], spine: [0, 0, 0], chest: [-4, 0, 0], neck: [-6, 0, 0], head: [-4, 0, 0], hipL: [38, 82, 68], hipR: [38, 82, 68], kneeL: [2, 0, 0], kneeR: [2, 0, 0] }, toes(-55), T)),
+  K(T_PEAK, [0, y(T_PEAK), Z - 0.02], P(base, { pelvis: [-10, 0, 0], spine: [0, 0, 0], chest: [-4, 0, 0], neck: [-6, 0, 0], head: [-4, 0, 0], hipL: [34, 100, 70], hipR: [34, 100, 70], kneeL: [2, 0, 0], kneeR: [2, 0, 0] }, toes(-55), T)),
+  K(T_PEAK + 0.05, [0, y(T_PEAK + 0.05), Z - 0.02], P(base, { pelvis: [-10, 0, 0], spine: [0, 0, 0], chest: [-4, 0, 0], neck: [-6, 0, 0], head: [-4, 0, 0], hipL: [34, 98, 69], hipR: [34, 98, 69], kneeL: [2, 0, 0], kneeR: [2, 0, 0] }, toes(-55), T)),
   // snap down: legs whip together under the hips before the feet touch
   K(T_LAND - 0.1, [0, y(T_LAND - 0.1), Z - 0.01], P(base, { pelvis: [-4, 0, 0], hipL: [10, 6, 6], hipR: [10, 6, 6], kneeL: [4, 0, 0], kneeR: [4, 0, 0] }, toes(-35), arms([10, 50, 0]))),
   // land: feet together, knees bend to absorb, arms come in

@@ -7,6 +7,7 @@ import { TUMBLING, resolveSpec } from './levels.js';
 import { JUMPS } from './jumps.js';
 import { CHEER_FIG } from './drills-bhs.js';
 import { FLOOR } from './toe-touch.js';
+import { NEW_JUMP_DRILLS } from './drills-jumps-new.js';
 
 const ex = id => EXERCISES.find(e => e.id === id).spec;
 const lvl = id => resolveSpec(TUMBLING.find(t => t.id === id).spec);
@@ -40,6 +41,8 @@ export const MORE = {
     D('toe-eagle', 'Spread eagle jump', jmp('spread-eagle'), ['High V, clasp, whip', 'Legs out to the sides, straight', 'Snap together to land'], 'The first jump to learn: same prep as a toe touch, legs out wide without lifting them yet.'),
     D('toe-pikejump', 'Pike jump', jmp('pike'), ['Lift both legs together', 'Chest up to the knees', 'Snap down'], 'Lifting both straight legs up in front builds the hip-flexor pop for a toe touch.'),
     D('toe-herkie', 'Herkie', jmp('herkie-r'), ['One straight leg to the side', 'Bent leg points down', 'Arms in a T'], 'One leg goes up in a straddle at a time: a halfway step to lifting both.'),
+    D('toe-boxjump', 'Box jump', ex('box-jump'), ['Swing and jump up', 'Land soft and quiet', 'Step down, never jump down'], 'Leg power for height: swing the arms and jump up onto a box, landing soft. Step down between reps.'),
+    ...NEW_JUMP_DRILLS,
   ],
   wo: [
     D('wo-puppy', 'Puppy stretch (shoulders)', ex('puppy'), ['Hips over the knees', 'Arms straight', 'Let the chest sink'], 'Opens the shoulders so the arms can reach back to the floor.'),
@@ -53,7 +56,7 @@ export const MORE = {
 export const ORDER = {
   bhs: ['bhs-wrist', 'bhs-hollow', 'bhs-arch', 'bhs-bridge', 'bhs-1', 'bhs-2', 'bhs-handstand', 'bhs-3', 'bhs-kickover', 'bhs-walkover', 'bhs-4'],
   tuck: ['tuck-pogo', 'tuck-1', 'tuck-tuckjump', 'tuck-box', 'tuck-hollow', 'tuck-vup', 'tuck-2', 'tuck-backroll', 'tuck-3', 'tuck-4', 'tuck-5'],
-  toe: ['toe-straddle', 'toe-pike', 'toe-hipflexor', 'toe-1', 'toe-vup', 'toe-2', 'toe-3', 'toe-eagle', 'toe-pikejump', 'toe-herkie', 'toe-4'],
+  toe: ['toe-straddle', 'toe-pike', 'toe-hipflexor', 'toe-1', 'toe-vup', 'toe-2', 'toe-tkick', 'toe-plank', 'toe-kneelup', 'toe-boxjump', 'toe-3', 'toe-cowboy', 'toe-eagle', 'toe-pikejump', 'toe-herkie', 'toe-4'],
   wo: ['wo-puppy', 'wo-bridge', 'wo-hipflexor', 'wo-arch', 'wo-1', 'wo-handstand', 'wo-2', 'wo-3', 'wo-4', 'wo-5'],
 };
 export const withMore = (id, drills) => { const all = [...drills, ...(MORE[id] || [])]; return (ORDER[id] || []).map(k => all.find(d => d.id === k)).filter(Boolean).concat(all.filter(d => !(ORDER[id] || []).includes(d.id))); };
