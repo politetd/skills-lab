@@ -67,7 +67,6 @@ export const STUNTS = [
   { level: 3, id: 'ext-heel', name: 'Extended heel stretch', spec: S({ level: 'ext', pose: 'heel', down: 'cradle' }, 'Extended heel stretch', 'An extended single-leg stunt with the free leg held straight up in front by the heel.') },
   { level: 3, id: 'ext-arab', name: 'Extended arabesque', spec: S({ level: 'ext', pose: 'arab', down: 'cradle' }, 'Extended arabesque', 'An extended single-leg stunt with the free leg straight behind and the chest lifted.') },
   { level: 3, id: 'full-up-prep', name: 'Full up to prep', spec: S({ level: 'prep', up: 1, down: 'cradle' }, 'Full up to prep', 'The bases toss from the load and the flyer turns one full twist on the way up, caught at prep.') },
-  { level: 3, id: 'tick-prep', name: 'Tick tock at prep', spec: S({ level: 'prep', pose: 'lib', tick: 'same', down: 'cradle' }, 'Tick tock at prep (lib to lib)', 'A prep liberty on one leg, then the bases dip and pop and the flyer switches to a liberty on the other leg.') },
   { level: 3, id: 'full-down-ext', name: 'Full down from extension', spec: S({ level: 'ext', down: 'full' }, 'Extension, full down', 'Extension, then a cradle with one full twist on the way down.') },
 
   { level: 4, id: 'ext-scorp', name: 'Extended scorpion', spec: S({ level: 'ext', pose: 'scorp', down: 'cradle' }, 'Extended scorpion', 'An extended single-leg stunt with the free foot pulled up behind the head with both hands.') },
