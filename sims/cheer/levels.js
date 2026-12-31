@@ -10,7 +10,7 @@ import { flowStunt } from './stunt-flow-all.js';
 import { prepCradleFlow } from './stunt-flow.js';
 import { BHS_FULL_FLOW } from './bhs-full-flow.js';
 import { flowSolo } from './solo-flow.js';
-import { CAPTURE_C0102 } from './capture-c0102.js';
+import { PASS_C0102_FLOW } from './pass-c0102-flow.js';
 import { CAPTURE_BHS_FULL } from './capture-bhs-full.js';
 
 const pass = (ids, title, summary) => { const s = composePass(ids); return { ...s, title, summary: summary || s.summary }; };
@@ -55,7 +55,7 @@ export const TUMBLING = [
   { level: 6, kind: 'standing', id: 'bhs-double', name: 'Back handspring double full', spec: () => pass(['bhs', 'dfull'], 'Standing back handspring double full') },
   { level: 6, kind: 'running', id: 'ro-bhs-double', name: 'Round-off back handspring double full', spec: () => pass(['ro', 'bhs', 'dfull'], 'Round-off back handspring double full') },
   { level: 6, kind: 'running', id: 'ro-whip-bhs-double', name: 'Round-off whip back handspring double full', spec: () => pass(['ro', 'whip', 'bhs', 'dfull'], 'Round-off whip back handspring double full') },
-  { level: 6, kind: 'running', id: 'video-ro-arabian-double', name: 'Round off arabian round off back handspring double full (from video)', spec: CAPTURE_C0102 },
+  { level: 6, kind: 'running', id: 'video-ro-arabian-double', name: 'Round off arabian round off back handspring double full', spec: PASS_C0102_FLOW },
 ];
 
 const S = (o, title, summary) => () => flowStunt({ ...o, title, summary });
