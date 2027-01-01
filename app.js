@@ -43,8 +43,10 @@ const bar = new PlaybackBar($('#barSlot'), clock, {
 });
 let active = null; // 'golf' | 'spec'
 import { initCoach } from './lib/coach.js';
+import { initLesson } from './lib/lesson.js';
 const coach = initCoach({ stage, spec, clock, THREE });
-window.__sf = { seek: t => { clock.pause(); clock.seek(t); }, spec, golf, clock, bar, stage, THREE, mvSubject: b => mvSubject(b), hit: () => { swingEntered = null; showSwing(null); } }; // test hook (dev screenshots)
+const lesson = initLesson({ stage, spec, clock, THREE, coach });
+window.__sf = { lesson, seek: t => { clock.pause(); clock.seek(t); }, spec, golf, clock, bar, stage, THREE, mvSubject: b => mvSubject(b), hit: () => { swingEntered = null; showSwing(null); } }; // test hook (dev screenshots)
 let lastT = -1, posedT = -1, glide = 0;
 stage.onFrame(dt => {
   clock.tick(dt);
@@ -381,7 +383,8 @@ function render() {
   if (parent) { const t = parent.title, name = typeof t === 'function' ? t() : t; $('#backBtn').setAttribute('aria-label', 'Back to ' + name); $('#backBtn').title = 'Back to ' + name; }
   if (!info.screen.startsWith('vid')) vctx.leaveVideo();
   if (mv && !info.screen.startsWith('mv')) mv.leave();
-  if (info.premier) setTimeout(() => { bgToggle(); const sl = document.querySelector('section[data-screen]:not([hidden]) .stageslot'); if (sl && spec.spec) coach.show(sl, info.premier, spec.spec); }, 0);
+  if (info.premier) setTimeout(() => { bgToggle(); const sl = document.querySelector('section[data-screen]:not([hidden]) .stageslot'); if (sl && spec.spec) { coach.show(sl, info.premier, spec.spec); lesson.show(sl, info.premier, spec.spec); } }, 0);
+  else lesson.leave();
   if (!info.premier) premierEntered = null; // coming back to a premier sim later plays it from the top again
   if (info.screen === 'vidup' || info.screen === 'vidplay') vid.show(info);
   else if (info.screen === 'vidwait') showVideoWait(info);
