@@ -6,6 +6,7 @@ import { K, P } from './kit.js';
 import { FLOOR } from './toe-touch.js';
 import { BACK_HANDSPRING, BHS_TIMES as B } from './back-handspring.js';
 import { tuck } from './drills-tuck.js';
+import { PUNCH_FRONT } from './tumbling.js';
 import { CHEER_FIG, arms, legs, base } from './drills-bhs.js';
 
 const shift = (k, dt) => ({ ...k, t: +(k.t + dt).toFixed(3) });
@@ -97,12 +98,25 @@ function roundoff() {
     hands: [[0.04, 0.72, 0.99, 1.42], [-0.04, 1.12, 1.08, 1.48]],
     moment: { t: 1.2, note: 'Hands go down one after the other as the body turns over them. Kick the legs up and over, snap them together past the top, and land folded, facing back, ready to jump.' } };
 }
-export const PASS_SKILLS = { ro: roundoff, bhs, tuck: (i, o) => salto(false, i, o), layout: (i, o) => salto(true, i, o), whip: (i, o) => salto(true, i, o, 0, true), full: (i, o) => salto(true, i, o, 360), dfull: (i, o) => salto(true, i, o, 720) };
-export const PASS_NAMES = { ro: 'Round-off', bhs: 'Back handspring', tuck: 'Back tuck', layout: 'Layout', whip: 'Whip', full: 'Full', dfull: 'Double full' };
+/** Punch front step-out: the front tuck opens early and lands on one foot, and the other leg steps straight into the round-off's lunge. */
+function punchStepOut() {
+  const PF = PUNCH_FRONT, off = PF.plants[0].to + 0.02, tL = PF.plants[PF.plants.length - 1].from, Z0 = -1.6, dT = +(tL - 0.6 + 0.07).toFixed(3), ro = roundoff();
+  const keys = PF.keyframes.filter(k => k.t < tL - 0.01).map(k => ({ ...k, root: [k.root[0], k.root[1], +(k.root[2] + Z0).toFixed(3)] }));
+  keys[keys.length - 1] = { ...keys[keys.length - 1], joints: P(keys[keys.length - 1].joints, { hipL: [78, 3, 0], kneeL: [40, 0, 0], hipR: [34, 3, 0], kneeR: [12, 0, 0], ankleR: [-10, 0, 0] }) }; // legs split for the step-out
+  keys.push(K(tL, [0, 0.9, -0.74], P(base, { pelvis: [368, 0, 0], hipL: [52, 3, 0], kneeL: [26, 0, 0], hipR: [10, 3, 0], kneeR: [22, 0, 0] }, arms([168, 5, 0]))));
+  for (const k of ro.keys) if (k.t >= 0.74 - 1e-3) { const pv = k.joints.pelvis || [0, 0, 0]; keys.push({ ...k, t: +(k.t + dT).toFixed(3), joints: { ...k.joints, pelvis: [pv[0] + 360, pv[1] || 0, pv[2] || 0] } }); }
+  return { name: 'Punch front step out', short: 'PF step out', keys, end: +(1.6 + dT).toFixed(3), land: +(1.6 + dT).toFixed(3), takeoff: null, exit: [0, 1.57], turn: 180, spin: -360, first: true, flip: true, rebound: true,
+    ownPlants: [{ foot: 'L', pos: [0.08, Z0 + 0.1], from: 0, to: off - 0.02, yaw: 2, heel: 0, heelTo: 0.15 }, { foot: 'R', pos: [-0.08, Z0 + 0.1], from: 0, to: off - 0.02, yaw: -2, heel: 0, heelTo: 0.15 },
+      { foot: 'R', pos: [-0.06, -0.74], from: tL, to: dT + 0.84, yaw: -4, heel: 0.02, heelTo: 0.15 }, { foot: 'L', pos: [0.06, 0], from: dT + 0.74, to: dT + 1.02, yaw: 0, heel: 0, heelTo: 0.12 }],
+    hands: ro.hands.map(([x, z, a, b]) => [x, z, +(a + dT).toFixed(3), +(b + dT).toFixed(3)]),
+    moment: { t: tL, note: 'Open the tuck early and land on one foot with the chest up. The other leg is already reaching forward, so the landing is the first step of the round-off. No pause, no extra step.' } };
+}
+export const PASS_SKILLS = { ro: roundoff, pf: punchStepOut, bhs, tuck: (i, o) => salto(false, i, o), layout: (i, o) => salto(true, i, o), whip: (i, o) => salto(true, i, o, 0, true), full: (i, o) => salto(true, i, o, 360), dfull: (i, o) => salto(true, i, o, 720) };
+export const PASS_NAMES = { ro: 'Round-off', pf: 'Punch front step out', bhs: 'Back handspring', tuck: 'Back tuck', layout: 'Layout', whip: 'Whip', full: 'Full', dfull: 'Double full' };
 
 // ---- composition ----
 export function composePass(list) {
-  const ids = list.filter((id, i) => PASS_SKILLS[id] && (id !== 'ro' || i === 0)).slice(0, 5);
+  const ids = list.filter((id, i) => PASS_SKILLS[id] && ((id !== 'ro' && id !== 'pf') || i === 0) && !(id === 'ro' && list[0] === 'pf')).slice(0, 5);
   const segs = ids.map((id, i) => PASS_SKILLS[id](i > 0, i < ids.length - 1));
   if (!segs.length) segs.push(bhs());
   let T = 0, F = { x: 0, z: 0, yaw: 0 }, spin = 0, tw = 0, flipped = false, prevLand = null, prevSeg = null;

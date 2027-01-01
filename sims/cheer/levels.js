@@ -45,16 +45,19 @@ export const TUMBLING = [
   { level: 4, kind: 'running', id: 'ro-layout', name: 'Round-off layout', spec: () => pass(['ro', 'layout'], 'Round-off layout') },
   { level: 4, kind: 'running', id: 'ro-bhs-layout', name: 'Round-off back handspring layout', spec: () => pass(['ro', 'bhs', 'layout'], 'Round-off back handspring layout') },
   { level: 4, kind: 'running', id: 'ro-whip-bhs-layout', name: 'Round-off whip back handspring layout', spec: () => pass(['ro', 'whip', 'bhs', 'layout'], 'Round-off whip back handspring layout') },
+  { level: 4, kind: 'running', id: 'pf-ro-bhs-layout', name: 'Punch front step out, round-off back handspring layout', spec: () => pass(['pf', 'bhs', 'layout'], 'Punch front step out to layout', 'Punch front step out, round-off, back handspring, layout. The punch front lands on one foot and steps straight into the round-off, so the speed carries through the whole pass.') },
 
   { level: 5, kind: 'standing', id: 'standing-full', name: 'Standing full', spec: () => pass(['full'], 'Standing full') },
   { level: 5, kind: 'standing', id: 'bhs-full', name: 'Back handspring full', spec: BHS_FULL_FLOW },
   { level: 5, kind: 'standing', id: 'video-bhs-full', name: 'Back handspring full (from video)', spec: CAPTURE_BHS_FULL },
   { level: 5, kind: 'running', id: 'ro-bhs-full', name: 'Round-off back handspring full', spec: () => pass(['ro', 'bhs', 'full'], 'Round-off back handspring full') },
   { level: 5, kind: 'running', id: 'ro-whip-bhs-full', name: 'Round-off whip back handspring full', spec: () => pass(['ro', 'whip', 'bhs', 'full'], 'Round-off whip back handspring full') },
+  { level: 5, kind: 'running', id: 'pf-ro-bhs-full', name: 'Punch front step out, round-off back handspring full', spec: () => pass(['pf', 'bhs', 'full'], 'Punch front step out to full', 'Punch front step out, round-off, back handspring, full. The punch front lands on one foot and steps straight into the round-off, so the speed carries through the whole pass.') },
 
   { level: 6, kind: 'standing', id: 'bhs-double', name: 'Back handspring double full', spec: () => pass(['bhs', 'dfull'], 'Standing back handspring double full') },
   { level: 6, kind: 'running', id: 'ro-bhs-double', name: 'Round-off back handspring double full', spec: () => pass(['ro', 'bhs', 'dfull'], 'Round-off back handspring double full') },
   { level: 6, kind: 'running', id: 'ro-whip-bhs-double', name: 'Round-off whip back handspring double full', spec: () => pass(['ro', 'whip', 'bhs', 'dfull'], 'Round-off whip back handspring double full') },
+  { level: 6, kind: 'running', id: 'pf-ro-bhs-double', name: 'Punch front step out, round-off back handspring double full', spec: () => pass(['pf', 'bhs', 'dfull'], 'Punch front step out to double full', 'Punch front step out, round-off, back handspring, double full. The punch front lands on one foot and steps straight into the round-off, so the speed carries through the whole pass.') },
   { level: 6, kind: 'running', id: 'video-ro-arabian-double', name: 'Round off arabian round off back handspring double full', spec: PASS_C0102_FLOW },
 ];
 
