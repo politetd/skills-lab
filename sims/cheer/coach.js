@@ -81,6 +81,6 @@ export const COACH = {
 export function autoPhases(spec) {
   const ms = (spec.moments || []).slice().sort((a, b) => a.t - b.t);
   if (!ms.length) return [{ t: 0, name: spec.title || 'Skill', say: spec.summary || '', bones: BODY, arrows: ['wristL', 'pelvis'] }];
-  return ms.map((m, i) => ({ t: i ? Math.max(0, (ms[i - 1].t + m.t) / 2) : 0, name: m.label, say: firstSentence(m.note), arrows: ['wristL', 'pelvis'], bones: BODY }));
+  return ms.map((m, i) => ({ t: i ? Math.max(0, (ms[i - 1].t + m.t) / 2) : 0, at: m.t, name: m.label, say: firstSentence(m.note), arrows: ['wristL', 'pelvis'], bones: BODY }));
 }
 const firstSentence = s => { const m = String(s || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || '')).trim(); };
