@@ -32,6 +32,12 @@
 .viewbar:empty{display:none}
 .viewbar .bgtoggle,.viewbar .coachbtn,.viewbar .lessonbtn{position:static}
 .viewbar .coachbtn,.viewbar .bgtoggle{background:#1b2420}
+.coachfix{display:flex;flex-direction:column;gap:6px;margin-top:3px}
+.coachtag{display:block;font-size:10.5px;letter-spacing:.1em;font-weight:800;text-transform:uppercase;opacity:.9}
+.coachwrong,.coachright{display:block;font-size:15px;line-height:1.3;font-weight:600;padding:6px 9px;border-radius:8px}
+.coachwrong{background:rgba(255,59,92,.14);border-left:3px solid #ff3b5c}.coachwrong .coachtag{color:#ff7a8e}
+.coachright{background:rgba(57,255,106,.12);border-left:3px solid #39ff6a}.coachright .coachtag{color:#39ff6a}
+.coachsay .coachtag{color:#ff7a8e;margin-bottom:2px}
 .coachsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
 .coachbtn{position:absolute;top:56px;right:12px;z-index:6;border:0;border-radius:999px;padding:7px 14px;background:rgba(10,12,16,.62);backdrop-filter:blur(6px);color:#e9ecf1;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .coachbtn[aria-pressed="true"]{background:#ff3b5c;color:#fff}
@@ -1741,7 +1747,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .lvltabs button small{font-size:9px!important;letter-spacing:.04em!important}
 }
 </style>
-<script>/* Cheer Society: fresh copy. When the build stamp changes, refetch every script past the browser cache once, then reload. */(function(){var V='2027-01-01d';try{if(localStorage.getItem('cs.build')===V)return;var L=[].map.call(document.querySelectorAll('link[rel=modulepreload]'),function(l){return l.href});Promise.all(L.map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){localStorage.setItem('cs.build',V);location.reload()})}catch(e){}})();</script>
+<script>/* Cheer Society: fresh copy. When the build stamp changes, refetch every script past the browser cache once, then reload. */(function(){var V='2027-01-01e';try{if(localStorage.getItem('cs.build')===V)return;var L=[].map.call(document.querySelectorAll('link[rel=modulepreload]'),function(l){return l.href});Promise.all(L.map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){localStorage.setItem('cs.build',V);location.reload()})}catch(e){}})();</script>
 <script type="module" src="app.js" onerror="document.documentElement.dataset.boot='fail'"></script>
 
 </body></html>

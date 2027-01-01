@@ -2,6 +2,7 @@
 // A phase starts at t (seconds into the sim) and shows:
 //   name   the phase title (BACKSWING, TAKEOFF ...)
 //   say    the coach's line; words between *stars* are highlighted
+//   wrong, right  the correction: the common mistake in this phase and how to fix it (shown instead of say when present)
 //   arrows joints whose path over the next moment is drawn as a curved arrow
 //   bones  a chain of joints drawn as a skeleton line with dots
 //   label  { joint, text }: a tag pinned to one joint
@@ -11,13 +12,13 @@
 const LEG = ['shoulderL', 'hipL', 'kneeL', 'ankleL'], ARM = ['shoulderL', 'elbowL', 'wristL'], BODY = ['head', 'shoulderL', 'hipL', 'kneeL', 'ankleL'];
 
 const BHS = [
-  { t: 0.0, name: 'Set', say: 'Stand tall, *arms by the ears*, feet together.', bones: BODY },
-  { t: 0.3, name: 'Arm swing', say: 'Arms swing *down and back* as the knees start to bend.', arrows: ['wristL'], bones: ARM },
-  { t: 0.42, name: 'Sit', say: 'Sit back like into a chair: *shoulders stay over the knees*, not leaning back.', arrows: ['pelvis'], bones: LEG, label: { joint: 'hipL', text: 'HIP HINGE' } },
-  { t: 0.62, name: 'Jump back', say: 'Arms *swing up hard* and the legs push you *back and up*.', arrows: ['wristL', 'pelvis'], bones: BODY, label: { joint: 'ankleL', text: 'PUSH-OFF' } },
-  { t: 0.86, name: 'Hands down', say: 'Head stays neutral, eyes find the floor, *straight arms* reach for it.', arrows: ['ankleL'], bones: ARM, label: { joint: 'shoulderL', text: 'OPEN SHOULDERS' } },
-  { t: 1.02, name: 'Snap down', say: 'Push through the shoulders and *snap the feet down* fast under the hips.', arrows: ['ankleL'], bones: BODY, label: { joint: 'hipL', text: 'SNAP' } },
-  { t: 1.24, name: 'Land', say: 'Land on both feet, *chest up*, arms by the ears.', bones: LEG, label: { joint: 'kneeL', text: 'ABSORB' } },
+  { t: 0.0, wrong: 'Arms drifting in front, or a soft, arched back.', right: 'Glue the arms to your ears, pull the ribs in and squeeze.', name: 'Set', say: 'Stand tall, *arms by the ears*, feet together.', bones: BODY },
+  { t: 0.3, wrong: 'Elbows bend on the swing.', right: 'Keep long, straight arms all the way past your hips.', name: 'Arm swing', say: 'Arms swing *down and back* as the knees start to bend.', arrows: ['wristL'], bones: ARM },
+  { t: 0.42, wrong: 'Knees push forward over the toes and the chest drops.', right: 'Send the hips back to the chair and keep the chest up.', name: 'Sit', say: 'Sit back like into a chair: *shoulders stay over the knees*, not leaning back.', arrows: ['pelvis'], bones: LEG, label: { joint: 'hipL', text: 'HIP HINGE' } },
+  { t: 0.62, wrong: 'Jumping straight up, or throwing the head back first.', right: 'Push back through your toes and keep the head between your arms.', name: 'Jump back', say: 'Arms *swing up hard* and the legs push you *back and up*.', arrows: ['wristL', 'pelvis'], bones: BODY, label: { joint: 'ankleL', text: 'PUSH-OFF' } },
+  { t: 0.86, wrong: 'Bent arms, or hands landing too close to the feet.', right: 'Lock the elbows and reach long behind you.', name: 'Hands down', say: 'Head stays neutral, eyes find the floor, *straight arms* reach for it.', arrows: ['ankleL'], bones: ARM, label: { joint: 'shoulderL', text: 'OPEN SHOULDERS' } },
+  { t: 1.02, wrong: 'Legs apart or knees bent over the top.', right: 'Squeeze the legs together and whip them down as one.', name: 'Snap down', say: 'Push through the shoulders and *snap the feet down* fast under the hips.', arrows: ['ankleL'], bones: BODY, label: { joint: 'hipL', text: 'SNAP' } },
+  { t: 1.24, wrong: 'Landing low with the chest down.', right: 'Feet under you, chest up, then rebound tall.', name: 'Land', say: 'Land on both feet, *chest up*, arms by the ears.', bones: LEG, label: { joint: 'kneeL', text: 'ABSORB' } },
 ];
 const TUCK = [
   { t: 0.0, name: 'Set', say: 'Tall and tight, *arms up*.', bones: BODY },
@@ -71,7 +72,7 @@ const FWO = [
 
 // by sim id (the part of the route after "premier-")
 export const COACH = {
-  'back-handspring': BHS, 't-standing-bhs': BHS,
+  'back-handspring': BHS, 't-standing-bhs': [{ t: 0, name: 'Step in', wrong: 'Rushing in with the eyes on the floor.', right: 'Walk in tall, feet together, one breath, then lift the arms.', say: 'Walk in with purpose, *chest up*.', bones: BODY }, ...shift(BHS, 1.75)], // the sample walks in first (back-handspring-flow.js)
   't-standing-tuck': TUCK, 'ro-layout': RO_LAYOUT, 't-ro-layout': RO_LAYOUT, 't-ro-bhs': RO_BHS, 't-ro-bhs-bhs': RO_BHS2,
   't-back-walkover': BWO, 'wo-5': BWO, 't-front-walkover': FWO,
 };
