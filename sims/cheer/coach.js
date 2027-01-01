@@ -51,14 +51,6 @@ const link = (t, n) => [
 const rebound = t => ({ t, name: 'Rebound', say: 'Lift the chest, drive the arms up and *bounce straight up*. Power left over means you are ready to add a skill.', arrows: ['wristL', 'pelvis'], bones: BODY, label: { joint: 'ankleL', text: 'REBOUND' } });
 const RO_BHS = [...RO_OPENING, ...link(1.62, 1), rebound(2.44)].map(p => ({ ...p, t: +p.t.toFixed(2) }));
 const RO_BHS2 = [...RO_OPENING, ...link(1.62, 1), ...link(2.44, 2), rebound(3.26)].map(p => ({ ...p, t: +p.t.toFixed(2) }));
-const PUNCH = [
-  { t: 0.0, name: 'Set', say: 'Tall, *arms up*, eyes forward.', bones: BODY },
-  { t: 0.4, name: 'Punch', say: 'Feet hit together *slightly ahead of the hips*, legs nearly straight, and the arms swing up behind the ears.', arrows: ['wristL'], bones: LEG, label: { joint: 'ankleL', text: 'PUNCH' } },
-  { t: 0.7, name: 'Takeoff', say: 'The floor sends you *up*, not forward: hips rise over the feet.', arrows: ['pelvis'], bones: BODY, label: { joint: 'hipL', text: 'LIFT' } },
-  { t: 0.88, name: 'Tuck', say: 'Round forward and *pull the knees in*, hands on the shins: a tight tuck spins faster.', arrows: ['kneeL'], bones: ['hipL', 'kneeL', 'ankleL'], label: { joint: 'hipL', text: 'HIP FLEXION' } },
-  { t: 1.22, name: 'Opening', say: 'Spot the floor and *open early* to slow the spin.', arrows: ['ankleL'], bones: BODY, label: { joint: 'hipL', text: 'EXTENSION' } },
-  { t: 1.42, name: 'Landing', say: 'Both feet, *chest up*, knees and hips absorb.', bones: LEG, label: { joint: 'kneeL', text: 'KNEE FLEXION' } },
-];
 const BWO = [
   { t: 0.0, name: 'Set', say: 'Tall, *arms by the ears*, one foot slightly in front.', bones: BODY },
   { t: 0.45, name: 'Leg up', say: 'Lift *one straight leg* in front, toe pointed.', arrows: ['ankleR'], bones: ['hipR', 'kneeR', 'ankleR'], label: { joint: 'hipR', text: 'HIP FLEXION' } },
@@ -81,7 +73,7 @@ const FWO = [
 export const COACH = {
   'back-handspring': BHS, 't-standing-bhs': BHS,
   't-standing-tuck': TUCK, 'ro-layout': RO_LAYOUT, 't-ro-layout': RO_LAYOUT, 't-ro-bhs': RO_BHS, 't-ro-bhs-bhs': RO_BHS2,
-  't-punch-front': PUNCH, 't-back-walkover': BWO, 'wo-5': BWO, 't-front-walkover': FWO,
+  't-back-walkover': BWO, 'wo-5': BWO, 't-front-walkover': FWO,
 };
 
 /** For any other sim: one phase per key moment, with the wrist and hip paths and the near-side body line. */
