@@ -42,7 +42,7 @@ const bar = new PlaybackBar($('#barSlot'), clock, {
   format: (t, m) => (between(t, m) ? between(t, m)[1] + ' · ' : m ? (m.short || m.id || m.label) + ' · ' : '') + `${t.toFixed(2)}s` // "Name · time": the bar shows the name whole, in a fixed width
 });
 let active = null; // 'golf' | 'spec'
-import { initCoach } from './lib/coach.js';
+import { initCoach, viewBar } from './lib/coach.js';
 import { initLesson } from './lib/lesson.js';
 const coach = initCoach({ stage, spec, clock, THREE });
 const lesson = initLesson({ stage, spec, clock, THREE, coach });
@@ -1187,12 +1187,12 @@ function showDrills(home) {
 // Gym / Studio: show the athlete in the Cheer Society gym or on a plain light backdrop
 function bgToggle() {
   const slot = document.querySelector('section[data-screen]:not([hidden]) .stageslot'); if (!slot) return;
-  let t = slot.querySelector('.bgtoggle');
+  const vb = viewBar(slot); let t = vb.querySelector('.bgtoggle');
   const inf = routeInfo(route), atHome = !!(inf && inf.premier && premierEntry(inf.premier).home); if (atHome) { if (t) t.remove(); return; } // at-home drills have their own setting
   if (!t) { t = el('div', 'bgtoggle'); t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'Background');
     for (const [v, lab] of [['gym', 'Gym'], ['showcase', 'Showcase']]) { /* Studio is set aside for now; the engine still supports it */ const b = el('button', null, lab); b.type = 'button'; b.dataset.v = v;
       b.onclick = () => { if (SpecScene.backdrop === v) return; SpecScene.backdrop = v; try { localStorage.setItem('cs.backdrop', v); } catch (e) {} spec.spec = null; render(); }; t.append(b); }
-    slot.append(t); }
+    vb.prepend(t); }
   t.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === SpecScene.backdrop)));
 }
 // ---------- Tumbling and Stunts by level (cheer lab) ----------
