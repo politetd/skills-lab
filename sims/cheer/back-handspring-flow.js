@@ -49,6 +49,7 @@ const plants = shift(B.plants).map(p => (p.to >= S + B.duration - 1e-3 ? { ...p,
 
 export const BACK_HANDSPRING_FLOW = {
   ...B,
+  figure: { ...B.figure, pro: true, athlete: true }, // the same athlete look as every other skill
   duration: END,
   keyframes: [...intro, ...skill, ...finish],
   steps,
